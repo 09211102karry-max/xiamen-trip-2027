@@ -303,6 +303,9 @@ const CLIENT_ID=Math.random().toString(36).slice(2);
 const configured=CFG.SUPABASE_URL&&!String(CFG.SUPABASE_URL).startsWith("TODO")&&CFG.SUPABASE_ANON_KEY&&!String(CFG.SUPABASE_ANON_KEY).startsWith("TODO");
 let S=JSON.parse(JSON.stringify(SEED));
 let tab="trip", curDay=1, sb=null, saveTimer=null, weatherCache=null, outfitFilter="mine";
+/* Day 药丸横滑位置：render 重建 DOM 后 scrollLeft 会归零，记住并恢复，免得点初六后药丸行跳回开头 */
+let daysScrollLeft=null, centerDayPill=false;
+function selectDay(d){curDay=d;centerDayPill=true;render()}
 /* 身份：只存这台设备（localStorage），不进共享数据，实时同步不会覆盖它 */
 let meId=localStorage.getItem("xiamen-me-id")||null;
 const AVATAR_COLORS=["#ff7a59","#0d8a94","#e9a13b"];
@@ -682,7 +685,7 @@ function tripHTML(){
   const isToday=info.date===todayStr, hhmm=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
   let nowId=null,nextId=null;
   if(isToday){for(const it of items){if(it.startTime&&it.startTime<=hhmm&&(!it.endTime||it.endTime>=hhmm))nowId=it.id;if(!nextId&&it.startTime>hhmm)nextId=it.id}}
-  return "<div class='days'>"+DAYS.map(d=>"<div class='daypill"+(d.d===curDay?" on":"")+"' onclick='curDay="+d.d+";render()'><b>Day "+d.d+"</b>"+d.label+" "+d.wk+"<br>"+d.lunar+"</div>").join("")+"</div>"
+  return "<div class='days' onscroll='daysScrollLeft=this.scrollLeft'>"+DAYS.map(d=>"<div class='daypill"+(d.d===curDay?" on":"")+"' onclick='selectDay("+d.d+")'><b>Day "+d.d+"</b>"+d.label+" "+d.wk+"<br>"+d.lunar+"</div>").join("")+"</div>"
    +"<h2 class='pagetitle'>Day "+curDay+" · "+info.label+" "+info.wk+" · "+info.lunar+"</h2>"
    +(S.dayTitles&&S.dayTitles[curDay]?"<p class='pagesub'>"+esc(S.dayTitles[curDay])+"</p>":"")
    +"<div class='weather'>"+weatherHTML(info.date)+"</div>"
@@ -721,7 +724,7 @@ function editItem(id){
     if(!v.title.trim()){toast("先填标题再保存");return false}
     const obj={day:Number(v.day),startTime:v.startTime,endTime:v.endTime,title:v.title.trim(),note:v.note,image:v.image||""};
     if(id)Object.assign(it,stamp(obj));else S.items.push(stamp(Object.assign({id:uid(),done:false},obj)));
-    curDay=obj.day;mutate();
+    curDay=obj.day;centerDayPill=true;mutate();
   },id?{actions:[{label:"删除",cls:"danger",onclick:"delItem(\""+id+"\")"}]}:null);
 }
 /* ============ 穿搭 ============ */
@@ -936,8 +939,26 @@ function render(){
   $("#topbar").style.display=isTrip?"none":"flex";
   if(isTrip)updateHero();
   $("#tabs").innerHTML=TABS.map(t=>"<button class='"+(tab===t[0]?"on":"")+"' onclick='tab=\""+t[0]+"\";render()'><span class='ic'>"+t[1]+"</span>"+t[2]+"</button>").join("");
+  /* 重建 DOM 前先记下药丸行横滑位置（实时同步/天气刷新等 render 也不会把它打回开头） */
+  const oldDays=document.querySelector(".days");if(oldDays)daysScrollLeft=oldDays.scrollLeft;
   $("#app").innerHTML=tab==="trip"?tripHTML():tab==="outfit"?outfitHTML():tab==="expense"?expenseHTML():tab==="fx"?fxHTML():taskHTML();
-  if(tab==="trip")scrollToNow();
+  if(tab==="trip"){
+    const days=document.querySelector(".days"),on=days&&days.querySelector(".daypill.on");
+    if(days&&on){
+      const max=Math.max(0,days.scrollWidth-days.clientWidth);
+      const centered=Math.min(max,Math.max(0,on.offsetLeft-(days.clientWidth-on.offsetWidth)/2));
+      if(centerDayPill){ /* 刚点了某天：只横向平滑居中选中药丸，不带动页面纵向滚动 */
+        days.scrollLeft=daysScrollLeft==null?centered:Math.min(max,daysScrollLeft);
+        days.scrollTo({left:centered,behavior:"smooth"});
+        daysScrollLeft=centered;
+      }else{ /* 其他 render：原样恢复横滑位置；首次进入则直接定位到选中药丸 */
+        days.scrollLeft=daysScrollLeft==null?centered:Math.min(max,daysScrollLeft);
+        daysScrollLeft=days.scrollLeft;
+      }
+    }
+    centerDayPill=false;
+    scrollToNow();
+  }
 }
 async function boot(){
   await initData();
