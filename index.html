@@ -20,7 +20,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",-apple-system,sans-serif;background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}
 h1,h2,h3{font-weight:800}
-main{padding:14px 16px 128px;max-width:42rem;margin:0 auto}
+main{padding:14px 16px 176px;max-width:42rem;margin:0 auto}
 .pagetitle{font-size:24px;font-weight:800;margin:6px 0 2px}
 .pagesub{color:var(--muted);font-size:13px;margin:0 0 10px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:16px;margin:12px 0}
@@ -119,10 +119,16 @@ button.small{padding:6px 12px;font-size:13px}
 button.danger{background:none;color:var(--red);box-shadow:none}
 .addbtn{width:100%;margin-top:12px;padding:14px;font-size:15px}
 /* bottom nav */
-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;width:min(98vw,34rem);background:var(--navbg);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:99px;display:flex;z-index:20;padding:6px;box-shadow:var(--shadow)}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:min(98vw,34rem);background:var(--navbg);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:99px;display:flex;z-index:20;padding:6px;box-shadow:var(--shadow)}
 nav button{flex:1;min-width:0;background:none;border-radius:99px;padding:7px 0 6px;font-size:11.5px;color:var(--muted);font-weight:700;box-shadow:none}
 nav button.on{background:var(--teal);color:#fff}
 nav .ic{display:block;font-size:19px;line-height:1.25}
+/* 悬浮添加按钮：居中浮在底栏上方，随 tab 换文案 */
+#fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:30;display:none;background:var(--teal);color:#fff;border-radius:99px;padding:13px 30px;font-size:15.5px;font-weight:800;box-shadow:0 12px 28px rgba(29,78,216,.45);white-space:nowrap}
+#fab:active{transform:translateX(-50%) scale(.96)}
+/* 起床卡：日出色点缀 */
+.item.wake{border-color:rgba(233,161,59,.55);background:linear-gradient(135deg,rgba(233,161,59,.14),var(--card) 55%)}
+.dot.wake{background:var(--gold)}
 /* forms / sheets */
 input,select,textarea{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:12px;font-size:15px;margin:4px 0 12px;background:var(--bg);color:var(--ink);font-family:inherit}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal)}
@@ -244,7 +250,7 @@ label{font-size:13px;color:var(--muted);font-weight:700}
 .whocard.cur{border-color:var(--teal);box-shadow:0 0 0 1.5px var(--teal)}
 .whocard .avatar{width:42px;height:42px;font-size:19px}
 .whocard small{display:block;color:var(--muted);font-size:12px;font-weight:400}
-#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(16px);background:#16283f;color:#fff;border-radius:99px;padding:11px 18px;font-size:14px;font-weight:700;z-index:200;opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center;box-shadow:0 10px 28px rgba(0,0,0,.3)}
+#toast{position:fixed;left:50%;bottom:calc(148px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(16px);background:#16283f;color:#fff;border-radius:99px;padding:11px 18px;font-size:14px;font-weight:700;z-index:200;opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center;box-shadow:0 10px 28px rgba(0,0,0,.3)}
 #toast.show{opacity:1;transform:translateX(-50%)}
 @keyframes flashrow{0%,55%{box-shadow:0 0 0 3px var(--coral)}100%{box-shadow:none}}
 </style>
@@ -261,6 +267,7 @@ label{font-size:13px;color:var(--muted);font-weight:700}
 <div id="banner">⚠️ 未连接同步数据库（本地模式）：改动只存在这台设备。填好 config.js 后即三人同步。</div>
 <main id="app"></main>
 <nav id="tabs"></nav>
+<button id="fab" onclick="fabAdd()"></button>
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
@@ -272,35 +279,42 @@ const SEED = {
  rate:0.62453, rateDate:"2026-12-21",
  dayTitles:{1:"抵达厦门 · 中山路与演武大桥",2:"「屿见闽南·时光幻境」全天慢玩",3:"鼓浪屿海岛慢游",4:"高铁一日游 ➔ 泉州「簪花围」与古城",5:"海岸咖啡厅 ➔ 海上地铁与日落",6:"八市全开扫街 ➔ 沙坡尾与夕阳索道",7:"回程"},
  items:[
+ [0,"05:30","","🌅 起床","洗漱、吃点东西，检查护照和行李，准备出发去机场。"],
  [0,"08:00","","上飞机 ✈️ 出发去厦门",""],
  [1,"12:30","13:30","厦门高崎机场 T3 入境与提领行李","国际航班过海关与领行李约需 45～60 分钟，出来后直接在航厦叫滴滴前往中山路一带饭店（车程约 20～30 分钟，车资约 ¥35～50）。"],
  [1,"14:00","15:30","饭店寄放行李／办理入住 ＋ 休息","大部分饭店下午 14:00 或 15:00 即可办理入住。先放好行李。\n如果下飞机肚子饿了，步行到旁边的「中华城」或「万象城」商场（初一正常营业、冷暖气舒适）。"],
  [1,"16:00","17:30","中山公园散步","中山公园看过年花灯布置。"],
  [1,"17:45","19:15","演武大桥观景平台看日落与海景","搭滴滴前往（车程约 10 分钟）。傍晚 17:30 左右到这里刚好能看橘红色海面落日，18:00 后大桥与双子塔灯光全亮，吹着微风散步非常浪漫，全程平缓好走、门票 ¥0。"],
  [1,"19:30","21:00","春节开运晚餐 ＆ 中山路夜景","搭滴滴回「中华城」或「万象城」吃精致闽南菜（推荐 宴遇·福建荟馆 的创意菜色或 临家闽南菜，记得提前 1 小时在微信「大众点评」远端抽号码牌）。吃饱后在中山路步行街逛逛骑楼灯饰，随时步行回饭店休息。"],
+ [2,"09:00","","🌅 起床","睡个懒觉，洗漱后去吃早午餐。"],
  [2,"09:30","","睡到自然醒 ➔ 饭店周边早午餐",""],
  [2,"11:30","20:00","「屿见闽南·时光幻境」沉浸式玩透透（本岛陆地，不用搭船）","交通：从中山路饭店搭滴滴前往「湖里区东港北路 15、17-19 号（东渡客运码头后方）」，车程约 15～20 分钟（或搭地铁 2 号线至「邮轮中心站」6 号口步行 5 分钟）。\n门票约 ¥98/人（全室内恒温、有电梯）。入园先在服务台领地图，直接搭无障碍电梯上 2 楼「功成街」开始由上往下逛到 B1 层「千番市」，不走回头路。\n必玩亮点：避开初二户外人挤人，在室内舒舒服服体验汉服／娘惹装换装拍照、找 NPC 互动玩小游戏赚「闽南银票」（可折抵园内小吃与文创）；傍晚至夜间演出最密集，别错过水幕大秀《千年回响》、高空威亚秀《福熹鹭影》与《太子电音》。"],
  [2,"20:00","21:00","园内「烟火巷」或回市区晚餐","可在园内用银票折抵吃闽南小吃，或搭滴滴 15 分钟回市区吃暖身滋补的厦门姜母鸭（推荐「好德来」或「灌口盐鸭」）。"],
+ [3,"08:00","","🌅 起床","洗漱吃早餐，带好护照，准备出发去码头。"],
  [3,"09:00","10:30","前往码头与登岛","搭滴滴至「东渡客运码头」（车程约 15～20 分钟；持护照购票者需提前 45 分钟到人工窗口换票），搭乘约 10:00 船班前往鼓浪屿「三丘田码头」（航程约 20 分钟）。"],
  [3,"10:30","12:00","观光电瓶车环岛","岛上禁行汽机车，下船后直接买环岛观光电瓶车票（¥50/人，有专职司机驾驶不用自己开），沿海岸线吹海风看万国老别墅，优先坐朝前的座位更护腰。"],
  [3,"12:00","13:30","龙头路小吃街午餐","找有冷气座位的店家吃沈家闽南肠粉、鱼丸汤、叶氏麻糍。"],
  [3,"14:00","16:00","菽庄花园 ＆ 钢琴博物馆","避开陡峭的日光岩，改逛平缓好走的海岸园林「菽庄花园」（门票 ¥30），走海上四十四桥吹风，顺便进钢琴博物馆坐着休息看古钢琴。"],
  [3,"17:30","","夜间航线返程","从三丘田码头搭夜间游客航线直达对岸「厦门轮渡码头」（仅需 7 分钟，17:50 后开放游客搭乘），下船走 5 分钟即回中山路吃晚餐。"],
+ [4,"07:30","","🌅 起床","洗漱吃早餐，带好护照，准备去厦门站搭高铁。"],
  [4,"08:30","10:00","搭高铁前往泉州","搭滴滴到「厦门站」（车程约 15 分钟），转乘高铁至「泉州站」（行驶时间约 25～40 分钟，二等座约 ¥25～45）。出站后全程用滴滴代步。"],
  [4,"10:30","12:30","蟳埔村「簪花围」体验","泉州站搭滴滴约 25 分钟。3个人（2女1男都能体验）花约 ¥40 即可请当地阿姨盘头插满鲜花、租借闽南传统服饰，在独特的蚵壳厝前拍大片。"],
  [4,"13:00","14:30","泉州西街午餐","搭滴滴至市区钟楼（车程约 20 分钟），沿着西街一路吃面线糊配醋肉、侯阿婆肉粽、亚佛润饼。"],
  [4,"14:30","16:30","开元寺","就在西街旁，免费入园，园区平坦开阔，欣赏千年宋代石塔「东西塔」与古桑树，过年期间西街周边常有提线木偶戏或踩街表演。"],
  [4,"17:00","18:30","清净寺 ＆ 关岳庙","感受泉州浓厚的过年香火与多元宗教文化，喝一碗清甜解腻的秉正堂四果汤。"],
  [4,"19:00","20:30","搭高铁返回厦门","搭滴滴到泉州站乘高铁回厦门市区休息。"],
+ [5,"09:00","","🌅 起床","洗漱吃早餐，慢慢出发去海边咖啡厅。"],
  [5,"10:30","12:30","环岛路海景咖啡厅（黄厝沙滩一带）","不建议腰不好的人骑共享单车颠簸，直接搭滴滴到环岛路海边（车程约 20 分钟）"],
  [5,"12:30","14:00","曾厝垵文创村午餐","就在环岛路旁，找海鲜餐厅或特色小吃解决午餐。"],
  [5,"14:30","16:30","体验「海上地铁」前往集美学村","搭滴滴到地铁 1 号线站点，往北搭往「集美学村站」（车程约 35 分钟）。在「高崎站」到「集美学村站」之间，地铁会直接行驶在海面上（神似《神隐少女》海上列车）。下车后散步看红砖绿瓦的嘉庚建筑群与龙舟池，全程平路好走。"],
  [5,"17:00","18:30","十里长堤看日落","就在集美学村旁，坐在草坪或海堤上看夕阳，傍晚常有街头歌手演唱。"],
  [5,"19:00","20:30","晚餐","集美「石鼓路」吃平价学生美食，或搭地铁/滴滴回市区吃晚餐。"],
+ [6,"09:00","","🌅 起床","洗漱，留点肚子去八市扫街。"],
  [6,"10:30","12:30","八市（第八海鲜市场）美食扫街","初六所有在地老店已全数开门！3个人分食朱记手撕鸡、阿杰五香、惠源面包店炸面包，以及现挑现煮的海鲜大排档。"],
  [6,"13:30","15:30","沙坡尾艺术西区","搭滴滴前往（车程约 10 分钟）。逛文创小店、复古拍贴机，找间质感咖啡厅坐着喝下午茶休息养腰，午餐/点心也可吃人气乌堂沙茶面。"],
  [6,"16:00","17:30","钟鼓索道看夕阳","搭滴滴前往（车程约 10 分钟，往返票价 ¥80/人）。搭乘半开放式缆车在空中缓慢飞行 40 分钟，从山林一路看到大海与日落。"],
  [6,"18:30","20:30","收尾晚餐与伴手礼","吃最后一顿丰盛闽南合菜、买伴手礼（素饼、茶叶、肉干），若体力充足可顺道搭鹭江夜游，否则提早回饭店整理行李备战早班机。"],
+ [7,"05:00","","🌅 起床","洗漱、检查行李和护照，准备退房去机场。"],
  [7,"05:30","","清晨退房，前往机场（建议时间，可改）","国际航班建议提前约 2.5 小时到机场，05:30 出发比较从容；实际时间看航班和饭店位置再调整。"],
  [7,"08:20","","上飞机 ✈️ 回程","厦门高崎机场出发，回家啰。"]
  ].map((a,i)=>({id:"seed-item-"+(i+1),day:a[0],startTime:a[1],endTime:a[2],title:a[3],note:a[4],done:false})),
@@ -845,10 +859,11 @@ function tripHTML(){
    +"<div class='weather'>"+weatherHTML(info.date)+"</div>"
    +"<div class='tl'>"+items.map(it=>{
       const past=isToday&&it.endTime&&it.endTime<hhmm||it.done;
-      const cls=it.id===nowId||(!nowId&&it.id===nextId)?" now":past?" past":"";
+      const wake=String(it.title||"").includes("起床");
+      const cls=(it.id===nowId||(!nowId&&it.id===nextId)?" now":past?" past":"")+(wake?" wake":"");
       const tag=it.id===nowId?"<span class='tag'>进行中</span>":it.id===nextId&&!nowId?"<span class='tag next'>接下来</span>":it.done?"<span class='tag done'>已完成</span>":"";
       return "<div class='tlrow'><div class='tltime'><b>"+esc(it.startTime||"")+"</b>"+(it.endTime?"<span>"+esc(it.endTime)+"</span>":"")+"</div>"
-       +"<div class='tlrail'><span class='dot"+(it.done?" done":"")+"'></span></div>"
+       +"<div class='tlrail'><span class='dot"+(it.done?" done":wake?" wake":"")+"'></span></div>"
        +"<div class='item tapcard"+cls+"' id='item-"+it.id+"' onclick='editItem(\""+it.id+"\")' title='点开编辑'>"
        +((it.image||placePhoto(it))?"<img class='top' loading='lazy' src='"+esc(it.image||placePhoto(it))+"' alt='' onerror='this.remove()'>":"")
        +"<div class='ithead'><button class='chk"+(it.done?" done":"")+"' onclick='event.stopPropagation();toggleItem(\""+it.id+"\")' title='"+(it.done?"取消完成":"标记完成")+"'>"+(it.done?"✓":"")+"</button>"
@@ -858,7 +873,7 @@ function tripHTML(){
        +"</div></div></div>";
     }).join("")+"</div>"
    +(items.length?"":"<p class='muted'>这一天还没有行程。</p>")
-   +"<button class='primary addbtn' onclick='editItem(null)'>＋ 加安排</button>";
+;
 }
 function scrollToNow(){
   const el=document.querySelector(".item.now");if(el)setTimeout(()=>el.scrollIntoView({behavior:"smooth",block:"center"}),150);
@@ -919,7 +934,7 @@ function outfitHTML(){
   h+=section("未排期池","还没决定哪天穿",null);
   if(mineOnly&&!S.outfits.some(o=>String(o.memberId)===String(meId)))
     h+="<p class='muted'>你还没有排穿搭，点任意一天的「＋ 添加」，或切到「全部三人」看大家的。</p>";
-  h+="<button class='primary addbtn' onclick='editOutfit(null)'>＋ 加穿搭</button>";
+
   return h;
 }
 function editOutfit(id,preMember,preDay){
@@ -995,7 +1010,7 @@ function expenseHTML(){
        +(e.image?"<img class='ph' src='"+esc(e.image)+"'>":"")
        +"</div>").join("");
   }
-  h+="<button class='primary addbtn' onclick='editExpense(null)'>＋ 记一笔</button>";
+
   return h;
 }
 function editExpense(id){
@@ -1080,7 +1095,7 @@ function taskHTML(){
    +(openTasks.length?openTasks.map(card).join(""):"<p class='muted'>你的任务都完成了 🎉</p>")
    +(doneTasks.length?"<button class='ghost' style='width:100%;margin:14px 0 10px' onclick='showDoneTasks=!showDoneTasks;render()'>"+(showDoneTasks?"▾":"▸")+" 已完成（"+doneTasks.length+"）</button>"
      +(showDoneTasks?doneTasks.map(card).join(""):""):"")
-   +"<button class='primary addbtn' onclick='editTask(null)'>＋ 加任务</button>";
+;
 }
 function toggleTaskPerson(id,memberId){
   if(!me()){toast("先选一下你是谁，再打勾");showWho(false);return}
@@ -1126,7 +1141,7 @@ function packingHTML(){
   for(const m of members){
     const mine=S.packing.filter(x=>String(x.memberId)===String(m.id));
     if(!mineOnly)h+="<h3 class='packmember'>"+esc(m.name)+" 的行李</h3>";
-    if(!mine.length){h+="<p class='muted'>还没有行李项，点下面「＋ 加行李」。</p>";continue}
+    if(!mine.length){h+="<p class='muted'>还没有行李项，点悬浮按钮「＋ 加行李」。</p>";continue}
     for(const cat of cats){
       const list=mine.filter(x=>(x.category||"其他")===cat)
         .sort((a,b)=>(!!a.checked-!!b.checked)||String(a.name).localeCompare(String(b.name),"zh"));
@@ -1143,7 +1158,7 @@ function packingHTML(){
       }).join("");
     }
   }
-  h+="<button class='primary addbtn' onclick='editPacking(null)'>＋ 加行李</button>";
+
   return h;
 }
 function togglePacking(id){
@@ -1175,6 +1190,20 @@ function editPacking(id){
 }
 /* ============ 渲染与启动 ============ */
 const TABS=[["trip","🗓️","行程"],["outfit","👗","穿搭"],["expense","🧾","开销"],["fx","💱","汇率"],["packing","🧳","行李"],["task","✅","任务"]];
+const FAB={trip:"＋ 加安排",outfit:"＋ 加穿搭",expense:"＋ 记一笔",packing:"＋ 加行李",task:"＋ 加任务"};
+function fabAdd(){
+  if(tab==="trip")editItem(null);
+  else if(tab==="outfit")editOutfit(null);
+  else if(tab==="expense")editExpense(null);
+  else if(tab==="packing")editPacking(null);
+  else if(tab==="task")editTask(null);
+}
+function paintFab(){
+  const fab=$("#fab");if(!fab)return;
+  const label=FAB[tab];
+  fab.style.display=label?"block":"none";
+  if(label)fab.textContent=label;
+}
 function render(){
   renderMe();
   /* hero 大图只在行程 tab；其他 tab 换极简顶栏（身份 pill） */
@@ -1182,6 +1211,7 @@ function render(){
   $("#hero").style.display=isTrip?"":"none";
   $("#topbar").style.display=isTrip?"none":"flex";
   if(isTrip)updateHero();
+  paintFab();
   $("#tabs").innerHTML=TABS.map(t=>"<button class='"+(tab===t[0]?"on":"")+"' onclick='tab=\""+t[0]+"\";render()'><span class='ic'>"+t[1]+"</span>"+t[2]+"</button>").join("");
   /* 重建 DOM 前先记下药丸行横滑位置（实时同步/天气刷新等 render 也不会把它打回开头） */
   const oldDays=document.querySelector(".days");if(oldDays)daysScrollLeft=oldDays.scrollLeft;
