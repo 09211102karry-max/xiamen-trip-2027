@@ -36,8 +36,7 @@ header.hero:before{content:"";position:absolute;inset:0;z-index:1;background:lin
 .hero-text h1{transition:opacity .3s ease}
 .hero-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .hero-text{margin-top:auto}
-.hero-text .kicker{font-size:13px;opacity:.92}
-.hero-text h1{margin:2px 0;font-size:36px;font-weight:800;letter-spacing:.5px}
+.hero-text h1{margin:0 0 2px;font-size:36px;font-weight:800;letter-spacing:.5px}
 .hero-text .dates{font-size:14px;opacity:.95}
 .datepill{background:rgba(0,0,0,.38);backdrop-filter:blur(6px);border-radius:99px;padding:6px 13px;font-size:13px;font-weight:700;white-space:nowrap}
 #meChip{display:none;align-items:center;gap:7px;background:rgba(0,0,0,.38);backdrop-filter:blur(6px);border:none;border-radius:99px;padding:5px 13px 5px 5px;font-size:14px;font-weight:700;color:#fff}
@@ -221,7 +220,7 @@ label{font-size:13px;color:var(--muted);font-weight:700}
 
 <div id="who"><div class="box"><div class="gatehero"></div><h2 style="margin:0 0 4px">你是谁？</h2><p class="muted">选一下你的名字，之后记账、排穿搭会自动算到你名下。内容还是三个人共享的。</p><div id="whoCards"></div><div id="whoFoot"></div></div></div>
 
-<header class="hero" id="hero"><div class="hero-bg" id="heroBg0"></div><div class="hero-bg" id="heroBg1"></div><div class="hero-inner"><div class="hero-top"><button id="meChip" onclick="meMenu()" title="切换身份"></button><span class="datepill">2月6日 – 2月12日</span></div><div class="hero-text"><div class="kicker">2027 春节 · 7 天 6 夜 · 三人行</div><h1 id="heroTitle">厦门行程</h1><div class="dates" id="heroDates">2月6日出发 → 2月12日回程</div></div></div></header>
+<header class="hero" id="hero"><div class="hero-bg" id="heroBg0"></div><div class="hero-bg" id="heroBg1"></div><div class="hero-inner"><div class="hero-top"><button id="meChip" onclick="meMenu()" title="切换身份"></button><span class="datepill">2月6日 – 2月12日</span></div><div class="hero-text"><h1 id="heroTitle">厦门行程</h1><div class="dates" id="heroDates">2月6日出发 → 2月12日回程</div></div></div></header>
 <div id="topbar"><button id="meChip2" onclick="meMenu()" title="切换身份"></button></div>
 <div id="banner">⚠️ 未连接同步数据库（本地模式）：改动只存在这台设备。填好 config.js 后即三人同步。</div>
 <div id="syncbar"></div>
