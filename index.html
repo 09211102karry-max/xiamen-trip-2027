@@ -223,13 +223,17 @@ label{font-size:13px;color:var(--muted);font-weight:700}
 .taskperson.mine{outline:2px solid rgba(255,122,89,.45);outline-offset:1px}
 .taskperson .tick{font-weight:900;color:var(--teal)}
 .taskprogress{margin-left:auto;font-size:12px;font-weight:800;color:var(--teal);white-space:nowrap}
-/* 行李清单 */
-.packprogress{display:grid;gap:9px;margin:12px 0}
-.packperson{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:11px 13px}
-.packperson .bar{flex:1;height:8px;border-radius:99px;background:var(--mist);overflow:hidden}
-.packperson .bar i{display:block;height:100%;background:var(--teal);border-radius:99px;transition:width .25s ease}
-.packperson .cnt{font-size:12.5px;font-weight:800;color:var(--teal);white-space:nowrap}
-.packmember{margin:20px 0 4px}
+/* 行李清单：按人手风琴 */
+.packcard{background:var(--card);border:1px solid var(--line);border-radius:20px;margin:12px 0;overflow:hidden}
+.packcard.open{border-color:var(--teal);box-shadow:0 6px 20px rgba(29,78,216,.12)}
+.packhead{display:flex;align-items:center;gap:10px;width:100%;background:none;border:none;padding:13px 14px;cursor:pointer;color:var(--ink);text-align:left;font:inherit}
+.packhead .bar{flex:1;height:8px;border-radius:99px;background:var(--mist);overflow:hidden;min-width:40px}
+.packhead .bar i{display:block;height:100%;background:var(--teal);border-radius:99px;transition:width .25s ease}
+.packhead .cnt{font-size:12.5px;font-weight:800;color:var(--teal);white-space:nowrap}
+.packhead .chev{color:var(--muted);font-weight:900;transition:transform .25s ease}
+.packcard.open .packhead .chev{transform:rotate(180deg)}
+.packbody{padding:2px 14px 14px;border-top:1px solid var(--line)}
+.packbody .packrow{background:var(--bg)}
 .packcat{margin:14px 0 6px;font-size:14px;color:var(--teal)}
 .packrow{display:flex;align-items:center;gap:11px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin:8px 0;cursor:pointer}
 .packrow.checked{opacity:.62}
@@ -353,7 +357,7 @@ const CFG=window.APP_CONFIG||{};
 const CLIENT_ID=Math.random().toString(36).slice(2);
 const configured=CFG.SUPABASE_URL&&!String(CFG.SUPABASE_URL).startsWith("TODO")&&CFG.SUPABASE_ANON_KEY&&!String(CFG.SUPABASE_ANON_KEY).startsWith("TODO");
 let S=JSON.parse(JSON.stringify(SEED));
-let tab="trip", curDay=1, sb=null, saveTimer=null, weatherCache=null, outfitFilter="mine", packingFilter="mine", packingSeedPending=false;
+let tab="trip", curDay=1, sb=null, saveTimer=null, weatherCache=null, outfitFilter="mine", packingOpenId=null, packingSeedPending=false;
 /* Day 药丸横滑位置：render 重建 DOM 后 scrollLeft 会归零，记住并恢复，免得点初六后药丸行跳回开头 */
 let daysScrollLeft=null, centerDayPill=false;
 function selectDay(d){curDay=d;centerDayPill=true;render()}
@@ -1125,42 +1129,48 @@ function editTask(id){
 /* ============ 行李清单（每人一份，各勾各的） ============ */
 function packingHTML(){
   if(!Array.isArray(S.packing))S.packing=[];
-  const mineOnly=packingFilter==="mine"&&me();
-  const members=mineOnly?[me()]:S.members;
+  // 顺序：自己排第一；默认展开自己，展开状态只存内存
+  const ordered=[...S.members].sort((a,b)=>(String(b.id)===String(meId))-(String(a.id)===String(meId)));
+  if(packingOpenId===null||(packingOpenId!==""&&!S.members.some(m=>String(m.id)===String(packingOpenId))))
+    packingOpenId=me()?me().id:(ordered[0]&&ordered[0].id);
   const progress=m=>{
     const list=S.packing.filter(x=>String(x.memberId)===String(m.id));
     const done=list.filter(x=>x.checked).length;
     return {done,total:list.length,pct:list.length?Math.round(done/list.length*100):0};
   };
-  let h="<h2 class='pagetitle'>行李清单</h2><p class='pagesub'>每人一份，勾自己的就好</p>";
-  h+="<div class='filterrow'><button class='"+(mineOnly?"on":"")+"' onclick='packingFilter=\"mine\";render()'>我的行李</button><button class='"+(mineOnly?"":"on")+"' onclick='packingFilter=\"all\";render()'>全部三人</button></div>";
-  h+="<div class='packprogress'>"+members.map(m=>{const pr=progress(m);
-    return "<div class='packperson'>"+avatarHTML(m,34)+"<b>"+esc(m.name)+"</b><span class='bar'><i style='width:"+pr.pct+"%'></i></span><span class='cnt'>"+pr.done+"/"+pr.total+" 已打包</span></div>";
-  }).join("")+"</div>";
+  let h="<h2 class='pagetitle'>行李清单</h2><p class='pagesub'>点名字展开，勾自己的就好</p>";
   const cats=[...PACKING_CATS,...new Set(S.packing.map(x=>x.category).filter(c=>c&&!PACKING_CATS.includes(c)))];
-  for(const m of members){
-    const mine=S.packing.filter(x=>String(x.memberId)===String(m.id));
-    if(!mineOnly)h+="<h3 class='packmember'>"+esc(m.name)+" 的行李</h3>";
-    if(!mine.length){h+="<p class='muted'>还没有行李项，点悬浮按钮「＋ 加行李」。</p>";continue}
-    for(const cat of cats){
-      const list=mine.filter(x=>(x.category||"其他")===cat)
-        .sort((a,b)=>(!!a.checked-!!b.checked)||String(a.name).localeCompare(String(b.name),"zh"));
-      if(!list.length)continue;
-      h+="<div class='packcat'>"+esc(cat)+"</div>"+list.map(x=>{
-        const own=String(x.memberId)===String(meId);
-        return "<div class='packrow"+(x.checked?" checked":"")+"' onclick='editPacking(\""+x.id+"\")' title='点开编辑'>"
-          +"<button class='chk"+(x.checked?" done":"")+"' onclick='event.stopPropagation();togglePacking(\""+x.id+"\")' title='"+(own?(x.checked?"取消打包":"标记已打包"):"只能勾自己的")+"'>"+(x.checked?"✓":"")+"</button>"
-          +"<div class='grow'><div class='name'>"+esc(x.name)+"</div>"
-          +(x.note?"<div class='note'>"+esc(x.note)+"</div>":"")
-          +byline(x)+"</div>"
-          +(!mineOnly?"<span class='muted'>"+esc(m.name)+"</span>":"")
-          +"</div>";
-      }).join("");
+  for(const m of ordered){
+    const pr=progress(m), open=String(m.id)===String(packingOpenId);
+    h+="<div class='packcard"+(open?" open":"")+"'>"
+      +"<button class='packhead' onclick='togglePackOpen(\""+m.id+"\")' aria-expanded='"+open+"'>"
+      +avatarHTML(m,34)+"<b>"+esc(m.name)+(String(m.id)===String(meId)?"（我）":"")+"</b>"
+      +"<span class='bar'><i style='width:"+pr.pct+"%'></i></span>"
+      +"<span class='cnt'>"+pr.done+"/"+pr.total+" 已打包</span><span class='chev'>▾</span></button>";
+    if(open){
+      const mine=S.packing.filter(x=>String(x.memberId)===String(m.id));
+      h+="<div class='packbody'>";
+      if(!mine.length)h+="<p class='muted'>还没有行李项，点悬浮按钮「＋ 加行李」。</p>";
+      for(const cat of cats){
+        const list=mine.filter(x=>(x.category||"其他")===cat)
+          .sort((a,b)=>(!!a.checked-!!b.checked)||String(a.name).localeCompare(String(b.name),"zh"));
+        if(!list.length)continue;
+        h+="<div class='packcat'>"+esc(cat)+"</div>"+list.map(x=>{
+          const own=String(x.memberId)===String(meId);
+          return "<div class='packrow"+(x.checked?" checked":"")+"' onclick='editPacking(\""+x.id+"\")' title='点开编辑'>"
+            +"<button class='chk"+(x.checked?" done":"")+"' onclick='event.stopPropagation();togglePacking(\""+x.id+"\")' title='"+(own?(x.checked?"取消打包":"标记已打包"):"只能勾自己的")+"'>"+(x.checked?"✓":"")+"</button>"
+            +"<div class='grow'><div class='name'>"+esc(x.name)+"</div>"
+            +(x.note?"<div class='note'>"+esc(x.note)+"</div>":"")
+            +byline(x)+"</div></div>";
+        }).join("");
+      }
+      h+="</div>";
     }
+    h+="</div>";
   }
-
   return h;
 }
+function togglePackOpen(id){packingOpenId=String(packingOpenId)===String(id)?"":id;render()}
 function togglePacking(id){
   const x=(S.packing||[]).find(i=>i.id===id);if(!x)return;
   if(!me()){toast("先选一下你是谁，再打勾");showWho(false);return}
@@ -1184,7 +1194,7 @@ function editPacking(id){
     const obj={name:v.name.trim(),category:v.category||"其他",memberId,note:v.note||""};
     if(id)Object.assign(x,stamp(obj));else S.packing.push(stamp(Object.assign({id:uid(),checked:false},obj)));
     tab="packing";
-    packingFilter=String(memberId)===String(meId)?"mine":"all";
+    packingOpenId=memberId;
     mutate();toast("行李已保存 ✓");
   },id?{actions:[{label:"删除",cls:"danger",onclick:"delPacking(\""+id+"\")"}]}:null);
 }
