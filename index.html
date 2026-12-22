@@ -41,12 +41,16 @@ header.hero:before{content:"";position:absolute;inset:0;z-index:1;background:lin
 .datepill{background:rgba(0,0,0,.38);backdrop-filter:blur(6px);border-radius:99px;padding:6px 13px;font-size:13px;font-weight:700;white-space:nowrap}
 #meChip{display:none;align-items:center;gap:7px;background:rgba(0,0,0,.38);backdrop-filter:blur(6px);border:none;border-radius:99px;padding:5px 13px 5px 5px;font-size:14px;font-weight:700;color:#fff}
 /* 非行程 tab 的极简顶栏：只留身份 pill，不带大图 */
-#topbar{display:none;max-width:42rem;margin:0 auto;padding:12px 16px 0;justify-content:flex-end}
+#topbar{display:none;max-width:42rem;margin:0 auto;padding:12px 16px 0;justify-content:space-between;align-items:center;gap:10px}
 #meChip2{display:none;align-items:center;gap:7px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 12px 4px 4px;font-size:13.5px;font-weight:700;color:var(--ink);box-shadow:0 4px 14px rgba(13,92,99,.10)}
 #meChip2 .avatar{width:24px;height:24px;font-size:12px}
 .avatar{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:14px;flex:0 0 auto}
 #banner{display:none;background:#fdf3e0;color:#8a5a00;padding:9px 14px;font-size:13px;text-align:center}
-#syncbar{font-size:12px;color:var(--muted);padding:8px 16px 0;max-width:42rem;margin:0 auto}
+.daytitlerow{display:flex;align-items:baseline;gap:10px}
+.daytitlerow .pagetitle{flex:1 1 auto;min-width:0}
+.syncstat{margin-left:auto;font-size:11.5px;color:var(--muted);white-space:nowrap;text-align:right;flex:0 1 auto}
+.syncstat.err{color:var(--red);font-weight:800;white-space:normal;word-break:break-word;background:rgba(217,58,43,.10);border:1px solid rgba(217,58,43,.35);border-radius:10px;padding:3px 8px}
+#topbar .syncstat{margin-left:0;text-align:left}
 /* day pills */
 .days{display:flex;gap:9px;overflow-x:auto;padding:10px 2px 12px;scrollbar-width:none}
 .days::-webkit-scrollbar{display:none}
@@ -253,9 +257,8 @@ label{font-size:13px;color:var(--muted);font-weight:700}
 <div id="who"><div class="box"><div class="gatehero"></div><h2 style="margin:0 0 4px">你是谁？</h2><p class="muted">选一下你的名字，之后记账、排穿搭会自动算到你名下。内容还是三个人共享的。</p><div id="whoCards"></div><div id="whoFoot"></div></div></div>
 
 <header class="hero" id="hero"><div class="hero-bg" id="heroBg0"></div><div class="hero-bg" id="heroBg1"></div><div class="hero-inner"><div class="hero-top"><button id="meChip" onclick="meMenu()" title="切换身份"></button><span class="datepill">2月6日 – 2月12日</span></div><div class="hero-text"><h1 id="heroTitle">厦门行程</h1><div class="dates" id="heroDates">2月6日出发 → 2月12日回程</div></div></div></header>
-<div id="topbar"><button id="meChip2" onclick="meMenu()" title="切换身份"></button></div>
+<div id="topbar"><span class="syncstat" id="syncTop"></span><button id="meChip2" onclick="meMenu()" title="切换身份"></button></div>
 <div id="banner">⚠️ 未连接同步数据库（本地模式）：改动只存在这台设备。填好 config.js 后即三人同步。</div>
-<div id="syncbar"></div>
 <main id="app"></main>
 <nav id="tabs"></nav>
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
@@ -636,17 +639,20 @@ function toggleNote(btn,key){
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const mName=id=>(S.members.find(m=>String(m.id)===String(id))||{}).name||"?";
 const dayInfo=d=>DAYS.find(x=>x.d===Number(d))||DAYS[1];
-function setSync(t){$("#syncbar").textContent=t}
+let syncState={kind:"",short:"",full:""};
+function paintSync(){const el=$("#syncTop");if(el){el.textContent=syncState.short;el.title=syncState.full||syncState.short;el.className="syncstat"+(syncState.kind==="err"?" err":"")}const d=$("#syncDay");if(d){d.textContent=syncState.short;d.title=syncState.full||syncState.short;d.className="syncstat"+(syncState.kind==="err"?" err":"")}}
+function setSync(kind,short,full){syncState={kind:kind||"",short:short||"",full:full||short||""};paintSync()}
+const hm=()=>{const n=new Date();return String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0")}
 let toastTimer=null;
 function toast(msg){const t=$("#toast");if(!t)return;t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2600)}
 function mutate(){scheduleSave();render()}
 function scheduleSave(){
-  if(!configured){localStorage.setItem("xiamen-sync-state",JSON.stringify(S));setSync("本地模式 · 已存到这台设备 "+new Date().toLocaleTimeString());return}
-  clearTimeout(saveTimer);setSync("同步中…");
+  if(!configured){localStorage.setItem("xiamen-sync-state",JSON.stringify(S));setSync("local","本地模式 · 已存 "+hm(),"本地模式 · 已存到这台设备 "+new Date().toLocaleTimeString());return}
+  clearTimeout(saveTimer);setSync("syncing","同步中…");
   saveTimer=setTimeout(async()=>{
     const payload=Object.assign({},S,{_meta:{by:CLIENT_ID,at:new Date().toISOString()}});
     const {error}=await sb.from("trip_state").upsert({id:CFG.ROW_ID||"xiamen-2027",data:payload,updated_at:new Date().toISOString()});
-    setSync(error?("⚠️ 同步失败："+error.message):("已同步 ✓ "+new Date().toLocaleTimeString()+"（三人共用同一份，最后保存的为准）"));
+    if(error)setSync("err","⚠️ 同步失败："+error.message);else setSync("ok","已同步 ✓ "+hm(),"已同步 ✓ "+new Date().toLocaleTimeString()+"（三人共用同一份，最后保存的为准）");
   },600);
 }
 /* ============ 行李清单默认种子（只种一次，确定性 id 防多设备重复） ============ */
@@ -694,19 +700,19 @@ async function initData(){
     $("#banner").style.display="block";
     try{const local=JSON.parse(localStorage.getItem("xiamen-sync-state"));if(local&&local.items)S=normalizeState(local);else S=normalizeState(S)}catch(e){S=normalizeState(S)}
     if(packingSeedPending){packingSeedPending=false;scheduleSave()}
-    setSync("本地模式（未连接 Supabase）");return;
+    setSync("local","本地模式","本地模式（未连接 Supabase）");return;
   }
   sb=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY);
   const {data,error}=await sb.from("trip_state").select("data").eq("id",CFG.ROW_ID||"xiamen-2027").maybeSingle();
-  if(error){setSync("⚠️ 读取同步数据失败："+error.message+"（先用种子数据）")}
-  else if(data&&data.data&&data.data.items){S=normalizeState(data.data);setSync("已连接同步数据库 ✓")}
-  else{S=normalizeState(S);setSync("同步数据库是空的，写入种子行程…");packingSeedPending=false;scheduleSave()}
+  if(error){setSync("err","⚠️ 读取同步数据失败："+error.message+"（先用种子数据）")}
+  else if(data&&data.data&&data.data.items){S=normalizeState(data.data);setSync("ok","已同步 ✓","已连接同步数据库 ✓（三人共用同一份，最后保存的为准）")}
+  else{S=normalizeState(S);setSync("syncing","写入种子行程…","同步数据库是空的，写入种子行程…");packingSeedPending=false;scheduleSave()}
   if(packingSeedPending){packingSeedPending=false;scheduleSave()}
   // 实时订阅：别人改了，这里立刻刷新（忽略自己发出的）
   sb.channel("trip_state_changes")
     .on("postgres_changes",{event:"*",schema:"public",table:"trip_state",filter:"id=eq."+(CFG.ROW_ID||"xiamen-2027")},payload=>{
       const d=payload.new&&payload.new.data;
-      if(d&&d.items&&(!d._meta||d._meta.by!==CLIENT_ID)){S=normalizeState(d);render();setSync("收到同伴的更新 ✓ "+new Date().toLocaleTimeString());if(packingSeedPending){packingSeedPending=false;scheduleSave()}}
+      if(d&&d.items&&(!d._meta||d._meta.by!==CLIENT_ID)){S=normalizeState(d);render();setSync("ok","已同步 ✓ "+hm(),"收到同伴的更新 ✓ "+new Date().toLocaleTimeString());if(packingSeedPending){packingSeedPending=false;scheduleSave()}}
     }).subscribe();
 }
 /* ============ 口令门 ============ */
@@ -834,7 +840,7 @@ function tripHTML(){
   let nowId=null,nextId=null;
   if(isToday){for(const it of items){if(it.startTime&&it.startTime<=hhmm&&(!it.endTime||it.endTime>=hhmm))nowId=it.id;if(!nextId&&it.startTime>hhmm)nextId=it.id}}
   return "<div class='days' onscroll='daysScrollLeft=this.scrollLeft'>"+DAYS.map(d=>"<div class='daypill"+(d.d===curDay?" on":"")+"' onclick='selectDay("+d.d+")'><b>Day "+d.d+"</b>"+d.label+" "+d.wk+"<br>"+d.lunar+"</div>").join("")+"</div>"
-   +"<h2 class='pagetitle'>Day "+curDay+" · "+info.label+" "+info.wk+" · "+info.lunar+"</h2>"
+   +"<div class='daytitlerow'><h2 class='pagetitle'>Day "+curDay+" · "+info.label+" "+info.wk+" · "+info.lunar+"</h2><span class='syncstat' id='syncDay'></span></div>"
    +(S.dayTitles&&S.dayTitles[curDay]?"<p class='pagesub'>"+esc(S.dayTitles[curDay])+"</p>":"")
    +"<div class='weather'>"+weatherHTML(info.date)+"</div>"
    +"<div class='tl'>"+items.map(it=>{
@@ -1183,6 +1189,7 @@ function render(){
   $("#tabs").innerHTML=TABS.map(t=>"<button class='"+(tab===t[0]?"on":"")+"' onclick='tab=\""+t[0]+"\";render()'><span class='ic'>"+t[1]+"</span>"+t[2]+"</button>").join("");
   /* 重建 DOM 前先记下药丸行横滑位置（实时同步/天气刷新等 render 也不会把它打回开头） */
   const oldDays=document.querySelector(".days");if(oldDays)daysScrollLeft=oldDays.scrollLeft;
+  paintSync();
   $("#app").innerHTML=tab==="trip"?tripHTML():tab==="outfit"?outfitHTML():tab==="expense"?expenseHTML():tab==="fx"?fxHTML():tab==="packing"?packingHTML():taskHTML();
   if(tab==="trip"){
     const days=document.querySelector(".days"),on=days&&days.querySelector(".daypill.on");
@@ -1199,6 +1206,7 @@ function render(){
       }
     }
     centerDayPill=false;
+    paintSync();
     scrollToNow();
   }
 }
