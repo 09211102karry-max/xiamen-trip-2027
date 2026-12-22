@@ -24,7 +24,7 @@ main{padding:14px 16px 176px;max-width:42rem;margin:0 auto}
 .pagetitle{font-size:24px;font-weight:800;margin:6px 0 2px}
 .pagesub{color:var(--muted);font-size:13px;margin:0 0 10px}
 .segwrap{display:flex;background:var(--mist);border:1px solid var(--line);border-radius:99px;padding:4px;margin:10px 0 14px}
-.segwrap button{flex:1;background:none;color:var(--muted);border-radius:99px;padding:9px 0;font-size:14.5px;font-weight:800;box-shadow:none}
+.segwrap button{flex:1;min-width:0;background:none;color:var(--muted);border-radius:99px;padding:8px 0;font-size:13px;font-weight:800;box-shadow:none;white-space:nowrap}
 .segwrap button.on{background:var(--teal);color:#fff;box-shadow:0 6px 16px rgba(29,78,216,.35)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:16px;margin:12px 0}
 .muted{color:var(--muted);font-size:13px}.big{font-size:26px;font-weight:800}
@@ -122,6 +122,31 @@ header.hero:before{content:"";position:absolute;inset:0;z-index:1;background:lin
 .ithead .grow{flex:1;min-width:0}
 .chk{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:#fff;font-size:14px;line-height:1;padding:0;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center}
 .chk.done{background:var(--coral);border-color:var(--coral)}
+/* 购物清单 */
+.shoprow{display:flex;gap:11px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:13px 14px;margin:9px 0;cursor:pointer;transition:transform .12s ease}
+.shoprow:active{transform:scale(.99)}
+.shoprow.bought{opacity:.55}
+.shoprow .grow{flex:1;min-width:0}
+.shoprow .name{font-weight:800;font-size:15.5px}
+.shoprow.bought .name{text-decoration:line-through}
+.shoprow .note{color:var(--muted);font-size:12.5px;margin-top:2px;line-height:1.5}
+.ownertag{display:inline-block;background:var(--mist);color:var(--teal);border-radius:99px;padding:1px 9px;font-size:11.5px;font-weight:800;margin-left:6px;vertical-align:2px}
+.shophead{margin:16px 2px 2px;color:var(--muted);font-size:13px;font-weight:800}
+/* 票券二维码 */
+.ticketcard{display:flex;gap:13px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:13px 14px;margin:10px 0;cursor:pointer;transition:transform .12s ease}
+.ticketcard:active{transform:scale(.99)}
+.ticketcard .grow{flex:1;min-width:0}
+.ticketcard .name{font-weight:800;font-size:16px}
+.ticketcard .meta{color:var(--muted);font-size:12.5px;margin-top:2px;line-height:1.5}
+.ticketthumb{width:64px;height:64px;border-radius:14px;object-fit:cover;flex:0 0 auto;background:#fff;border:1px solid var(--line);cursor:zoom-in}
+.ticketnoimg{width:64px;height:64px;border-radius:14px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:26px;background:var(--mist);border:1.5px dashed var(--line)}
+/* 二维码全屏查看：白底大图，方便检票扫描 */
+#qrview{position:fixed;inset:0;background:#fff;z-index:80;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px}
+#qrview.open{display:flex}
+#qrview img{max-width:92vw;max-height:74vh;object-fit:contain}
+#qrview .qrtitle{color:#16283f;font-weight:800;font-size:18px;text-align:center}
+#qrview .qrhint{color:#5d718c;font-size:13px}
+#qrview .qrclose{position:absolute;top:calc(14px + env(safe-area-inset-top));right:16px;width:42px;height:42px;border-radius:50%;background:#eef4fb;color:#16283f;font-size:18px;padding:0;box-shadow:none}
 .editbtn{width:32px;height:32px;border-radius:50%;background:var(--mist);border:none;color:var(--muted);font-size:15px;padding:0;flex:0 0 auto}
 .tag{display:inline-block;background:var(--coral);color:#fff;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700;margin-left:6px;vertical-align:2px}
 .tag.next{background:var(--gold)}.tag.done{background:var(--mist);color:var(--teal)}
@@ -309,12 +334,13 @@ label{font-size:13px;color:var(--muted);font-weight:700}
 <button id="fab" onclick="fabAdd()"></button>
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
+<div id="qrview" onclick="closeQr()"><button class="qrclose" onclick="closeQr()" aria-label="关闭">✕</button><div class="qrtitle" id="qrTitle"></div><img id="qrImg" alt="票券二维码"><div class="qrhint">把屏幕对准检票口扫码 · 点任意处关闭</div></div>
 
 <script>
 "use strict";
 /* App 版本：每次部署推送前必须改这个字符串（改成当时日期时间即可），
    自动更新检测靠它判断线上有没有新版；不改的话手机不会自动刷新。 */
-window.__APP_VERSION__="20261222-1301";
+window.__APP_VERSION__="20261222-1304";
 /* ============ 种子数据（来自 Muse 空间 sha-men-xing-cheng，2026-12-22） ============ */
 const SEED = {
  members:[{id:1,name:"ajie"},{id:2,name:"leemin"},{id:3,name:"weeking"}],
@@ -736,6 +762,28 @@ function ensurePackingSeed(d){
   }
   d.packing=items;d.packingSeeded=true;return true;
 }
+/* ============ 购物清单 / 票券种子（只种一次，确定性 id 防多设备重复；删光也不重种） ============ */
+const SHOPPING_SEED=[
+ {id:"shop-seed-1",title:"素饼（伴手礼）",note:"Day 6 八市 / 中山路买",owner:null,qty:"",done:false,doneBy:null},
+ {id:"shop-seed-2",title:"茶叶",note:"Day 6 八市 / 中山路买",owner:null,qty:"",done:false,doneBy:null},
+ {id:"shop-seed-3",title:"肉干",note:"Day 6 八市 / 中山路买",owner:null,qty:"",done:false,doneBy:null}
+];
+function ensureShoppingSeed(d){
+  if(d.shoppingSeeded){if(!Array.isArray(d.shopping))d.shopping=[];return false}
+  if(Array.isArray(d.shopping)&&d.shopping.length){d.shoppingSeeded=true;return true}
+  d.shopping=JSON.parse(JSON.stringify(SHOPPING_SEED));d.shoppingSeeded=true;return true;
+}
+const TICKETS_SEED=[
+ {id:"ticket-seed-1",title:"屿见闽南门票",day:2,when:"2月7日",image:"",note:"买好后点开上传二维码截图",owner:null},
+ {id:"ticket-seed-2",title:"鼓浪屿船票",day:3,when:"2月8日",image:"",note:"买好后点开上传二维码截图",owner:null},
+ {id:"ticket-seed-3",title:"泉州高铁往返",day:4,when:"2月9日",image:"",note:"买好后点开上传二维码截图",owner:null},
+ {id:"ticket-seed-4",title:"钟鼓索道",day:6,when:"2月11日",image:"",note:"买好后点开上传二维码截图",owner:null}
+];
+function ensureTicketsSeed(d){
+  if(d.ticketsSeeded){if(!Array.isArray(d.tickets))d.tickets=[];return false}
+  if(Array.isArray(d.tickets)&&d.tickets.length){d.ticketsSeeded=true;return true}
+  d.tickets=JSON.parse(JSON.stringify(TICKETS_SEED));d.ticketsSeeded=true;return true;
+}
 function taskDoneBy(t){
   const valid=new Set(S.members.map(m=>String(m.id))),seen=new Set(),out=[];
   for(const id of (Array.isArray(t&&t.doneBy)?t.doneBy:[])){
@@ -755,6 +803,8 @@ function normalizeState(d){
     t.done=d.members.length>0&&t.doneBy.length>=d.members.length;
   }
   if(ensurePackingSeed(d))packingSeedPending=true;
+  if(ensureShoppingSeed(d))packingSeedPending=true;
+  if(ensureTicketsSeed(d))packingSeedPending=true;
   return d;
 }
 async function initData(){
@@ -1130,7 +1180,7 @@ async function fxLive(){
 }
 /* ============ 任务（每人各自打勾，互不影响；分区按当前身份：我勾了就沉到我这边的「已完成」区） ============ */
 let showDoneTasks=false;
-let taskSection="task"; // 任务 tab 内分区：task=任务 / packing=行李，记住上次看的
+let taskSection="task"; // 任务 tab 内分区：task=任务 / packing=行李 / shopping=购物 / tickets=票券，记住上次看的
 function taskHTML(){
   const now=new Date();
   const allDone=t=>S.members.length>0&&taskDoneBy(t).length>=S.members.length;
@@ -1236,12 +1286,102 @@ function packingHTML(){
   }
   return h;
 }
+/* ============ 购物清单（谁买到谁打勾，代购也行） ============ */
+function shoppingHTML(){
+  if(!Array.isArray(S.shopping))S.shopping=[];
+  const row=x=>{
+    const ownerTag="<span class='ownertag'>"+(x.owner!=null&&x.owner!==""?esc(mName(x.owner)):"大家")+"</span>";
+    return "<div class='shoprow"+(x.done?" bought":"")+"' onclick='editShopping(\""+x.id+"\")' title='点开编辑'>"
+      +"<button class='chk"+(x.done?" done":"")+"' onclick='event.stopPropagation();toggleShopping(\""+x.id+"\")' title='"+(x.done?"取消已买":"标记已买")+"'>"+(x.done?"✓":"")+"</button>"
+      +"<div class='grow'><div class='name'>"+esc(x.title)+(x.qty?" <span class='muted'>× "+esc(x.qty)+"</span>":"")+ownerTag+"</div>"
+      +(x.note?"<div class='note'>"+esc(x.note)+"</div>":"")
+      +(x.done&&x.doneBy!=null?"<div class='note'>✓ "+esc(mName(x.doneBy))+" 买的</div>":"")
+      +byline(x)+"</div></div>";
+  };
+  const open=S.shopping.filter(x=>!x.done),bought=S.shopping.filter(x=>x.done);
+  return "<p class='pagesub'>想买的都记这里 · 谁买到了谁打勾</p>"
+    +(open.length?open.map(row).join(""):"<p class='muted'>都买齐了 🎉</p>")
+    +(bought.length?"<div class='shophead'>已买（"+bought.length+"）</div>"+bought.map(row).join(""):"");
+}
+function toggleShopping(id){
+  const x=(S.shopping||[]).find(i=>i.id===id);if(!x)return;
+  if(!me()){toast("先选一下你是谁，再打勾");showWho(false);return}
+  x.done=!x.done;x.doneBy=x.done?me().id:null;stamp(x);mutate();
+  toast(x.done?"买到了 ✓":"已取消已买");
+}
+function delShopping(id){const x=(S.shopping||[]).find(i=>i.id===id);if(!x)return;confirmDel(x.title,()=>{S.shopping=S.shopping.filter(i=>i.id!==id);closeModal();mutate();toast("购物项已删除")})}
+function editShopping(id){
+  const x=id?(S.shopping||[]).find(i=>i.id===id):{title:"",note:"",owner:meId,qty:"",done:false,doneBy:null};
+  if(!x)return;
+  openForm(id?"编辑购物":"加购物",[
+    {key:"title",label:"买什么",value:x.title},
+    {key:"qty",label:"数量（可空，如 3）",value:x.qty||""},
+    {key:"owner",label:"谁想买 / 帮谁带",type:"select",value:x.owner==null?"":x.owner,options:[{v:"",t:"大家"}].concat(S.members.map(m=>({v:m.id,t:m.name})))},
+    {key:"note",label:"备注（可空）",value:x.note||""}
+  ],v=>{
+    if(!v.title.trim()){toast("先填买什么再保存");return false}
+    if(!Array.isArray(S.shopping))S.shopping=[];
+    const owner=v.owner===""?null:(isNaN(Number(v.owner))?v.owner:Number(v.owner));
+    const obj={title:v.title.trim(),qty:String(v.qty||"").trim(),owner,note:v.note||""};
+    if(id)Object.assign(x,stamp(obj));else S.shopping.push(stamp(Object.assign({id:uid(),done:false,doneBy:null},obj)));
+    tab="task";taskSection="shopping";
+    mutate();toast("购物已保存 ✓");
+  },id?{actions:[{label:"删除",cls:"danger",onclick:"delShopping(\""+id+"\")"}]}:null);
+}
+/* ============ 票券二维码（点图全屏放大，检票直接扫） ============ */
+function ticketsHTML(){
+  if(!Array.isArray(S.tickets))S.tickets=[];
+  const list=[...S.tickets].sort((a,b)=>((a.day==null?99:a.day)-(b.day==null?99:b.day))||String(a.title).localeCompare(String(b.title),"zh"));
+  const card=t=>{
+    const meta=[t.day!=null?"Day "+t.day:"",t.when||""].filter(Boolean).join(" · ");
+    return "<div class='ticketcard' onclick='editTicket(\""+t.id+"\")' title='点开编辑 / 上传二维码'>"
+      +(t.image?"<img class='ticketthumb' src='"+esc(t.image)+"' alt='二维码' onclick='event.stopPropagation();viewTicket(\""+t.id+"\")' title='点图放大扫码'>"
+               :"<div class='ticketnoimg'>🎟️</div>")
+      +"<div class='grow'><div class='name'>"+esc(t.title)
+      +(t.owner!=null&&t.owner!==""?"<span class='ownertag'>"+esc(mName(t.owner))+"</span>":"")+"</div>"
+      +(meta?"<div class='meta'>📅 "+esc(meta)+"</div>":"")
+      +(t.note?"<div class='meta'>"+esc(t.note)+"</div>":"")
+      +(t.image?"<div class='meta' style='color:var(--teal);font-weight:700'>点左边图片放大扫码</div>":"")
+      +byline(t)+"</div></div>";
+  };
+  return "<p class='pagesub'>船票、高铁、门票二维码存这里 · 点图放大给检票员扫</p>"
+    +(list.length?list.map(card).join(""):"<p class='muted'>还没有票券，点悬浮按钮「＋ 加票券」。</p>");
+}
+function viewTicket(id){
+  const t=(S.tickets||[]).find(i=>i.id===id);if(!t||!t.image)return;
+  $("#qrTitle").textContent=t.title+(t.when?" · "+t.when:"");
+  $("#qrImg").src=t.image;
+  $("#qrview").classList.add("open");
+}
+function closeQr(){$("#qrview").classList.remove("open")}
+function delTicket(id){const t=(S.tickets||[]).find(i=>i.id===id);if(!t)return;confirmDel(t.title,()=>{S.tickets=S.tickets.filter(i=>i.id!==id);closeModal();mutate();toast("票券已删除")})}
+function editTicket(id){
+  const t=id?(S.tickets||[]).find(i=>i.id===id):{title:"",day:null,when:"",image:"",note:"",owner:null};
+  if(!t)return;
+  openForm(id?"编辑票券":"加票券",[
+    {key:"title",label:"票券（如：鼓浪屿船票）",value:t.title},
+    {key:"day",label:"哪一天",type:"select",value:t.day==null?"":t.day,options:[{v:"",t:"未定"}].concat(DAYS.map(d=>({v:d.d,t:"Day "+d.d+" · "+d.label})))},
+    {key:"when",label:"日期时间（如 2月8日 10:00）",value:t.when||""},
+    {key:"owner",label:"谁的票",type:"select",value:t.owner==null?"":t.owner,options:[{v:"",t:"大家 / 共用"}].concat(S.members.map(m=>({v:m.id,t:m.name})))},
+    {key:"image",label:"二维码截图",type:"image",value:t.image||""},
+    {key:"note",label:"备注（可空）",type:"textarea",value:t.note||""}
+  ],v=>{
+    if(!v.title.trim()){toast("先填票券名称再保存");return false}
+    if(!Array.isArray(S.tickets))S.tickets=[];
+    const owner=v.owner===""?null:(isNaN(Number(v.owner))?v.owner:Number(v.owner));
+    const obj={title:v.title.trim(),day:v.day===""?null:Number(v.day),when:String(v.when||"").trim(),owner,
+               image:v.image||t.image||"",note:v.note||""};
+    if(id)Object.assign(t,stamp(obj));else S.tickets.push(stamp(Object.assign({id:uid()},obj)));
+    tab="task";taskSection="tickets";
+    mutate();toast("票券已保存 ✓");
+  },id?{actions:[{label:"删除",cls:"danger",onclick:"delTicket(\""+id+"\")"}]}:null);
+}
 function setTaskSection(sec){taskSection=sec;render()}
 function checklistHTML(){
+  const seg=(key,label)=>"<button class='"+(taskSection===key?"on":"")+"' onclick='setTaskSection(\""+key+"\")'>"+label+"</button>";
   return "<h2 class='pagetitle'>任务</h2>"
-   +"<div class='segwrap'><button class='"+(taskSection==="task"?"on":"")+"' onclick='setTaskSection(\"task\")'>✅ 任务</button>"
-   +"<button class='"+(taskSection==="packing"?"on":"")+"' onclick='setTaskSection(\"packing\")'>🧳 行李</button></div>"
-   +(taskSection==="packing"?packingHTML():taskHTML());
+   +"<div class='segwrap'>"+seg("task","✅ 任务")+seg("packing","🧳 行李")+seg("shopping","🛍️ 购物")+seg("tickets","🎟️ 票券")+"</div>"
+   +(taskSection==="packing"?packingHTML():taskSection==="shopping"?shoppingHTML():taskSection==="tickets"?ticketsHTML():taskHTML());
 }
 function togglePackOpen(id){packingOpenId=String(packingOpenId)===String(id)?"":id;render()}
 function togglePacking(id){
@@ -1278,11 +1418,11 @@ function fabAdd(){
   if(tab==="trip")editItem(null);
   else if(tab==="outfit")editOutfit(null);
   else if(tab==="expense")editExpense(null);
-  else if(tab==="task")taskSection==="packing"?editPacking(null):editTask(null);
+  else if(tab==="task"){if(taskSection==="packing")editPacking(null);else if(taskSection==="shopping")editShopping(null);else if(taskSection==="tickets")editTicket(null);else editTask(null)}
 }
 function paintFab(){
   const fab=$("#fab");if(!fab)return;
-  const label=tab==="task"&&taskSection==="packing"?"＋ 加行李":FAB[tab];
+  const label=tab==="task"?({packing:"＋ 加行李",shopping:"＋ 加购物",tickets:"＋ 加票券"}[taskSection]||FAB.task):FAB[tab];
   fab.style.display=label?"block":"none";
   if(label)fab.textContent=label;
 }
