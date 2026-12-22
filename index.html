@@ -48,14 +48,33 @@ img.ph{max-width:100%;border-radius:12px;margin-top:8px}
 .muted{color:var(--muted);font-size:13px}.big{font-size:26px;font-weight:800}
 #gate{position:fixed;inset:0;background:linear-gradient(160deg,#ffd6e0,#fff7ee);display:none;align-items:center;justify-content:center;z-index:99;padding:20px}
 #gate .box{background:#fff;border-radius:22px;padding:26px;width:100%;max-width:340px;text-align:center}
+#passBtn{transition:.25s}
+#passBtn:disabled{background:#e8ddd8;color:#b8a49c;cursor:not-allowed;box-shadow:none}
+#passBtn:not(:disabled){box-shadow:0 6px 18px rgba(255,143,171,.45)}
+header .hrow{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+#meChip{display:none;align-items:center;gap:7px;background:rgba(255,255,255,.85);border:1.5px solid var(--line);border-radius:99px;padding:5px 12px 5px 5px;font-size:14px;font-weight:700;color:var(--ink);flex:0 0 auto;margin-top:2px}
+.avatar{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:14px;flex:0 0 auto}
+#who{position:fixed;inset:0;background:linear-gradient(160deg,#ffd6e0,#fff7ee);display:none;align-items:center;justify-content:center;z-index:98;padding:20px}
+#who .box{background:#fff;border-radius:22px;padding:26px;width:100%;max-width:360px;text-align:center}
+.whocard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--bg);border:1.5px solid var(--line);border-radius:16px;padding:14px;margin:10px 0;font-size:17px;color:var(--ink)}
+.whocard .avatar{width:42px;height:42px;font-size:19px}
+.whocard small{display:block;color:var(--muted);font-size:12px;font-weight:400}
+.card.mine{border-color:var(--pink);box-shadow:0 0 0 2px var(--pink2)}
+.payerchip{display:inline-block;background:var(--sun);border-radius:99px;padding:1px 9px;font-weight:700;color:#7a5b00;font-size:13px}
+.byline{color:var(--muted);font-size:12px}
+.filterrow{display:flex;gap:8px;margin:10px 0}
+.filterrow button{flex:1}
+.filterrow button.on{background:var(--pink);color:#fff}
 </style>
 </head>
 <body>
 <div id="gate"><div class="box"><div style="font-size:44px">🧳</div><h2>厦门行程</h2><p class="muted">输入三个人约定的口令</p>
-<input id="pass" type="password" placeholder="口令" autocomplete="off">
-<button class="primary" style="width:100%" onclick="tryPass()">进入</button><p id="passerr" style="color:var(--bad);font-size:13px"></p></div></div>
+<input id="pass" type="password" placeholder="口令" autocomplete="off" oninput="checkPass()" onkeydown="if(event.key==='Enter')tryPass()">
+<button id="passBtn" class="primary" style="width:100%" onclick="tryPass()" disabled>进入</button><p id="passerr" style="color:var(--bad);font-size:13px"></p></div></div>
 
-<header><h1>🧳 厦门行程</h1><p>2027年2月6日（初一）— 2月12日（初七）· ajie / leemin / weeking 三人同步</p></header>
+<div id="who"><div class="box"><div style="font-size:40px">👋</div><h2 style="margin:6px 0">你是谁？</h2><p class="muted">选一下你的名字，之后记账、排穿搭会自动算到你名下。内容还是三个人共享的。</p><div id="whoCards"></div><div id="whoFoot"></div></div></div>
+
+<header><div class="hrow"><div><h1>🧳 厦门行程</h1><p>2027年2月6日（初一）— 2月12日（初七）· ajie / leemin / weeking 三人同步</p></div><button id="meChip" onclick="meMenu()" title="切换身份"></button></div></header>
 <div id="banner">⚠️ 未连接同步数据库（本地模式）：改动只存在这台设备。填好 config.js 后即三人同步。</div>
 <div id="syncbar"></div>
 <main id="app"></main>
@@ -130,7 +149,49 @@ const CFG=window.APP_CONFIG||{};
 const CLIENT_ID=Math.random().toString(36).slice(2);
 const configured=CFG.SUPABASE_URL&&!String(CFG.SUPABASE_URL).startsWith("TODO")&&CFG.SUPABASE_ANON_KEY&&!String(CFG.SUPABASE_ANON_KEY).startsWith("TODO");
 let S=JSON.parse(JSON.stringify(SEED));
-let tab="trip", curDay=1, sb=null, saveTimer=null, weatherCache=null;
+let tab="trip", curDay=1, sb=null, saveTimer=null, weatherCache=null, outfitFilter="mine";
+/* 身份：只存这台设备（localStorage），不进共享数据，实时同步不会覆盖它 */
+let meId=localStorage.getItem("xiamen-me-id")||null;
+const AVATAR_COLORS=["#ff8fab","#5aa9e6","#43b581","#f0a13c","#9b7ede"];
+const me=()=>S.members.find(m=>String(m.id)===String(meId))||null;
+const avatarHTML=(m,size)=>"<span class='avatar' style='background:"+AVATAR_COLORS[Math.max(0,S.members.indexOf(m))%AVATAR_COLORS.length]+(size?";width:"+size+"px;height:"+size+"px;font-size:"+Math.round(size*0.45)+"px":"")+"'>"+esc(String(m.name||"?").slice(0,1).toUpperCase())+"</span>";
+function renderMe(){
+  const chip=$("#meChip"),m=me();
+  if(!m){chip.style.display="none";return}
+  chip.style.display="inline-flex";
+  chip.innerHTML=avatarHTML(m)+esc(m.name)+" ▾";
+}
+function showWho(canCancel){
+  $("#whoCards").innerHTML=S.members.map(m=>"<button class='whocard' onclick='pickMe(\""+m.id+"\")'>"+avatarHTML(m,42)+"<span>"+esc(m.name)+(String(m.id)===String(meId)?"<small>当前身份</small>":"<small>点我登录</small>")+"</span></button>").join("");
+  $("#whoFoot").innerHTML=(canCancel?"<button class='ghost' style='width:100%;margin-top:6px' onclick='hideWho()'>取消</button>":"")
+    +"<button class='ghost' style='width:100%;margin-top:8px' onclick='logout()'>退出登录（重新输口令）</button>";
+  $("#who").style.display="flex";
+}
+function hideWho(){$("#who").style.display="none"}
+function pickMe(id){
+  if(meId&&String(id)!==String(meId)&&!confirm("切换成 "+mName(id)+" 的身份吗？之后的操作会记在 "+mName(id)+" 名下。"))return;
+  meId=String(id);localStorage.setItem("xiamen-me-id",meId);
+  hideWho();render();
+}
+function meMenu(){
+  const m=me();if(!m){showWho(false);return}
+  $("#sheet").innerHTML="<h3 style='margin-top:0'>当前身份</h3><div class='row' style='margin-bottom:14px'>"+avatarHTML(m,42)+"<b style='font-size:18px'>"+esc(m.name)+"</b></div>"
+   +"<button class='primary' style='width:100%;margin-bottom:8px' onclick='closeModal();showWho(true)'>切换身份</button>"
+   +"<button class='ghost' style='width:100%;margin-bottom:8px' onclick='logout()'>退出登录（重新输口令）</button>"
+   +"<button class='ghost' style='width:100%' onclick='closeModal()'>取消</button>";
+  $("#modal").classList.add("open");
+}
+function logout(){
+  if(!confirm("退出登录吗？下次打开要重新输口令并选身份。"))return;
+  localStorage.removeItem("xiamen-me-id");meId=null;
+  sessionStorage.removeItem("xiamen-pass");
+  closeModal();hideWho();renderMe();
+  if(!gateCheck())return;
+  boot();
+}
+/* 署名：谁改的、什么时候改的（旧记录没有这两个字段也能正常显示） */
+function stamp(obj){const m=me();if(m)obj.updatedBy=m.name;obj.updatedAt=new Date().toISOString();return obj}
+const byline=r=>r&&r.updatedBy?"<span class='byline'> · by "+esc(r.updatedBy)+"</span>":"";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -170,11 +231,19 @@ function gateCheck(){
   const pc=CFG.PASSCODE;
   if(!pc||String(pc).startsWith("TODO"))return true; // 未设置口令则不拦（本地预览）
   if(sessionStorage.getItem("xiamen-pass")==="ok")return true;
-  $("#gate").style.display="flex";return false;
+  $("#pass").value="";$("#gate").style.display="flex";checkPass();
+  setTimeout(()=>{const el=$("#pass");if(el)el.focus()},100);
+  return false;
+}
+function checkPass(){
+  const ok=$("#pass").value===CFG.PASSCODE;
+  $("#passBtn").disabled=!ok;
+  if(ok)$("#passerr").textContent="";
+  return ok;
 }
 function tryPass(){
-  if($("#pass").value===CFG.PASSCODE){sessionStorage.setItem("xiamen-pass","ok");$("#gate").style.display="none";boot()}
-  else $("#passerr").textContent="口令不对，再试一次";
+  if(!checkPass())return; // 没输对时按钮是灰的，回车也不会进
+  sessionStorage.setItem("xiamen-pass","ok");$("#gate").style.display="none";boot();
 }
 /* ============ 通用弹窗表单 ============ */
 let formCb=null, pendingImage="";
@@ -244,7 +313,7 @@ function tripHTML(){
       const cls=it.id===nowId||(!nowId&&it.id===nextId)?" now":past?" past":"";
       const tag=it.id===nowId?"<span class='tag'>进行中</span>":it.id===nextId&&!nowId?"<span class='tag next'>接下来</span>":it.done?"<span class='tag done'>已完成</span>":"";
       return "<div class='item"+cls+"' id='item-"+it.id+"'><span class='time'>"+esc(it.startTime||"")+(it.endTime?" – "+esc(it.endTime):"")+"</span>"+tag
-       +"<h3>"+esc(it.title)+"</h3>"+(it.note?"<div class='note'>"+esc(it.note)+"</div>":"")
+       +"<h3>"+esc(it.title)+"</h3>"+(it.updatedBy?"<div class='byline'>by "+esc(it.updatedBy)+"</div>":"")+(it.note?"<div class='note'>"+esc(it.note)+"</div>":"")
        +(it.image?"<img class='ph' src='"+esc(it.image)+"'>":"")
        +"<div class='row' style='margin-top:8px'><button class='small' onclick='toggleItem(\""+it.id+"\")'>"+(it.done?"取消完成":"✓ 完成")+"</button>"
        +"<button class='small ghost' onclick='editItem(\""+it.id+"\")'>编辑</button>"
@@ -256,7 +325,7 @@ function tripHTML(){
 function scrollToNow(){
   const el=document.querySelector(".item.now");if(el)setTimeout(()=>el.scrollIntoView({behavior:"smooth",block:"center"}),150);
 }
-function toggleItem(id){const it=S.items.find(i=>i.id===id);it.done=!it.done;mutate()}
+function toggleItem(id){const it=S.items.find(i=>i.id===id);it.done=!it.done;stamp(it);mutate()}
 function delItem(id){const it=S.items.find(i=>i.id===id);confirmDel(it.title,()=>{S.items=S.items.filter(i=>i.id!==id);mutate()})}
 function editItem(id){
   const it=id?S.items.find(i=>i.id===id):{day:curDay,startTime:"",endTime:"",title:"",note:"",image:""};
@@ -270,7 +339,7 @@ function editItem(id){
   ],v=>{
     if(!v.title.trim())return;
     const obj={day:Number(v.day),startTime:v.startTime,endTime:v.endTime,title:v.title.trim(),note:v.note,image:v.image||""};
-    if(id)Object.assign(it,obj);else S.items.push(Object.assign({id:uid(),done:false},obj));
+    if(id)Object.assign(it,stamp(obj));else S.items.push(stamp(Object.assign({id:uid(),done:false},obj)));
     curDay=obj.day;mutate();
   });
 }
@@ -281,20 +350,25 @@ function outfitHTML(){
    +DAYS.filter(d=>d.d>=1).map(d=>"<tr><td>Day "+d.d+"<br>"+d.lunar+"</td>"+S.members.map(m=>{
       const o=S.outfits.filter(x=>Number(x.day)===d.d&&String(x.memberId)===String(m.id));
       return "<td>"+(o.length?o.map(x=>esc(x.title)).join("<br>"):"<span class='muted'>未排</span>")+"</td>"}).join("")+"</tr>").join("")+"</table>";
-  const group=(title,list)=>list.length?"<h3>"+title+"</h3>"+list.map(o=>"<div class='card'><b>"+esc(mName(o.memberId))+"</b> · "+esc(o.title)
+  const group=(title,list)=>list.length?"<h3>"+title+"</h3>"+list.map(o=>"<div class='card"+(String(o.memberId)===String(meId)?" mine":"")+"'><b>"+esc(mName(o.memberId))+"</b>"+(String(o.memberId)===String(meId)?" <span class='tag'>我的</span>":"")+" · "+esc(o.title)+byline(o)
     +" <span class='tag done'>"+esc(o.status||"计划中")+"</span>"
     +(o.note?"<div class='note muted' style='white-space:pre-wrap;margin-top:4px'>"+esc(o.note)+"</div>":"")
     +(o.image?"<img class='ph' src='"+esc(o.image)+"'>":"")
     +"<div class='row' style='margin-top:8px'><button class='small' onclick='editOutfit(\""+o.id+"\")'>编辑/排期</button>"
     +"<button class='small ghost' onclick='copyOutfit(\""+o.id+"\")'>复制一套</button>"
     +"<button class='small ghost' onclick='delOutfit(\""+o.id+"\")'>删除</button></div></div>").join(""):"";
-  h+=group("未排期池",S.outfits.filter(o=>o.day===null||o.day===undefined||o.day===""));
-  for(const d of DAYS.filter(x=>x.d>=1))h+=group("Day "+d.d+" · "+d.label+" "+d.wk+" · "+d.lunar,S.outfits.filter(o=>Number(o.day)===d.d));
+  const mineOnly=outfitFilter==="mine"&&me();
+  h+="<div class='filterrow'><button class='"+(mineOnly?"on":"")+"' onclick='outfitFilter=\"mine\";render()'>我的穿搭</button><button class='"+(mineOnly?"":"on")+"' onclick='outfitFilter=\"all\";render()'>全部三人</button></div>";
+  const visible=o=>!mineOnly||String(o.memberId)===String(meId);
+  const shown=S.outfits.filter(visible);
+  h+=group("未排期池",shown.filter(o=>o.day===null||o.day===undefined||o.day===""));
+  for(const d of DAYS.filter(x=>x.d>=1))h+=group("Day "+d.d+" · "+d.label+" "+d.wk+" · "+d.lunar,shown.filter(o=>Number(o.day)===d.d));
+  if(mineOnly&&!shown.length)h+="<p class='muted'>你还没有排穿搭，点下面「＋ 加穿搭」，或切到「全部三人」看大家的。</p>";
   h+="<button class='primary' style='width:100%;margin-top:8px' onclick='editOutfit(null)'>＋ 加穿搭</button>";
   return h;
 }
 function editOutfit(id){
-  const o=id?S.outfits.find(x=>x.id===id):{memberId:S.members[0].id,day:"",title:"",status:"计划中",note:"",image:""};
+  const o=id?S.outfits.find(x=>x.id===id):{memberId:meId||S.members[0].id,day:"",title:"",status:"计划中",note:"",image:""};
   openForm(id?"编辑穿搭":"加穿搭",[
     {key:"memberId",label:"谁的",type:"select",value:o.memberId,options:S.members.map(m=>({v:m.id,t:m.name}))},
     {key:"day",label:"排到哪天",type:"select",value:o.day??"",options:[{v:"",t:"未排期"}].concat(DAYS.filter(d=>d.d>=1).map(d=>({v:d.d,t:"Day "+d.d+" · "+d.label+" "+d.lunar})))},
@@ -305,11 +379,11 @@ function editOutfit(id){
   ],v=>{
     if(!v.title.trim())return;
     const obj={memberId:v.memberId,day:v.day===""?null:Number(v.day),title:v.title.trim(),status:v.status,note:v.note,image:v.image||""};
-    if(id)Object.assign(o,obj);else S.outfits.push(Object.assign({id:uid()},obj));
+    if(id)Object.assign(o,stamp(obj));else S.outfits.push(stamp(Object.assign({id:uid()},obj)));
     mutate();
   });
 }
-function copyOutfit(id){const o=S.outfits.find(x=>x.id===id);S.outfits.push(Object.assign({},o,{id:uid(),title:o.title+"（副本）"}));mutate()}
+function copyOutfit(id){const o=S.outfits.find(x=>x.id===id);S.outfits.push(stamp(Object.assign({},o,{id:uid(),title:o.title+"（副本）"})));mutate()}
 function delOutfit(id){const o=S.outfits.find(x=>x.id===id);confirmDel(o.title,()=>{S.outfits=S.outfits.filter(x=>x.id!==id);mutate()})}
 /* ============ 开销 ============ */
 function settlement(){
@@ -342,7 +416,7 @@ function expenseHTML(){
     const sub=list.reduce((s,e)=>s+Number(e.amount||0),0);
     h+="<h3>Day "+d.d+" · "+d.label+" "+d.lunar+" <span class='muted'>小计 ¥"+sub.toFixed(2)+"</span></h3>"
      +list.map(e=>"<div class='card'><span class='time' style='color:#e05c84;font-weight:700'>"+esc(e.time||"")+"</span> <b>"+esc(e.title)+"</b> <span class='money'>¥"+Number(e.amount).toFixed(2)+"</span>"
-       +"<div class='muted'>"+esc(mName(e.payerId))+" 付 · 分摊："+(e.split||[]).map(mName).map(esc).join("、")+(e.note?" · "+esc(e.note):"")+"</div>"
+       +"<div class='muted' style='margin-top:4px'><span class='payerchip'>"+esc(mName(e.payerId))+" 付</span> 分摊："+(e.split||[]).map(mName).map(esc).join("、") +(e.note?" · "+esc(e.note):"")+byline(e)+"</div>"
        +(e.image?"<img class='ph' src='"+esc(e.image)+"'>":"")
        +"<div class='row' style='margin-top:8px'><button class='small' onclick='editExpense(\""+e.id+"\")'>编辑</button><button class='small ghost' onclick='delExpense(\""+e.id+"\")'>删除</button></div></div>").join("");
   }
@@ -351,7 +425,7 @@ function expenseHTML(){
 }
 function editExpense(id){
   const now=new Date();
-  const e=id?S.expenses.find(x=>x.id===id):{day:curDay,time:String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0"),title:"",amount:"",payerId:S.members[0].id,split:S.members.map(m=>m.id),note:"",image:""};
+  const e=id?S.expenses.find(x=>x.id===id):{day:curDay,time:String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0"),title:"",amount:"",payerId:meId||S.members[0].id,split:S.members.map(m=>m.id),note:"",image:""};
   openForm(id?"编辑开销":"记一笔开销",[
     {key:"day",label:"哪一天",type:"select",value:e.day,options:DAYS.map(d=>({v:d.d,t:"Day "+d.d+" · "+d.label+" "+d.lunar}))},
     {key:"time",label:"时间",type:"time",value:e.time},
@@ -364,7 +438,7 @@ function editExpense(id){
   ],v=>{
     if(!v.title.trim()||!(Number(v.amount)>0))return;
     const obj={day:Number(v.day),time:v.time,title:v.title.trim(),amount:Number(v.amount),payerId:v.payerId,split:(v.split&&v.split.length?v.split:S.members.map(m=>m.id)),note:v.note,image:v.image||""};
-    if(id)Object.assign(e,obj);else S.expenses.push(Object.assign({id:uid()},obj));
+    if(id)Object.assign(e,stamp(obj));else S.expenses.push(stamp(Object.assign({id:uid()},obj)));
     mutate();
   });
 }
@@ -410,12 +484,12 @@ function taskHTML(){
   return "<h2 style='margin:6px 0'>任务 · 抢票清单</h2>"
    +sorted.map(t=>"<div class='card' style='"+(t.done?"opacity:.5":"")+"'><div class='row'><input type='checkbox' style='width:auto;margin:0' "+(t.done?"checked":"")+" onchange='toggleTask(\""+t.id+"\")'>"
      +"<b style='flex:1;"+(t.done?"text-decoration:line-through":"")+"'>"+esc(t.title)+"</b><span class='tag"+(t.done?" done":"")+"'>"+cd(t)+"</span></div>"
-     +"<div class='muted' style='margin-top:4px'>📅 "+esc(String(t.dueAt).replace("T"," "))+"</div>"
+     +"<div class='muted' style='margin-top:4px'>📅 "+esc(String(t.dueAt).replace("T"," "))+byline(t)+"</div>"
      +(t.note?"<div style='white-space:pre-wrap;margin-top:4px;font-size:14px'>"+esc(t.note)+"</div>":"")
      +"<div class='row' style='margin-top:8px'><button class='small' onclick='editTask(\""+t.id+"\")'>编辑</button><button class='small ghost' onclick='delTask(\""+t.id+"\")'>删除</button></div></div>").join("")
    +"<button class='primary' style='width:100%;margin-top:8px' onclick='editTask(null)'>＋ 加任务</button>";
 }
-function toggleTask(id){const t=S.tasks.find(x=>x.id===id);t.done=!t.done;mutate()}
+function toggleTask(id){const t=S.tasks.find(x=>x.id===id);t.done=!t.done;stamp(t);mutate()}
 function delTask(id){const t=S.tasks.find(x=>x.id===id);confirmDel(t.title,()=>{S.tasks=S.tasks.filter(x=>x.id!==id);mutate()})}
 function editTask(id){
   const t=id?S.tasks.find(x=>x.id===id):{title:"",dueAt:"2027-02-01",note:""};
@@ -426,18 +500,24 @@ function editTask(id){
   ],v=>{
     if(!v.title.trim())return;
     const obj={title:v.title.trim(),dueAt:v.dueAt,note:v.note};
-    if(id)Object.assign(t,obj);else S.tasks.push(Object.assign({id:uid(),done:false},obj));
+    if(id)Object.assign(t,stamp(obj));else S.tasks.push(stamp(Object.assign({id:uid(),done:false},obj)));
     mutate();
   });
 }
 /* ============ 渲染与启动 ============ */
 const TABS=[["trip","🗓️","行程"],["outfit","👗","穿搭"],["expense","🧾","开销"],["fx","💱","汇率"],["task","✅","任务"]];
 function render(){
+  renderMe();
   $("#tabs").innerHTML=TABS.map(t=>"<button class='"+(tab===t[0]?"on":"")+"' onclick='tab=\""+t[0]+"\";render()'><span class='ic'>"+t[1]+"</span>"+t[2]+"</button>").join("");
   $("#app").innerHTML=tab==="trip"?tripHTML():tab==="outfit"?outfitHTML():tab==="expense"?expenseHTML():tab==="fx"?fxHTML():taskHTML();
   if(tab==="trip")scrollToNow();
 }
-async function boot(){await initData();render();loadWeather()}
+async function boot(){
+  await initData();
+  if(meId&&!me()){meId=null;localStorage.removeItem("xiamen-me-id")} // 身份不在成员名单里就重选
+  render();loadWeather();
+  if(!me())showWho(false); // 输完口令/记住口令后，没选过身份就先选
+}
 if(gateCheck())boot();
 document.getElementById("modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal()});
 </script>
