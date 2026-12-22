@@ -23,6 +23,9 @@ h1,h2,h3{font-weight:800}
 main{padding:14px 16px 176px;max-width:42rem;margin:0 auto}
 .pagetitle{font-size:24px;font-weight:800;margin:6px 0 2px}
 .pagesub{color:var(--muted);font-size:13px;margin:0 0 10px}
+.segwrap{display:flex;background:var(--mist);border:1px solid var(--line);border-radius:99px;padding:4px;margin:10px 0 14px}
+.segwrap button{flex:1;background:none;color:var(--muted);border-radius:99px;padding:9px 0;font-size:14.5px;font-weight:800;box-shadow:none}
+.segwrap button.on{background:var(--teal);color:#fff;box-shadow:0 6px 16px rgba(29,78,216,.35)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:16px;margin:12px 0}
 .muted{color:var(--muted);font-size:13px}.big{font-size:26px;font-weight:800}
 .byline{color:var(--muted);font-size:12px}
@@ -119,7 +122,7 @@ button.small{padding:6px 12px;font-size:13px}
 button.danger{background:none;color:var(--red);box-shadow:none}
 .addbtn{width:100%;margin-top:12px;padding:14px;font-size:15px}
 /* bottom nav */
-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:min(98vw,34rem);background:var(--navbg);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:99px;display:flex;z-index:20;padding:6px;box-shadow:var(--shadow)}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:min(96vw,30rem);background:var(--navbg);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:99px;display:flex;z-index:20;padding:6px;box-shadow:var(--shadow)}
 nav button{flex:1;min-width:0;background:none;border-radius:99px;padding:7px 0 6px;font-size:11.5px;color:var(--muted);font-weight:700;box-shadow:none}
 nav button.on{background:var(--teal);color:#fff}
 nav .ic{display:block;font-size:19px;line-height:1.25}
@@ -279,7 +282,7 @@ label{font-size:13px;color:var(--muted);font-weight:700}
 "use strict";
 /* App 版本：每次部署推送前必须改这个字符串（改成当时日期时间即可），
    自动更新检测靠它判断线上有没有新版；不改的话手机不会自动刷新。 */
-window.__APP_VERSION__="20261222-1151";
+window.__APP_VERSION__="20261222-1224";
 /* ============ 种子数据（来自 Muse 空间 sha-men-xing-cheng，2026-12-22） ============ */
 const SEED = {
  members:[{id:1,name:"ajie"},{id:2,name:"leemin"},{id:3,name:"weeking"}],
@@ -1068,6 +1071,7 @@ async function fxLive(){
 }
 /* ============ 任务（每人各自打勾，互不影响；分区按当前身份：我勾了就沉到我这边的「已完成」区） ============ */
 let showDoneTasks=false;
+let taskSection="task"; // 任务 tab 内分区：task=任务 / packing=行李，记住上次看的
 function taskHTML(){
   const now=new Date();
   const allDone=t=>S.members.length>0&&taskDoneBy(t).length>=S.members.length;
@@ -1098,7 +1102,7 @@ function taskHTML(){
      +"<span class='taskprogress'>"+doneBy.length+"/"+S.members.length+" 已完成</span></div>"
      +"</div>";
   };
-  return "<h2 class='pagetitle'>任务</h2><p class='pagesub'>抢票和提前要办的事 · 点自己的头像打勾，不影响其他人</p>"
+  return "<p class='pagesub'>抢票和提前要办的事 · 点自己的头像打勾，不影响其他人</p>"
    +(openTasks.length?openTasks.map(card).join(""):"<p class='muted'>你的任务都完成了 🎉</p>")
    +(doneTasks.length?"<button class='ghost' style='width:100%;margin:14px 0 10px' onclick='showDoneTasks=!showDoneTasks;render()'>"+(showDoneTasks?"▾":"▸")+" 已完成（"+doneTasks.length+"）</button>"
      +(showDoneTasks?doneTasks.map(card).join(""):""):"")
@@ -1141,7 +1145,7 @@ function packingHTML(){
     const done=list.filter(x=>x.checked).length;
     return {done,total:list.length,pct:list.length?Math.round(done/list.length*100):0};
   };
-  let h="<h2 class='pagetitle'>行李清单</h2><p class='pagesub'>点名字展开，勾自己的就好</p>";
+  let h="<p class='pagesub'>点名字展开，勾自己的就好</p>";
   const cats=[...PACKING_CATS,...new Set(S.packing.map(x=>x.category).filter(c=>c&&!PACKING_CATS.includes(c)))];
   for(const m of ordered){
     const pr=progress(m), open=String(m.id)===String(packingOpenId);
@@ -1173,6 +1177,13 @@ function packingHTML(){
   }
   return h;
 }
+function setTaskSection(sec){taskSection=sec;render()}
+function checklistHTML(){
+  return "<h2 class='pagetitle'>任务</h2>"
+   +"<div class='segwrap'><button class='"+(taskSection==="task"?"on":"")+"' onclick='setTaskSection(\"task\")'>✅ 任务</button>"
+   +"<button class='"+(taskSection==="packing"?"on":"")+"' onclick='setTaskSection(\"packing\")'>🧳 行李</button></div>"
+   +(taskSection==="packing"?packingHTML():taskHTML());
+}
 function togglePackOpen(id){packingOpenId=String(packingOpenId)===String(id)?"":id;render()}
 function togglePacking(id){
   const x=(S.packing||[]).find(i=>i.id===id);if(!x)return;
@@ -1196,24 +1207,23 @@ function editPacking(id){
     const memberId=isNaN(Number(v.memberId))?v.memberId:Number(v.memberId);
     const obj={name:v.name.trim(),category:v.category||"其他",memberId,note:v.note||""};
     if(id)Object.assign(x,stamp(obj));else S.packing.push(stamp(Object.assign({id:uid(),checked:false},obj)));
-    tab="packing";
+    tab="task";taskSection="packing";
     packingOpenId=memberId;
     mutate();toast("行李已保存 ✓");
   },id?{actions:[{label:"删除",cls:"danger",onclick:"delPacking(\""+id+"\")"}]}:null);
 }
 /* ============ 渲染与启动 ============ */
-const TABS=[["trip","🗓️","行程"],["outfit","👗","穿搭"],["expense","🧾","开销"],["fx","💱","汇率"],["packing","🧳","行李"],["task","✅","任务"]];
-const FAB={trip:"＋ 加安排",outfit:"＋ 加穿搭",expense:"＋ 记一笔",packing:"＋ 加行李",task:"＋ 加任务"};
+const TABS=[["trip","🗓️","行程"],["outfit","👗","穿搭"],["expense","🧾","开销"],["fx","💱","汇率"],["task","✅","任务"]];
+const FAB={trip:"＋ 加安排",outfit:"＋ 加穿搭",expense:"＋ 记一笔",task:"＋ 加任务"};
 function fabAdd(){
   if(tab==="trip")editItem(null);
   else if(tab==="outfit")editOutfit(null);
   else if(tab==="expense")editExpense(null);
-  else if(tab==="packing")editPacking(null);
-  else if(tab==="task")editTask(null);
+  else if(tab==="task")taskSection==="packing"?editPacking(null):editTask(null);
 }
 function paintFab(){
   const fab=$("#fab");if(!fab)return;
-  const label=FAB[tab];
+  const label=tab==="task"&&taskSection==="packing"?"＋ 加行李":FAB[tab];
   fab.style.display=label?"block":"none";
   if(label)fab.textContent=label;
 }
@@ -1229,7 +1239,7 @@ function render(){
   /* 重建 DOM 前先记下药丸行横滑位置（实时同步/天气刷新等 render 也不会把它打回开头） */
   const oldDays=document.querySelector(".days");if(oldDays)daysScrollLeft=oldDays.scrollLeft;
   paintSync();
-  $("#app").innerHTML=tab==="trip"?tripHTML():tab==="outfit"?outfitHTML():tab==="expense"?expenseHTML():tab==="fx"?fxHTML():tab==="packing"?packingHTML():taskHTML();
+  $("#app").innerHTML=tab==="trip"?tripHTML():tab==="outfit"?outfitHTML():tab==="expense"?expenseHTML():tab==="fx"?fxHTML():checklistHTML();
   if(tab==="trip"){
     const days=document.querySelector(".days"),on=days&&days.querySelector(".daypill.on");
     if(days&&on){
