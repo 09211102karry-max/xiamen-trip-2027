@@ -72,14 +72,20 @@ header.hero:before{content:"";position:absolute;inset:0;z-index:1;background:lin
 .daypill b{display:block;font-size:15px;color:var(--ink)}
 .daypill.on{background:#1b2a4a;color:rgba(255,255,255,.82);border-color:#1b2a4a;box-shadow:0 8px 20px rgba(27,42,74,.35)}
 .daypill.on b{color:#fff}
-/* 天气一行式（参考图）：左描述大字，右降雨/气温红字 */
-.weather{display:flex;align-items:flex-end;gap:14px;padding:8px 2px 12px}
+/* 天气卡：左大字气温区间+描述，右 2x2 小格，底部穿衣提示 */
+.weather{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px 14px 10px;margin:8px 0 14px;box-shadow:0 6px 18px rgba(29,78,216,.07)}
+.weather .wmain{display:flex;align-items:center;gap:14px}
 .weather .wleft{flex:1;min-width:0}
 .weather .wlabel{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:1px;display:flex;align-items:center;gap:6px}
-.weather .wdesc{font-size:21px;font-weight:800;line-height:1.3;margin-top:2px}
 .weather .wchip{background:var(--mist);color:var(--teal);border-radius:99px;padding:1px 8px;font-size:10.5px;font-weight:700;letter-spacing:0;white-space:nowrap}
-.weather .wright{margin-left:auto;text-align:right;font-size:13px;line-height:1.6;color:var(--red);font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
-.weather .wtip{color:var(--muted);font-weight:600;font-size:11.5px}
+.weather .wbig{font-size:30px;font-weight:800;line-height:1.15;margin-top:3px;font-variant-numeric:tabular-nums}
+.weather .wdesc{font-size:13px;font-weight:700;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.weather .wgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px 16px;flex:0 0 auto}
+.weather .wcell{font-variant-numeric:tabular-nums;white-space:nowrap}
+.weather .wcell span{display:block;font-size:10.5px;font-weight:700;color:var(--muted);line-height:1.2}
+.weather .wcell b{display:block;font-size:15px;font-weight:800;color:var(--ink);line-height:1.25}
+.weather .wcell b.wrain{color:var(--teal2)}
+.weather .wtip{margin-top:9px;padding-top:8px;border-top:1px solid var(--line);color:var(--muted);font-weight:600;font-size:12px}
 /* timeline */
 .tl{margin-top:2px}
 .tlrow{display:grid;grid-template-columns:46px 16px 1fr;column-gap:5px}
@@ -339,7 +345,7 @@ label{font-size:13px;color:var(--muted);font-weight:700}
 "use strict";
 /* App 版本：每次部署推送前必须改这个字符串（改成当时日期时间即可），
    自动更新检测靠它判断线上有没有新版；不改的话手机不会自动刷新。 */
-window.__APP_VERSION__="20261222-1309";
+window.__APP_VERSION__="20261222-1312";
 /* ============ 种子数据（来自 Muse 空间 sha-men-xing-cheng，2026-12-22） ============ */
 const SEED = {
  members:[{id:1,name:"ajie"},{id:2,name:"leemin"},{id:3,name:"weeking"}],
@@ -895,6 +901,16 @@ async function loadWeather(){
   if(tab==="trip")render();
 }
 function weatherHTML(dateStr){
+  const card=(chip,range,desc,morn,night,rain,high,tip)=>
+    "<div class='wmain'><div class='wleft'><div class='wlabel'>厦门天气<span class='wchip'>"+chip+"</span></div>"
+    +"<div class='wbig'>"+range+"</div><div class='wdesc'>"+desc+"</div></div>"
+    +"<div class='wgrid'>"
+    +"<div class='wcell'><span>早上</span><b>"+morn+"</b></div>"
+    +"<div class='wcell'><span>晚上</span><b>"+night+"</b></div>"
+    +"<div class='wcell'><span>降雨</span><b class='wrain'>"+rain+"</b></div>"
+    +"<div class='wcell'><span>白天最高</span><b>"+high+"</b></div>"
+    +"</div></div>"
+    +"<div class='wtip'>👕 "+tip+"</div>";
   const h=weatherCache&&weatherCache.hourly;
   if(h&&h.time){
     const at=hh=>{const i=h.time.indexOf(dateStr+"T"+hh+":00");return i<0?null:{t:Math.round(h.temperature_2m[i]),p:h.precipitation_probability?h.precipitation_probability[i]:null}};
@@ -902,16 +918,15 @@ function weatherHTML(dateStr){
     if(noon&&eve){
       const pmax=noon.p==null?null:Math.max(noon.p,eve.p||0);
       const desc=pmax==null?"多云":pmax>=60?"🌧️ 雨天":pmax>=30?"🌦️ 可能下雨":"🌤️ 晴朗多云";
-      return "<div class='wleft'><div class='wlabel'>厦门天气<span class='wchip'>实时预报</span></div><div class='wdesc'>"+desc+"</div></div>"
-        +"<div class='wright'>"+(pmax!=null?"<div>降雨概率 "+pmax+"%</div>":"")
-        +"<div>气温 "+Math.min(noon.t,eve.t)+"–"+Math.max(noon.t,eve.t)+"°</div>"
-        +"<div>早 "+(morn?morn.t:"—")+"° · 晚 "+(night?night.t:eve.t)+"°</div>"
-        +"<div class='wtip'>"+(eve.t<=12?"晚上偏冷，轻薄羽绒+围巾":eve.t>=20?"挺暖和，薄外套够了":"早晚凉，带件外套")+"</div></div>";
+      const temps=[morn,noon,eve,night].filter(Boolean).map(x=>x.t);
+      return card("实时预报",
+        Math.min(noon.t,eve.t)+"–"+Math.max(noon.t,eve.t)+"°",desc,
+        (morn?morn.t:"—")+"°",(night?night.t:eve.t)+"°",
+        pmax==null?"—":pmax+"%",Math.max.apply(null,temps)+"°",
+        eve.t<=12?"晚上偏冷，轻薄羽绒+围巾":eve.t>=20?"挺暖和，薄外套够了":"早晚凉，带件外套");
     }
   }
-  return "<div class='wleft'><div class='wlabel'>厦门天气<span class='wchip'>气候参考</span></div><div class='wdesc'>🌡️ 多云 · 海风潮湿</div></div>"
-    +"<div class='wright'><div>降雨概率 —</div><div>气温 11–18°</div><div>早约 11° · 晚约 13°</div>"
-    +"<div class='wtip'>轻薄羽绒+围巾+折叠伞</div></div>";
+  return card("气候参考","11–18°","🌡️ 多云 · 海风潮湿","约 11°","约 13°","—","约 18°","轻薄羽绒+围巾+折叠伞");
 }
 /* ============ Hero 按天换图（Wikimedia Commons 实景，加载失败保留深青底） ============ */
 const HERO={
