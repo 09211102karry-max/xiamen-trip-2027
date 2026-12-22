@@ -104,12 +104,36 @@ label{font-size:13px;color:var(--muted);font-weight:700}
 .xbtn{width:32px;height:32px;border-radius:50%;background:var(--mist);color:var(--muted);padding:0;font-size:15px}
 .checks label{display:inline-flex;gap:5px;align-items:center;background:var(--bg);border:1px solid var(--line);padding:7px 13px;border-radius:99px;margin:0 6px 8px 0;color:var(--ink)}
 .checks input{width:auto;margin:0}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{border:1px solid var(--line);padding:8px 6px;text-align:center}
-th{background:var(--mist)}
 /* outfit / expense */
-.card.mine,.outrow.mine{border:1.5px solid var(--coral);box-shadow:0 0 0 1px var(--coral)}
-.outrow{background:var(--bg);border-radius:16px;padding:12px 14px;margin:9px 0}
+.card.mine{border:1.5px solid var(--coral);box-shadow:0 0 0 1px var(--coral)}
+/* outfit photo grid */
+.outday{margin:18px 0 4px}
+.outdayhead{display:flex;align-items:baseline;gap:8px;margin:0 2px 9px}
+.outdayhead b{font-size:17px}
+.outdayhead .muted{font-size:12.5px}
+.outdayhead .cnt{margin-left:auto;font-size:12px;font-weight:800;color:var(--teal);background:var(--mist);border-radius:99px;padding:2px 10px;white-space:nowrap}
+.outgrid{display:grid;gap:9px}
+.outcol{display:flex;flex-direction:column;gap:9px;min-width:0}
+.outcard{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 6px 18px rgba(13,92,99,.08)}
+.outcard.mine{border:1.5px solid var(--coral);box-shadow:0 0 0 1px var(--coral),0 8px 20px rgba(255,122,89,.18)}
+.outphoto{position:relative;aspect-ratio:3/4;cursor:pointer;background:var(--mist)}
+.outphoto img{width:100%;height:100%;object-fit:cover;display:block}
+.outph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#fff}
+.outph .big{font-size:34px;line-height:1;filter:drop-shadow(0 3px 8px rgba(0,0,0,.25))}
+.outph .init{font-size:13px;font-weight:800;opacity:.92}
+.outchip{position:absolute;top:7px;display:inline-flex;align-items:center;gap:4px;background:rgba(20,35,40,.62);color:#fff;border-radius:99px;padding:2px 8px 2px 3px;font-size:11px;font-weight:800;backdrop-filter:blur(4px)}
+.outchip .avatar{width:17px;height:17px;font-size:10px}
+.outchip.l{left:7px}.outchip.r{right:7px;padding:3px 8px}
+.outchip.r.st-packed{background:var(--teal)}.outchip.r.st-worn{background:var(--coral)}.outchip.r.st-plan{background:rgba(20,35,40,.55)}
+.outmeta{padding:8px 10px 10px}
+.outmeta .t{font-weight:800;font-size:13.5px;line-height:1.35;word-break:break-word}
+.outmeta .note{font-size:12px}
+.outacts{display:flex;gap:5px;margin-top:8px}
+.outacts button{flex:1;padding:6px 2px;font-size:12px}
+.outempty{aspect-ratio:3/4;border:2px dashed var(--line);border-radius:18px;background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;font-size:13px;width:100%;padding:8px}
+.outempty .avatar{width:36px;height:36px;font-size:16px;opacity:.85}
+.outempty .plus{font-size:15px;font-weight:800;color:var(--teal)}
+.outcard.flash{animation:flashrow 1.6s ease}
 .payerchip{display:inline-block;border-radius:99px;padding:2px 10px;font-weight:700;color:#fff;font-size:13px}
 .settle{background:var(--teal);color:#fff;border-color:var(--teal)}
 .settle .muted{color:rgba(255,255,255,.75)}
@@ -132,7 +156,6 @@ th{background:var(--mist)}
 .whocard small{display:block;color:var(--muted);font-size:12px;font-weight:400}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(16px);background:#1d2f36;color:#fff;border-radius:99px;padding:11px 18px;font-size:14px;font-weight:700;z-index:200;opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center;box-shadow:0 10px 28px rgba(0,0,0,.3)}
 #toast.show{opacity:1;transform:translateX(-50%)}
-.outrow.flash{animation:flashrow 1.6s ease}
 @keyframes flashrow{0%,55%{box-shadow:0 0 0 3px var(--coral)}100%{box-shadow:none}}
 </style>
 </head>
@@ -537,32 +560,51 @@ function editItem(id){
 /* ============ 穿搭 ============ */
 const OUTFIT_STATUS=["计划中","已打包","已穿"];
 function outfitHTML(){
-  let h="<h2 class='pagetitle'>穿搭</h2><p class='pagesub'>三个人每天穿什么，一眼看清</p><div class='card' style='overflow-x:auto'><b>穿搭总览</b><div style='height:8px'></div><table><tr><th>天</th>"+S.members.map(m=>"<th>"+esc(m.name)+"</th>").join("")+"</tr>"
-   +DAYS.filter(d=>d.d>=1).map(d=>"<tr><td>Day "+d.d+"<br>"+d.lunar+"</td>"+S.members.map(m=>{
-      const o=S.outfits.filter(x=>Number(x.day)===d.d&&String(x.memberId)===String(m.id));
-      return "<td>"+(o.length?o.map(x=>esc(x.title)).join("<br>"):"<span class='muted'>未排</span>")+"</td>"}).join("")+"</tr>").join("")+"</table></div>";
-  const group=(title,list)=>list.length?"<h3>"+title+"</h3>"+list.map(o=>"<div id='outrow-"+o.id+"' class='outrow"+(String(o.memberId)===String(meId)?" mine":"")+"'><span class='row' style='display:inline-flex'>"+avatarHTML(S.members.find(m=>String(m.id)===String(o.memberId))||{name:mName(o.memberId)})+"<b>"+esc(mName(o.memberId))+"</b></span>"+(String(o.memberId)===String(meId)?" <span class='tag'>我的</span>":"")+" · "+esc(o.title)+byline(o)
-    +" <span class='tag "+(o.status==="已打包"?"st-packed":o.status==="已穿"?"st-worn":"st-plan")+"'>"+esc(o.status||"计划中")+"</span>"
-    +noteHTML(o.note,"outfit:"+o.id)
-    +(o.image?"<img class='ph' src='"+esc(o.image)+"'>":"")
-    +"<div class='row' style='margin-top:8px'><button class='small' onclick='editOutfit(\""+o.id+"\")'>编辑/排期</button>"
-    +"<button class='small ghost' onclick='copyOutfit(\""+o.id+"\")'>复制一套</button>"
-    +"<button class='small danger' onclick='delOutfit(\""+o.id+"\")'>删除</button></div></div>").join(""):"";
   const mineOnly=outfitFilter==="mine"&&me();
+  const members=mineOnly?[me()]:S.members;
+  let h="<h2 class='pagetitle'>穿搭</h2><p class='pagesub'>三个人每天穿什么，一眼看清</p>";
   h+="<div class='filterrow'><button class='"+(mineOnly?"on":"")+"' onclick='outfitFilter=\"mine\";render()'>我的穿搭</button><button class='"+(mineOnly?"":"on")+"' onclick='outfitFilter=\"all\";render()'>全部三人</button></div>";
-  const visible=o=>!mineOnly||String(o.memberId)===String(meId);
-  const shown=S.outfits.filter(visible);
-  h+=group("未排期池",shown.filter(o=>o.day===null||o.day===undefined||o.day===""));
-  for(const d of DAYS.filter(x=>x.d>=1))h+=group("Day "+d.d+" · "+d.label+" "+d.wk+" · "+d.lunar,shown.filter(o=>Number(o.day)===d.d));
-  if(mineOnly&&!shown.length)h+="<p class='muted'>你还没有排穿搭，点下面「＋ 加穿搭」，或切到「全部三人」看大家的。</p>";
+  const card=o=>{
+    const m=S.members.find(x=>String(x.id)===String(o.memberId))||{name:mName(o.memberId)};
+    const ci=Math.max(0,S.members.indexOf(m))%AVATAR_COLORS.length;
+    const photo=o.image
+      ?"<img src='"+esc(o.image)+"' alt=''>"
+      :"<div class='outph' style='background:linear-gradient(160deg,"+AVATAR_COLORS[ci]+"cc,"+AVATAR_COLORS[ci]+"66)'><span class='big'>👗</span><span class='init'>"+esc(String(m.name||"?").slice(0,1).toUpperCase())+" · 还没放照片</span></div>";
+    return "<div id='outrow-"+o.id+"' class='outcard"+(String(o.memberId)===String(meId)?" mine":"")+"'>"
+      +"<div class='outphoto' onclick='editOutfit(\""+o.id+"\")' title='点开编辑'>"+photo
+      +"<span class='outchip l'>"+avatarHTML(m)+esc(m.name)+"</span>"
+      +"<span class='outchip r "+(o.status==="已打包"?"st-packed":o.status==="已穿"?"st-worn":"st-plan")+"'>"+esc(o.status||"计划中")+"</span></div>"
+      +"<div class='outmeta'><div class='t'>"+esc(o.title)+(String(o.memberId)===String(meId)?"<span class='tag'>我的</span>":"")+"</div>"
+      +noteHTML(o.note,"outfit:"+o.id)+byline(o)
+      +"<div class='outacts'><button class='small' onclick='editOutfit(\""+o.id+"\")'>编辑</button>"
+      +"<button class='small ghost' onclick='copyOutfit(\""+o.id+"\")'>复制</button>"
+      +"<button class='small danger' onclick='delOutfit(\""+o.id+"\")'>删除</button></div></div></div>";
+  };
+  const section=(title,sub,dayVal)=>{
+    const inDay=o=>dayVal===null?(o.day===null||o.day===undefined||o.day===""):(o.day!==null&&o.day!==undefined&&o.day!==""&&Number(o.day)===dayVal);
+    const all=S.outfits.filter(inDay);
+    const cols=members.map(m=>{
+      const list=all.filter(o=>String(o.memberId)===String(m.id));
+      if(list.length)return "<div class='outcol'>"+list.map(card).join("")+"</div>";
+      return "<div class='outcol'><button class='outempty' onclick='editOutfit(null,\""+m.id+"\","+(dayVal===null?"null":dayVal)+")'>"+avatarHTML(m)+"<span>"+esc(m.name)+"</span><span class='plus'>＋ 添加</span></button></div>";
+    }).join("");
+    const planned=members.filter(m=>all.some(o=>String(o.memberId)===String(m.id))).length;
+    return "<section class='outday'><div class='outdayhead'><b>"+title+"</b><span class='muted'>"+sub+"</span>"
+      +"<span class='cnt'>"+planned+"/"+members.length+" 已排"+(all.length>planned?" · 共"+all.length+"套":"")+"</span></div>"
+      +"<div class='outgrid' style='grid-template-columns:repeat("+members.length+",1fr)"+(members.length===1?";max-width:220px":"")+"'>"+cols+"</div></section>";
+  };
+  for(const d of DAYS)h+=section("Day "+d.d,d.label+" "+d.wk+" · "+d.lunar,d.d);
+  h+=section("未排期池","还没决定哪天穿",null);
+  if(mineOnly&&!S.outfits.some(o=>String(o.memberId)===String(meId)))
+    h+="<p class='muted'>你还没有排穿搭，点任意一天的「＋ 添加」，或切到「全部三人」看大家的。</p>";
   h+="<button class='primary addbtn' onclick='editOutfit(null)'>＋ 加穿搭</button>";
   return h;
 }
-function editOutfit(id){
-  const o=id?S.outfits.find(x=>x.id===id):{memberId:meId||S.members[0].id,day:"",title:"",status:"计划中",note:"",image:""};
+function editOutfit(id,preMember,preDay){
+  const o=id?S.outfits.find(x=>x.id===id):{memberId:preMember!=null?preMember:(meId||S.members[0].id),day:preDay===undefined?"":preDay,title:"",status:"计划中",note:"",image:""};
   openForm(id?"编辑穿搭":"加穿搭",[
     {key:"memberId",label:"谁的",type:"select",value:o.memberId,options:S.members.map(m=>({v:m.id,t:m.name}))},
-    {key:"day",label:"排到哪天",type:"select",value:o.day??"",options:[{v:"",t:"未排期"}].concat(DAYS.filter(d=>d.d>=1).map(d=>({v:d.d,t:"Day "+d.d+" · "+d.label+" "+d.lunar})))},
+    {key:"day",label:"排到哪天",type:"select",value:o.day??"",options:[{v:"",t:"未排期"}].concat(DAYS.map(d=>({v:d.d,t:"Day "+d.d+" · "+d.label+" "+d.lunar})))},
     {key:"title",label:"穿搭名称（如：粉色毛衣+牛仔裤）",value:o.title},
     {key:"status",label:"状态",type:"select",value:o.status,options:OUTFIT_STATUS.map(s=>({v:s,t:s}))},
     {key:"note",label:"备注（上衣/下装/鞋/外套）",type:"textarea",value:o.note},
