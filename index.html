@@ -217,15 +217,19 @@ label{font-size:13px;color:var(--muted);font-weight:700}
 .filterrow{display:flex;gap:8px;margin:12px 0}
 .filterrow button{flex:1}
 .filterrow button.on{background:var(--teal);color:#fff}
-/* 任务：三个人各自打勾 */
-.taskpeople{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.taskperson{display:inline-flex;align-items:center;gap:6px;padding:4px 11px 4px 4px;background:var(--bg);border:1.5px solid var(--line);color:var(--muted);font-size:13px;box-shadow:none}
-.taskperson .avatar{width:26px;height:26px;font-size:12px;filter:grayscale(1);opacity:.45}
-.taskperson.done{border-color:var(--teal);color:var(--teal);background:var(--mist)}
-.taskperson.done .avatar{filter:none;opacity:1}
-.taskperson.mine{outline:2px solid rgba(255,122,89,.45);outline-offset:1px}
-.taskperson .tick{font-weight:900;color:var(--teal)}
-.taskprogress{margin-left:auto;font-size:12px;font-weight:800;color:var(--teal);white-space:nowrap}
+/* 任务：一个勾选框（勾自己的）+ 右下角完成者小头像 */
+.taskcard{display:flex;gap:11px;align-items:flex-start}
+.taskcheck{flex:0 0 auto;width:27px;height:27px;margin-top:1px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:#fff;font-size:15px;font-weight:900;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:none;transition:background .15s ease,border-color .15s ease,transform .1s ease}
+.taskcheck:active{transform:scale(.9)}
+.taskcheck.done{background:var(--teal);border-color:var(--teal)}
+.taskmain{flex:1;min-width:0}
+.taskfoot{display:flex;align-items:center;justify-content:flex-end;gap:7px;margin-top:10px;min-height:24px}
+.taskstack{display:inline-flex;align-items:center}
+.taskstack .stk{position:relative;display:inline-flex;margin-left:-7px}
+.taskstack .stk:first-child{margin-left:0}
+.taskstack .avatar{width:23px;height:23px;font-size:11px;border:2px solid var(--card)}
+.taskstack .stk i{position:absolute;right:-2px;bottom:-2px;width:11px;height:11px;border-radius:50%;background:var(--teal);color:#fff;font-size:8px;font-style:normal;font-weight:900;line-height:11px;text-align:center;border:1.5px solid var(--card)}
+.taskprogress{font-size:12px;font-weight:800;color:var(--teal);white-space:nowrap}
 /* 行李清单：按人手风琴 */
 .packcard{background:var(--card);border:1px solid var(--line);border-radius:20px;margin:12px 0;overflow:hidden}
 .packcard.open{border-color:var(--teal);box-shadow:0 6px 20px rgba(29,78,216,.12)}
@@ -282,7 +286,7 @@ label{font-size:13px;color:var(--muted);font-weight:700}
 "use strict";
 /* App 版本：每次部署推送前必须改这个字符串（改成当时日期时间即可），
    自动更新检测靠它判断线上有没有新版；不改的话手机不会自动刷新。 */
-window.__APP_VERSION__="20261222-1224";
+window.__APP_VERSION__="20261222-1244";
 /* ============ 种子数据（来自 Muse 空间 sha-men-xing-cheng，2026-12-22） ============ */
 const SEED = {
  members:[{id:1,name:"ajie"},{id:2,name:"leemin"},{id:3,name:"weeking"}],
@@ -1090,19 +1094,19 @@ function taskHTML(){
   };
   const card=t=>{
      const doneBy=taskDoneBy(t),doneSet=new Set(doneBy.map(String)),all=mineDone(t);
-     return "<div class='card tapcard' onclick='editTask(\""+t.id+"\")' title='点开编辑' style='"+(all?"opacity:.55":"")+"'><div class='row'>"
+     const doneMembers=S.members.filter(m=>doneSet.has(String(m.id)));
+     return "<div class='card tapcard taskcard' onclick='editTask(\""+t.id+"\")' title='点开编辑' style='"+(all?"opacity:.55":"")+"'>"
+     +"<button class='taskcheck"+(all?" done":"")+"' onclick='event.stopPropagation();toggleTask(\""+t.id+"\")' title='"+(all?"点我取消完成":"点我打勾完成")+"' aria-label='打勾完成'>"+(all?"✓":"")+"</button>"
+     +"<div class='taskmain'><div class='row'>"
      +"<b style='flex:1;"+(all?"text-decoration:line-through":"")+"'>"+esc(t.title)+"</b><span class='tag"+(all?" done":"")+"'>"+cd(t)+"</span></div>"
      +"<div class='muted' style='margin-top:4px'>📅 "+esc(String(t.dueAt).replace("T"," "))+byline(t)+"</div>"
      +noteHTML(t.note,"task:"+t.id)
-     +"<div class='taskpeople'>"+S.members.map(m=>{
-        const done=doneSet.has(String(m.id)),mine=String(m.id)===String(meId);
-        return "<button class='taskperson"+(done?" done":"")+(mine?" mine":"")+"' onclick='event.stopPropagation();toggleTaskPerson(\""+t.id+"\",\""+m.id+"\")' title='"+(mine?(done?"点我取消完成":"点我打勾完成"):"只能勾自己的")+"'>"
-          +avatarHTML(m)+"<span>"+esc(m.name)+"</span>"+(done?"<span class='tick'>✓</span>":"")+"</button>";
-      }).join("")
+     +"<div class='taskfoot'>"
+     +(doneMembers.length?"<span class='taskstack'>"+doneMembers.map(m=>"<span class='stk' title='"+esc(m.name)+" 已完成'>"+avatarHTML(m)+"<i>✓</i></span>").join("")+"</span>":"")
      +"<span class='taskprogress'>"+doneBy.length+"/"+S.members.length+" 已完成</span></div>"
-     +"</div>";
+     +"</div></div>";
   };
-  return "<p class='pagesub'>抢票和提前要办的事 · 点自己的头像打勾，不影响其他人</p>"
+  return "<p class='pagesub'>抢票和提前要办的事 · 点左边勾选框打勾，不影响其他人</p>"
    +(openTasks.length?openTasks.map(card).join(""):"<p class='muted'>你的任务都完成了 🎉</p>")
    +(doneTasks.length?"<button class='ghost' style='width:100%;margin:14px 0 10px' onclick='showDoneTasks=!showDoneTasks;render()'>"+(showDoneTasks?"▾":"▸")+" 已完成（"+doneTasks.length+"）</button>"
      +(showDoneTasks?doneTasks.map(card).join(""):""):"")
