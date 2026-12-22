@@ -339,7 +339,7 @@ label{font-size:13px;color:var(--muted);font-weight:700}
 "use strict";
 /* App 版本：每次部署推送前必须改这个字符串（改成当时日期时间即可），
    自动更新检测靠它判断线上有没有新版；不改的话手机不会自动刷新。 */
-window.__APP_VERSION__="20261222-1308";
+window.__APP_VERSION__="20261222-1309";
 /* ============ 种子数据（来自 Muse 空间 sha-men-xing-cheng，2026-12-22） ============ */
 const SEED = {
  members:[{id:1,name:"ajie"},{id:2,name:"leemin"},{id:3,name:"weeking"}],
@@ -930,7 +930,7 @@ function updateHero(){
   const title=$("#heroTitle"),dates=$("#heroDates"),badge=$("#heroBadge");
   if(title){title.textContent=h.theme;title.style.fontSize=h.theme.length>10?"21px":"25px"}
   if(badge)badge.textContent="D"+curDay;
-  if(dates)dates.textContent=info.label+" · "+info.wk+" · "+info.lunar+" · "+(curDay===4?"泉州":"厦门");
+  if(dates)dates.textContent=info.label+",（"+info.wk+"）"+info.lunar;
   if(heroDay===curDay)return;
   heroDay=curDay;
   const img=new Image();
