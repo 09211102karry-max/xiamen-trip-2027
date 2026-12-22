@@ -30,6 +30,13 @@ main{padding:14px 16px 176px;max-width:42rem;margin:0 auto}
 .muted{color:var(--muted);font-size:13px}.big{font-size:26px;font-weight:800}
 .byline{color:var(--muted);font-size:12px}
 .money{font-weight:800;color:var(--teal)}
+.fxhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px}
+.fxhead b{font-size:16px}.fxhint{font-size:12px;color:var(--muted)}
+.fxgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.fxamt{background:var(--mist);border:1px solid var(--line);border-radius:16px;padding:13px 6px 11px;text-align:center;cursor:pointer;color:var(--ink);font-variant-numeric:tabular-nums;transition:transform .08s ease,border-color .15s ease,background .15s ease}
+.fxamt:active{transform:scale(.96);background:var(--card);border-color:var(--teal)}
+.fxamt .cny{display:block;font-size:19px;font-weight:800;line-height:1.15}
+.fxamt .rm{display:block;margin-top:4px;font-size:13.5px;font-weight:800;color:var(--teal)}
 img.ph{width:100%;border-radius:16px;margin-top:10px;display:block}
 /* hero */
 header.hero{position:relative;min-height:230px;background:#0d2a52;color:#fff;overflow:hidden}
@@ -301,7 +308,7 @@ label{font-size:13px;color:var(--muted);font-weight:700}
 "use strict";
 /* App 版本：每次部署推送前必须改这个字符串（改成当时日期时间即可），
    自动更新检测靠它判断线上有没有新版；不改的话手机不会自动刷新。 */
-window.__APP_VERSION__="20261222-1247";
+window.__APP_VERSION__="20261222-1249";
 /* ============ 种子数据（来自 Muse 空间 sha-men-xing-cheng，2026-12-22） ============ */
 const SEED = {
  members:[{id:1,name:"ajie"},{id:2,name:"leemin"},{id:3,name:"weeking"}],
@@ -1059,15 +1066,20 @@ function editExpense(id){
     {key:"title",label:"项目（如：滴滴去码头）",value:e.title},
     {key:"amount",label:"金额（人民币 ¥）",type:"number",step:"0.01",value:e.amount},
     {key:"payerId",label:"谁付的",type:"select",value:e.payerId,options:S.members.map(m=>({v:m.id,t:m.name}))},
-    {key:"split",label:"分摊给谁",type:"checks",value:e.split,options:S.members.map(m=>({v:m.id,t:m.name}))},
+    {key:"split",label:"分摊给谁（付款人也算一份）",type:"checks",value:(e.split||[]).filter(id=>String(id)!==String(e.payerId)),options:S.members.filter(m=>String(m.id)!==String(e.payerId)).map(m=>({v:m.id,t:m.name}))},
     {key:"note",label:"备注",value:e.note},
     {key:"image",label:"收据照片",type:"image",value:e.image||""}
   ],v=>{
     if(!v.title.trim()||!(Number(v.amount)>0)){toast("项目和金额都要填，金额要大于 0");return false}
-    const obj={day:Number(v.day),time:v.time,title:v.title.trim(),amount:Number(v.amount),payerId:v.payerId,split:(v.split&&v.split.length?v.split:S.members.map(m=>m.id)),note:v.note,image:v.image||""};
+    const obj={day:Number(v.day),time:v.time,title:v.title.trim(),amount:Number(v.amount),payerId:v.payerId,split:[v.payerId,...(v.split||[]).filter(id=>String(id)!==String(v.payerId))],note:v.note,image:v.image||""};
     if(id)Object.assign(e,stamp(obj));else S.expenses.push(stamp(Object.assign({id:uid()},obj)));
     mutate();
   },id?{actions:[{label:"删除",cls:"danger",onclick:"delExpense(\""+id+"\")"}]}:null);
+  const payerSel=$("#f_payerId");
+  if(payerSel)payerSel.onchange=()=>{
+    const box=document.querySelector("#sheet .checks");if(!box)return;
+    box.innerHTML=S.members.filter(m=>String(m.id)!==String(payerSel.value)).map(m=>"<label><input type='checkbox' class='fchk_split' value='"+esc(m.id)+"' checked>"+esc(m.name)+"</label>").join("");
+  };
 }
 function delExpense(id){const e=S.expenses.find(x=>x.id===id);if(!e)return;confirmDel(e.title,()=>{S.expenses=S.expenses.filter(x=>x.id!==id);closeModal();mutate();toast("开销已删除")})}
 /* ============ 汇率 ============ */
@@ -1080,9 +1092,10 @@ function fxHTML(){
    +"<div class='row'><button class='tealbtn' onclick='fxLive()'>⟳ 一键更新实时汇率</button></div>"
    +"<label style='margin-top:10px;display:block'>手动改汇率（¥1 = RM ?）</label><input id='fxRate' type='number' step='0.0001' value='"+r+"'>"
    +"<button onclick='fxSetRate()'>保存汇率</button></div>"
-   +"<div class='card'><b>常用金额</b><table><tr><th>人民币</th><th>马币</th></tr>"
-   +[10,20,50,100,200,500,1000].map(v=>"<tr><td>¥"+v+"</td><td>RM"+(v*r).toFixed(2)+"</td></tr>").join("")+"</table></div>";
+   +"<div class='card'><div class='fxhead'><b>常用金额</b><span class='fxhint'>点一下填入</span></div><div class='fxgrid'>"
+   +[5,10,20,50,100,200,300,500,1000].map(v=>"<button type='button' class='fxamt' onclick='fxPick("+v+")'><span class='cny'>¥"+v+"</span><span class='rm'>≈ RM"+(v*r).toFixed(2)+"</span></button>").join("")+"</div></div>";
 }
+function fxPick(v){const c=$("#fxCny");if(!c)return;c.value=v;fxCalc(1);c.scrollIntoView({behavior:"smooth",block:"center"})}
 function fxCalc(dir){
   const c=$("#fxCny"),m=$("#fxMyr");
   if(dir===1)m.value=(Number(c.value||0)*S.rate).toFixed(2);else c.value=(Number(m.value||0)/S.rate).toFixed(2);
