@@ -33,6 +33,10 @@ header.hero:before{content:"";position:absolute;inset:0;z-index:1;background:lin
 .hero-text .dates{font-size:14px;opacity:.95}
 .datepill{background:rgba(0,0,0,.38);backdrop-filter:blur(6px);border-radius:99px;padding:6px 13px;font-size:13px;font-weight:700;white-space:nowrap}
 #meChip{display:none;align-items:center;gap:7px;background:rgba(0,0,0,.38);backdrop-filter:blur(6px);border:none;border-radius:99px;padding:5px 13px 5px 5px;font-size:14px;font-weight:700;color:#fff}
+/* 非行程 tab 的极简顶栏：只留身份 pill，不带大图 */
+#topbar{display:none;max-width:42rem;margin:0 auto;padding:12px 16px 0;justify-content:flex-end}
+#meChip2{display:none;align-items:center;gap:7px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 12px 4px 4px;font-size:13.5px;font-weight:700;color:var(--ink);box-shadow:0 4px 14px rgba(13,92,99,.10)}
+#meChip2 .avatar{width:24px;height:24px;font-size:12px}
 .avatar{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:14px;flex:0 0 auto}
 #banner{display:none;background:#fdf3e0;color:#8a5a00;padding:9px 14px;font-size:13px;text-align:center}
 #syncbar{font-size:12px;color:var(--muted);padding:8px 16px 0;max-width:42rem;margin:0 auto}
@@ -166,7 +170,8 @@ label{font-size:13px;color:var(--muted);font-weight:700}
 
 <div id="who"><div class="box"><div class="gatehero"></div><h2 style="margin:0 0 4px">你是谁？</h2><p class="muted">选一下你的名字，之后记账、排穿搭会自动算到你名下。内容还是三个人共享的。</p><div id="whoCards"></div><div id="whoFoot"></div></div></div>
 
-<header class="hero"><div class="hero-bg" id="heroBg0"></div><div class="hero-bg" id="heroBg1"></div><div class="hero-inner"><div class="hero-top"><button id="meChip" onclick="meMenu()" title="切换身份"></button><span class="datepill">2月6日 – 2月12日</span></div><div class="hero-text"><div class="kicker">2027 春节 · 7 天 6 夜 · 三人行</div><h1 id="heroTitle">厦门行程</h1><div class="dates" id="heroDates">2月6日出发 → 2月12日回程</div></div></div></header>
+<header class="hero" id="hero"><div class="hero-bg" id="heroBg0"></div><div class="hero-bg" id="heroBg1"></div><div class="hero-inner"><div class="hero-top"><button id="meChip" onclick="meMenu()" title="切换身份"></button><span class="datepill">2月6日 – 2月12日</span></div><div class="hero-text"><div class="kicker">2027 春节 · 7 天 6 夜 · 三人行</div><h1 id="heroTitle">厦门行程</h1><div class="dates" id="heroDates">2月6日出发 → 2月12日回程</div></div></div></header>
+<div id="topbar"><button id="meChip2" onclick="meMenu()" title="切换身份"></button></div>
 <div id="banner">⚠️ 未连接同步数据库（本地模式）：改动只存在这台设备。填好 config.js 后即三人同步。</div>
 <div id="syncbar"></div>
 <main id="app"></main>
@@ -249,10 +254,13 @@ const AVATAR_COLORS=["#ff7a59","#0d8a94","#e9a13b"];
 const me=()=>S.members.find(m=>String(m.id)===String(meId))||null;
 const avatarHTML=(m,size)=>"<span class='avatar' style='background:"+AVATAR_COLORS[Math.max(0,S.members.indexOf(m))%AVATAR_COLORS.length]+(size?";width:"+size+"px;height:"+size+"px;font-size:"+Math.round(size*0.45)+"px":"")+"'>"+esc(String(m.name||"?").slice(0,1).toUpperCase())+"</span>";
 function renderMe(){
-  const chip=$("#meChip"),m=me();
-  if(!m){chip.style.display="none";return}
-  chip.style.display="inline-flex";
-  chip.innerHTML=avatarHTML(m)+esc(m.name)+" ▾";
+  const m=me();
+  for(const sel of ["#meChip","#meChip2"]){
+    const chip=$(sel);if(!chip)continue;
+    if(!m){chip.style.display="none";continue}
+    chip.style.display="inline-flex";
+    chip.innerHTML=avatarHTML(m)+esc(m.name)+" ▾";
+  }
 }
 function showWho(canCancel){
   $("#whoCards").innerHTML=S.members.map(m=>"<button class='whocard"+(String(m.id)===String(meId)?" cur":"")+"' onclick='pickMe(\""+m.id+"\")'>"+avatarHTML(m,42)+"<span>"+esc(m.name)+(String(m.id)===String(meId)?"<small>当前身份</small>":"<small>点我登录</small>")+"</span></button>").join("");
@@ -749,7 +757,12 @@ function editTask(id){
 /* ============ 渲染与启动 ============ */
 const TABS=[["trip","🗓️","行程"],["outfit","👗","穿搭"],["expense","🧾","开销"],["fx","💱","汇率"],["task","✅","任务"]];
 function render(){
-  renderMe();updateHero();
+  renderMe();
+  /* hero 大图只在行程 tab；其他 tab 换极简顶栏（身份 pill） */
+  const isTrip=tab==="trip";
+  $("#hero").style.display=isTrip?"":"none";
+  $("#topbar").style.display=isTrip?"none":"flex";
+  if(isTrip)updateHero();
   $("#tabs").innerHTML=TABS.map(t=>"<button class='"+(tab===t[0]?"on":"")+"' onclick='tab=\""+t[0]+"\";render()'><span class='ic'>"+t[1]+"</span>"+t[2]+"</button>").join("");
   $("#app").innerHTML=tab==="trip"?tripHTML():tab==="outfit"?outfitHTML():tab==="expense"?expenseHTML():tab==="fx"?fxHTML():taskHTML();
   if(tab==="trip")scrollToNow();
