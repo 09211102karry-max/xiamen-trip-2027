@@ -4,6 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>厦门行程 · 三人同步版</title>
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0d5c63">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="厦门行程">
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -126,7 +134,14 @@ label{font-size:13px;color:var(--muted);font-weight:700}
 .outdayhead .cnt{margin-left:auto;font-size:12px;font-weight:800;color:var(--teal);background:var(--mist);border-radius:99px;padding:2px 10px;white-space:nowrap}
 .outgrid{display:grid;gap:9px}
 .outcol{display:flex;flex-direction:column;gap:9px;min-width:0}
-.outcard{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 6px 18px rgba(13,92,99,.08)}
+.outcard{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 6px 18px rgba(13,92,99,.08);cursor:pointer;transition:transform .12s ease}
+.outcard:active{transform:scale(.98)}
+.tapcard{cursor:pointer;transition:transform .12s ease}
+.tapcard:active{transform:scale(.99)}
+.sheetacts{display:flex;gap:8px;align-items:center;margin-top:14px}
+.sheetacts .spacer{flex:1}
+.sheetacts button{white-space:nowrap}
+#sheet img.ph{max-height:46vh;object-fit:cover}
 .outcard.mine{border:1.5px solid var(--coral);box-shadow:0 0 0 1px var(--coral),0 8px 20px rgba(255,122,89,.18)}
 .outphoto{position:relative;aspect-ratio:3/4;cursor:pointer;background:var(--mist)}
 .outphoto img{width:100%;height:100%;object-fit:cover;display:block}
@@ -140,8 +155,6 @@ label{font-size:13px;color:var(--muted);font-weight:700}
 .outmeta{padding:8px 10px 10px}
 .outmeta .t{font-weight:800;font-size:13.5px;line-height:1.35;word-break:break-word}
 .outmeta .note{font-size:12px}
-.outacts{display:flex;gap:5px;margin-top:8px}
-.outacts button{flex:1;padding:6px 2px;font-size:12px}
 .outempty{aspect-ratio:3/4;border:2px dashed var(--line);border-radius:18px;background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;font-size:13px;width:100%;padding:8px}
 .outempty .avatar{width:36px;height:36px;font-size:16px;opacity:.85}
 .outempty .plus{font-size:15px;font-weight:800;color:var(--teal)}
@@ -397,7 +410,7 @@ function noteHTML(note,key){
   const open=expandedNotes.has(key);
   return "<div class='note"+(open?"":" is-collapsed")+"'><div class='note-vis'>"+blocks.slice(0,vis).map(b=>b.html).join("")+"</div>"
     +"<div class='note-rest'"+(open?"":" hidden")+">"+blocks.slice(vis).map(b=>b.html).join("")+"</div>"
-    +"<button class='notebtn' onclick='toggleNote(this,\""+key+"\")'>"+(open?"收起 ▴":"展开全部 ▾")+"</button></div>";
+    +"<button class='notebtn' onclick='event.stopPropagation();toggleNote(this,\""+key+"\")'>"+(open?"收起 ▴":"展开全部 ▾")+"</button></div>";
 }
 function toggleNote(btn,key){
   const wrap=btn.parentElement,rest=wrap.querySelector(".note-rest");
@@ -463,7 +476,7 @@ function tryPass(){
 }
 /* ============ 通用弹窗表单 ============ */
 let formCb=null, pendingImage="", imageProcessing=false;
-function openForm(title,fields,cb){
+function openForm(title,fields,cb,opts){
   formCb=cb;pendingImage="";
   $("#sheet").innerHTML="<div class='sheethead'><h3>"+esc(title)+"</h3><button class='xbtn' onclick='closeModal()'>✕</button></div>"+fields.map(f=>{
     if(f.type==="select")return "<label>"+esc(f.label)+"</label><select id='f_"+f.key+"'>"+f.options.map(o=>"<option value='"+esc(o.v)+"'"+(String(o.v)===String(f.value)?" selected":"")+">"+esc(o.t)+"</option>").join("")+"</select>";
@@ -471,7 +484,7 @@ function openForm(title,fields,cb){
     if(f.type==="textarea")return "<label>"+esc(f.label)+"</label><textarea id='f_"+f.key+"' rows='3'>"+esc(f.value||"")+"</textarea>";
     if(f.type==="image")return "<label>"+esc(f.label)+"（拍照/选图，自动压缩；或贴图片链接）</label><input type='file' accept='image/*' onchange='pickImage(this)'><input id='f_"+f.key+"' placeholder='图片链接（可选）' value='"+esc(f.value&&!String(f.value).startsWith("data:")?f.value:"")+"'><div id='imgprev'>"+(f.value?"<img class='ph' src='"+esc(f.value)+"'>":"")+"</div>";
     return "<label>"+esc(f.label)+"</label><input id='f_"+f.key+"' type='"+(f.type||"text")+"' value='"+esc(f.value??"")+"'"+(f.step?" step='"+f.step+"'":"")+">";
-  }).join("")+"<div class='row'><button class='tealbtn' style='flex:1' onclick='submitForm()'>保存</button><button class='ghost' onclick='closeModal()'>取消</button></div>";
+  }).join("")+"<div class='sheetacts'>"+((opts&&opts.actions)||[]).map(a=>"<button class='"+(a.cls||"ghost")+"' onclick='"+a.onclick+"'>"+esc(a.label)+"</button>").join("")+"<span class='spacer'></span><button class='ghost' onclick='closeModal()'>取消</button><button class='tealbtn' style='min-width:96px' onclick='submitForm()'>保存</button></div>";
   $("#modal").classList.add("open");
 }
 function closeModal(){$("#modal").classList.remove("open")}
@@ -576,14 +589,13 @@ function tripHTML(){
       const tag=it.id===nowId?"<span class='tag'>进行中</span>":it.id===nextId&&!nowId?"<span class='tag next'>接下来</span>":it.done?"<span class='tag done'>已完成</span>":"";
       return "<div class='tlrow'><div class='tltime'><b>"+esc(it.startTime||"")+"</b>"+(it.endTime?"<span>"+esc(it.endTime)+"</span>":"")+"</div>"
        +"<div class='tlrail'><span class='dot"+(it.done?" done":"")+"'></span></div>"
-       +"<div class='item"+cls+"' id='item-"+it.id+"'>"
+       +"<div class='item tapcard"+cls+"' id='item-"+it.id+"' onclick='editItem(\""+it.id+"\")' title='点开编辑'>"
        +(it.image?"<img class='top' src='"+esc(it.image)+"'>":"")
-       +"<div class='ithead'><button class='chk"+(it.done?" done":"")+"' onclick='toggleItem(\""+it.id+"\")' title='"+(it.done?"取消完成":"标记完成")+"'>"+(it.done?"✓":"")+"</button>"
+       +"<div class='ithead'><button class='chk"+(it.done?" done":"")+"' onclick='event.stopPropagation();toggleItem(\""+it.id+"\")' title='"+(it.done?"取消完成":"标记完成")+"'>"+(it.done?"✓":"")+"</button>"
        +"<div class='grow'><h3"+(it.done?" class='strike'":"")+">"+esc(it.title)+tag+"</h3>"
        +(it.updatedBy?"<div class='byline'>by "+esc(it.updatedBy)+"</div>":"")
        +noteHTML(it.note,"item:"+it.id)+"</div>"
-       +"<button class='editbtn' onclick='editItem(\""+it.id+"\")' title='编辑'>✎</button></div>"
-       +"<div class='row' style='margin-top:6px;justify-content:flex-end'><button class='small danger' onclick='delItem(\""+it.id+"\")'>删除</button></div></div></div>";
+       +"</div></div></div>";
     }).join("")+"</div>"
    +(items.length?"":"<p class='muted'>这一天还没有行程。</p>")
    +"<button class='primary addbtn' onclick='editItem(null)'>＋ 加安排</button>";
@@ -592,7 +604,7 @@ function scrollToNow(){
   const el=document.querySelector(".item.now");if(el)setTimeout(()=>el.scrollIntoView({behavior:"smooth",block:"center"}),150);
 }
 function toggleItem(id){const it=S.items.find(i=>i.id===id);it.done=!it.done;stamp(it);mutate()}
-function delItem(id){const it=S.items.find(i=>i.id===id);confirmDel(it.title,()=>{S.items=S.items.filter(i=>i.id!==id);mutate()})}
+function delItem(id){const it=S.items.find(i=>i.id===id);if(!it)return;confirmDel(it.title,()=>{S.items=S.items.filter(i=>i.id!==id);closeModal();mutate();toast("行程已删除")})}
 function editItem(id){
   const it=id?S.items.find(i=>i.id===id):{day:curDay,startTime:"",endTime:"",title:"",note:"",image:""};
   openForm(id?"编辑行程":"加行程",[
@@ -607,7 +619,7 @@ function editItem(id){
     const obj={day:Number(v.day),startTime:v.startTime,endTime:v.endTime,title:v.title.trim(),note:v.note,image:v.image||""};
     if(id)Object.assign(it,stamp(obj));else S.items.push(stamp(Object.assign({id:uid(),done:false},obj)));
     curDay=obj.day;mutate();
-  });
+  },id?{actions:[{label:"删除",cls:"danger",onclick:"delItem(\""+id+"\")"}]}:null);
 }
 /* ============ 穿搭 ============ */
 const OUTFIT_STATUS=["计划中","已打包","已穿"];
@@ -622,15 +634,13 @@ function outfitHTML(){
     const photo=o.image
       ?"<img src='"+esc(o.image)+"' alt=''>"
       :"<div class='outph' style='background:linear-gradient(160deg,"+AVATAR_COLORS[ci]+"cc,"+AVATAR_COLORS[ci]+"66)'><span class='big'>👗</span><span class='init'>"+esc(String(m.name||"?").slice(0,1).toUpperCase())+" · 还没放照片</span></div>";
-    return "<div id='outrow-"+o.id+"' class='outcard"+(String(o.memberId)===String(meId)?" mine":"")+"'>"
-      +"<div class='outphoto' onclick='editOutfit(\""+o.id+"\")' title='点开编辑'>"+photo
+    return "<div id='outrow-"+o.id+"' class='outcard"+(String(o.memberId)===String(meId)?" mine":"")+"' onclick='editOutfit(\""+o.id+"\")' title='点开编辑'>"
+      +"<div class='outphoto'>"+photo
       +"<span class='outchip l'>"+avatarHTML(m)+esc(m.name)+"</span>"
       +"<span class='outchip r "+(o.status==="已打包"?"st-packed":o.status==="已穿"?"st-worn":"st-plan")+"'>"+esc(o.status||"计划中")+"</span></div>"
       +"<div class='outmeta'><div class='t'>"+esc(o.title)+(String(o.memberId)===String(meId)?"<span class='tag'>我的</span>":"")+"</div>"
       +noteHTML(o.note,"outfit:"+o.id)+byline(o)
-      +"<div class='outacts'><button class='small' onclick='editOutfit(\""+o.id+"\")'>编辑</button>"
-      +"<button class='small ghost' onclick='copyOutfit(\""+o.id+"\")'>复制</button>"
-      +"<button class='small danger' onclick='delOutfit(\""+o.id+"\")'>删除</button></div></div></div>";
+      +"</div></div>";
   };
   const section=(title,sub,dayVal)=>{
     const inDay=o=>dayVal===null?(o.day===null||o.day===undefined||o.day===""):(o.day!==null&&o.day!==undefined&&o.day!==""&&Number(o.day)===dayVal);
@@ -655,12 +665,12 @@ function outfitHTML(){
 function editOutfit(id,preMember,preDay){
   const o=id?S.outfits.find(x=>x.id===id):{memberId:preMember!=null?preMember:(meId||S.members[0].id),day:preDay===undefined?"":preDay,title:"",status:"计划中",note:"",image:""};
   openForm(id?"编辑穿搭":"加穿搭",[
+    {key:"image",label:"照片",type:"image",value:o.image||""},
     {key:"memberId",label:"谁的",type:"select",value:o.memberId,options:S.members.map(m=>({v:m.id,t:m.name}))},
     {key:"day",label:"排到哪天",type:"select",value:o.day??"",options:[{v:"",t:"未排期"}].concat(DAYS.map(d=>({v:d.d,t:"Day "+d.d+" · "+d.label+" "+d.lunar})))},
     {key:"title",label:"穿搭名称（如：粉色毛衣+牛仔裤）",value:o.title},
     {key:"status",label:"状态",type:"select",value:o.status,options:OUTFIT_STATUS.map(s=>({v:s,t:s}))},
-    {key:"note",label:"备注（上衣/下装/鞋/外套）",type:"textarea",value:o.note},
-    {key:"image",label:"照片",type:"image",value:o.image||""}
+    {key:"note",label:"备注（上衣/下装/鞋/外套）",type:"textarea",value:o.note}
   ],v=>{
     const title=(v.title||"").trim()||((v.note||"").trim().split(/\n/)[0].slice(0,24))||(v.image?"照片穿搭":"");
     if(!title){toast("先填穿搭名称，或写备注/加照片再保存");const el=$("#f_title");if(el)el.focus();return false}
@@ -675,10 +685,13 @@ function editOutfit(id,preMember,preDay){
     toast("穿搭已保存 ✓");
     setTimeout(()=>{const el=document.getElementById("outrow-"+savedId);if(el){el.classList.add("flash");el.scrollIntoView({behavior:"smooth",block:"center"})}},80);
     return true;
-  });
+  },id?{actions:[
+    {label:"删除",cls:"danger",onclick:"delOutfit(\""+id+"\")"},
+    {label:"复制",cls:"ghost",onclick:"copyOutfit(\""+id+"\")"}
+  ]}:null);
 }
-function copyOutfit(id){const o=S.outfits.find(x=>x.id===id);S.outfits.push(stamp(Object.assign({},o,{id:uid(),title:o.title+"（副本）"})));mutate()}
-function delOutfit(id){const o=S.outfits.find(x=>x.id===id);confirmDel(o.title,()=>{S.outfits=S.outfits.filter(x=>x.id!==id);mutate()})}
+function copyOutfit(id){const o=S.outfits.find(x=>x.id===id);if(!o)return;S.outfits.push(stamp(Object.assign({},o,{id:uid(),title:o.title+"（副本）"})));closeModal();mutate();toast("已复制一套 ✓")}
+function delOutfit(id){const o=S.outfits.find(x=>x.id===id);if(!o)return;confirmDel(o.title,()=>{S.outfits=S.outfits.filter(x=>x.id!==id);closeModal();mutate();toast("穿搭已删除")})}
 /* ============ 开销 ============ */
 function settlement(){
   const bal={},paid={},share={};S.members.forEach(m=>{bal[m.id]=0;paid[m.id]=0;share[m.id]=0});
@@ -721,10 +734,10 @@ function expenseHTML(){
     if(!list.length)continue;
     const sub=list.reduce((s,e)=>s+Number(e.amount||0),0);
     h+="<h3>Day "+d.d+" · "+d.label+" "+d.lunar+" <span class='muted'>小计 ¥"+sub.toFixed(2)+"</span></h3>"
-     +list.map(e=>"<div class='card'><div class='exphead'>"+(e.time?"<span class='extime'>"+esc(e.time)+"</span>":"")+"<span class='extitle'>"+esc(e.title)+"</span><span class='examt'>¥"+Number(e.amount).toFixed(2)+"</span></div>"
+     +list.map(e=>"<div class='card tapcard' onclick='editExpense(\""+e.id+"\")' title='点开编辑'><div class='exphead'>"+(e.time?"<span class='extime'>"+esc(e.time)+"</span>":"")+"<span class='extitle'>"+esc(e.title)+"</span><span class='examt'>¥"+Number(e.amount).toFixed(2)+"</span></div>"
        +"<div class='expmeta'><span class='payerchip' style='background:"+AVATAR_COLORS[Math.max(0,S.members.findIndex(m=>String(m.id)===String(e.payerId)))%AVATAR_COLORS.length]+"'>"+esc(mName(e.payerId))+" 付</span> 分给 "+(e.split&&e.split.length?e.split:S.members.map(m=>m.id)).map(mName).map(esc).join("、")+(e.note?"<br>"+esc(e.note):"")+byline(e)+"</div>"
        +(e.image?"<img class='ph' src='"+esc(e.image)+"'>":"")
-       +"<div class='row' style='margin-top:8px'><button class='small' onclick='editExpense(\""+e.id+"\")'>编辑</button><button class='small danger' onclick='delExpense(\""+e.id+"\")'>删除</button></div></div>").join("");
+       +"</div>").join("");
   }
   h+="<button class='primary addbtn' onclick='editExpense(null)'>＋ 记一笔</button>";
   return h;
@@ -746,9 +759,9 @@ function editExpense(id){
     const obj={day:Number(v.day),time:v.time,title:v.title.trim(),amount:Number(v.amount),payerId:v.payerId,split:(v.split&&v.split.length?v.split:S.members.map(m=>m.id)),note:v.note,image:v.image||""};
     if(id)Object.assign(e,stamp(obj));else S.expenses.push(stamp(Object.assign({id:uid()},obj)));
     mutate();
-  });
+  },id?{actions:[{label:"删除",cls:"danger",onclick:"delExpense(\""+id+"\")"}]}:null);
 }
-function delExpense(id){const e=S.expenses.find(x=>x.id===id);confirmDel(e.title,()=>{S.expenses=S.expenses.filter(x=>x.id!==id);mutate()})}
+function delExpense(id){const e=S.expenses.find(x=>x.id===id);if(!e)return;confirmDel(e.title,()=>{S.expenses=S.expenses.filter(x=>x.id!==id);closeModal();mutate();toast("开销已删除")})}
 /* ============ 汇率 ============ */
 function fxHTML(){
   const r=S.rate;
@@ -788,15 +801,15 @@ function taskHTML(){
     return "还有 "+days+" 天";
   };
   return "<h2 class='pagetitle'>任务</h2><p class='pagesub'>抢票和提前要办的事</p>"
-   +sorted.map(t=>"<div class='card' style='"+(t.done?"opacity:.5":"")+"'><div class='row'><input type='checkbox' style='width:auto;margin:0' "+(t.done?"checked":"")+" onchange='toggleTask(\""+t.id+"\")'>"
+   +sorted.map(t=>"<div class='card tapcard' onclick='editTask(\""+t.id+"\")' title='点开编辑' style='"+(t.done?"opacity:.5":"")+"'><div class='row'><input type='checkbox' style='width:auto;margin:0' "+(t.done?"checked":"")+" onclick='event.stopPropagation()' onchange='toggleTask(\""+t.id+"\")'>"
      +"<b style='flex:1;"+(t.done?"text-decoration:line-through":"")+"'>"+esc(t.title)+"</b><span class='tag"+(t.done?" done":"")+"'>"+cd(t)+"</span></div>"
      +"<div class='muted' style='margin-top:4px'>📅 "+esc(String(t.dueAt).replace("T"," "))+byline(t)+"</div>"
      +noteHTML(t.note,"task:"+t.id)
-     +"<div class='row' style='margin-top:8px'><button class='small' onclick='editTask(\""+t.id+"\")'>编辑</button><button class='small danger' onclick='delTask(\""+t.id+"\")'>删除</button></div></div>").join("")
+     +"</div>").join("")
    +"<button class='primary addbtn' onclick='editTask(null)'>＋ 加任务</button>";
 }
 function toggleTask(id){const t=S.tasks.find(x=>x.id===id);t.done=!t.done;stamp(t);mutate()}
-function delTask(id){const t=S.tasks.find(x=>x.id===id);confirmDel(t.title,()=>{S.tasks=S.tasks.filter(x=>x.id!==id);mutate()})}
+function delTask(id){const t=S.tasks.find(x=>x.id===id);if(!t)return;confirmDel(t.title,()=>{S.tasks=S.tasks.filter(x=>x.id!==id);closeModal();mutate();toast("任务已删除")})}
 function editTask(id){
   const t=id?S.tasks.find(x=>x.id===id):{title:"",dueAt:"2027-02-01",note:""};
   openForm(id?"编辑任务":"加任务",[
@@ -808,7 +821,7 @@ function editTask(id){
     const obj={title:v.title.trim(),dueAt:v.dueAt,note:v.note};
     if(id)Object.assign(t,stamp(obj));else S.tasks.push(stamp(Object.assign({id:uid(),done:false},obj)));
     mutate();
-  });
+  },id?{actions:[{label:"删除",cls:"danger",onclick:"delTask(\""+id+"\")"}]}:null);
 }
 /* ============ 渲染与启动 ============ */
 const TABS=[["trip","🗓️","行程"],["outfit","👗","穿搭"],["expense","🧾","开销"],["fx","💱","汇率"],["task","✅","任务"]];
