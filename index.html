@@ -277,6 +277,9 @@ label{font-size:13px;color:var(--muted);font-weight:700}
 
 <script>
 "use strict";
+/* App 版本：每次部署推送前必须改这个字符串（改成当时日期时间即可），
+   自动更新检测靠它判断线上有没有新版；不改的话手机不会自动刷新。 */
+window.__APP_VERSION__="20261222-1151";
 /* ============ 种子数据（来自 Muse 空间 sha-men-xing-cheng，2026-12-22） ============ */
 const SEED = {
  members:[{id:1,name:"ajie"},{id:2,name:"leemin"},{id:3,name:"weeking"}],
@@ -1254,6 +1257,46 @@ async function boot(){
 }
 if(gateCheck())boot();
 document.getElementById("modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal()});
+
+/* ============ 自动更新：部署新版后自动 load，不用手动刷新 ============ */
+let pendingUpdateVer=null, updateDeferTimer=null;
+function updateBusy(){
+  if(document.querySelector("#modal.open"))return true; // 弹窗/表单开着
+  const gate=$("#gate"),who=$("#who");
+  if(gate&&gate.style.display==="flex")return true; // 正在输口令
+  if(who&&who.style.display==="flex")return true; // 正在选身份
+  const a=document.activeElement;
+  if(a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable))return true; // 正在打字
+  return false;
+}
+function applyUpdate(ver){
+  if(sessionStorage.getItem("xiamen-updated-to")===ver)return; // 同一版本只刷一次，防循环
+  if(updateBusy()){
+    pendingUpdateVer=ver;
+    clearTimeout(updateDeferTimer);
+    updateDeferTimer=setTimeout(()=>{if(pendingUpdateVer)applyUpdate(pendingUpdateVer)},10000); // 等弹窗关/打完字再刷
+    return;
+  }
+  pendingUpdateVer=null;
+  sessionStorage.setItem("xiamen-updated-to",ver);
+  toast("有新版本，正在更新…");
+  setTimeout(()=>location.reload(),900); // 身份/口令在 local/sessionStorage，刷新后保留
+}
+async function checkForUpdate(){
+  if(location.protocol==="file:")return; // 本地文件预览不检测
+  try{
+    const url=location.pathname+"?_v="+Date.now();
+    const res=await fetch(url,{cache:"no-store"});
+    if(!res.ok)return;
+    const text=await res.text();
+    const m=text.match(/__APP_VERSION__\s*=\s*"([^"]+)"/);
+    if(m&&m[1]&&m[1]!==window.__APP_VERSION__)applyUpdate(m[1]);
+  }catch(e){/* 离线/网络抖动就等下一轮 */}
+}
+setInterval(checkForUpdate,60000); // 每分钟查一次（GitHub Pages 部署延迟也能等到）
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkForUpdate()});
+window.addEventListener("focus",checkForUpdate);
+setTimeout(checkForUpdate,8000); // 打开后先查一次（可能是旧缓存页）
 </script>
 </body>
 </html>
