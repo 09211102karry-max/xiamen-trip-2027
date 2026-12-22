@@ -208,6 +208,21 @@ label{font-size:13px;color:var(--muted);font-weight:700}
 .trow .tamt{margin-left:auto;text-align:right;font-weight:800;font-size:16px;flex:0 0 auto}
 .trow .tamt small{display:block;font-size:11.5px;font-weight:600;color:rgba(255,255,255,.66)}
 .settle-done{font-size:15px;font-weight:700;padding:2px 0}
+/* 每日小结：浅蓝条，三人已付/应摊/净额 */
+.daysum{background:var(--mist);border:1px solid var(--line);border-radius:18px;padding:11px 14px;margin:8px 0 4px}
+.daysum-top{display:flex;align-items:baseline;gap:8px;font-size:13px;font-weight:800;color:var(--teal)}
+.daysum-top .dstotal{margin-left:auto;font-size:16px;color:var(--ink)}
+.daysum-top .dsrm{font-size:12px;font-weight:600;color:var(--muted)}
+.daysum-people{margin-top:7px;border-top:1px solid var(--line)}
+.dsrow{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:13px}
+.dsrow+.dsrow{border-top:1px solid var(--line)}
+.dsrow .avatar{width:23px;height:23px;font-size:11.5px}
+.dsrow .dsname{font-weight:800;flex:0 0 auto}
+.dsrow .dsdetail{color:var(--muted);font-size:12.5px;min-width:0}
+.dsrow .dsnet{margin-left:auto;text-align:right;font-weight:800;flex:0 0 auto}
+.dsrow .dsnet small{display:block;font-size:10.5px;font-weight:700;letter-spacing:1px;color:var(--muted)}
+.dsrow .dsnet.recv{color:var(--teal)}
+.dsrow .dsnet.recv small{color:var(--teal)}
 /* 开销条目：标题行 + 一行小字 meta */
 .exphead{display:flex;align-items:baseline;gap:9px}
 .exphead .extime{color:var(--teal);font-weight:800;font-size:13.5px;flex:0 0 auto}
@@ -286,7 +301,7 @@ label{font-size:13px;color:var(--muted);font-weight:700}
 "use strict";
 /* App 版本：每次部署推送前必须改这个字符串（改成当时日期时间即可），
    自动更新检测靠它判断线上有没有新版；不改的话手机不会自动刷新。 */
-window.__APP_VERSION__="20261222-1244";
+window.__APP_VERSION__="20261222-1247";
 /* ============ 种子数据（来自 Muse 空间 sha-men-xing-cheng，2026-12-22） ============ */
 const SEED = {
  members:[{id:1,name:"ajie"},{id:2,name:"leemin"},{id:3,name:"weeking"}],
@@ -982,9 +997,9 @@ function editOutfit(id,preMember,preDay){
 function copyOutfit(id){const o=S.outfits.find(x=>x.id===id);if(!o)return;S.outfits.push(stamp(Object.assign({},o,{id:uid(),title:o.title+"（副本）"})));closeModal();mutate();toast("已复制一套 ✓")}
 function delOutfit(id){const o=S.outfits.find(x=>x.id===id);if(!o)return;confirmDel(o.title,()=>{S.outfits=S.outfits.filter(x=>x.id!==id);closeModal();mutate();toast("穿搭已删除")})}
 /* ============ 开销 ============ */
-function settlement(){
+function settlement(list){
   const bal={},paid={},share={};S.members.forEach(m=>{bal[m.id]=0;paid[m.id]=0;share[m.id]=0});
-  for(const e of S.expenses){
+  for(const e of (list||S.expenses)){
     const split=(e.split&&e.split.length?e.split:S.members.map(m=>m.id));
     bal[e.payerId]=(bal[e.payerId]||0)+Number(e.amount||0);
     paid[e.payerId]=(paid[e.payerId]||0)+Number(e.amount||0);
@@ -1018,7 +1033,15 @@ function expenseHTML(){
     const list=S.expenses.filter(e=>Number(e.day)===d.d).sort((a,b)=>(a.time||"").localeCompare(b.time||""));
     if(!list.length)continue;
     const sub=list.reduce((s,e)=>s+Number(e.amount||0),0);
-    h+="<h3>Day "+d.d+" · "+d.label+" "+d.lunar+" <span class='muted'>小计 ¥"+sub.toFixed(2)+"</span></h3>"
+    const dst=settlement(list);
+    h+="<h3>Day "+d.d+" · "+d.label+" "+d.lunar+"</h3>"
+     +"<div class='daysum'><div class='daysum-top'><span>📊 Day "+d.d+" 小结 · "+list.length+" 笔</span><span class='dstotal'>¥"+sub.toFixed(2)+"</span><span class='dsrm'>约 RM"+(sub*S.rate).toFixed(2)+"</span></div>"
+     +"<div class='daysum-people'>"+S.members.map(m=>{
+        const b=dst.bal[m.id]||0,recv=b>0.005,pay=b<-0.005;
+        return "<div class='dsrow'>"+avatarHTML(m,23)+"<span class='dsname'>"+esc(m.name)+"</span>"
+         +"<span class='dsdetail'>已付 ¥"+(dst.paid[m.id]||0).toFixed(2)+" · 应摊 ¥"+(dst.share[m.id]||0).toFixed(2)+"</span>"
+         +"<span class='dsnet"+(recv?" recv":"")+"'><small>"+(recv?"应收":pay?"应付":"已平")+"</small>"+(recv?"+":pay?"−":"")+"¥"+Math.abs(b).toFixed(2)+"</span></div>";
+      }).join("")+"</div></div>"
      +list.map(e=>"<div class='card tapcard' onclick='editExpense(\""+e.id+"\")' title='点开编辑'><div class='exphead'>"+(e.time?"<span class='extime'>"+esc(e.time)+"</span>":"")+"<span class='extitle'>"+esc(e.title)+"</span><span class='examt'>¥"+Number(e.amount).toFixed(2)+"</span></div>"
        +"<div class='expmeta'><span class='payerchip' style='background:"+AVATAR_COLORS[Math.max(0,S.members.findIndex(m=>String(m.id)===String(e.payerId)))%AVATAR_COLORS.length]+"'>"+esc(mName(e.payerId))+" 付</span> 分给 "+(e.split&&e.split.length?e.split:S.members.map(m=>m.id)).map(mName).map(esc).join("、")+(e.note?"<br>"+esc(e.note):"")+byline(e)+"</div>"
        +(e.image?"<img class='ph' src='"+esc(e.image)+"'>":"")
