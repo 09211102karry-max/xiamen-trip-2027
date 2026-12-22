@@ -984,11 +984,7 @@ function expenseHTML(){
       return "<div class='prow'>"+avatarHTML(m,34)
        +"<div class='who'><b>"+esc(m.name)+"</b><small>已付 ¥"+(st.paid[m.id]||0).toFixed(2)+" · 应摊 ¥"+(st.share[m.id]||0).toFixed(2)+"</small></div>"
        +"<div class='net"+(recv?" recv":"")+"'><small>"+(recv?"应收":pay?"应付":"已平")+"</small><span class='amt'>"+(recv?"+":"")+"¥"+Math.abs(b).toFixed(2)+"</span></div></div>";
-    }).join("")+"</div>"
-   +"<div class='settle-how'><div class='howtitle'>怎幺结清</div>"
-   +(st.transfers.length?st.transfers.map(t=>"<div class='trow'>"+avatarHTML(memberById(t.from))+"<span>"+esc(mName(t.from))+"</span><span class='arrow'>→</span>"+avatarHTML(memberById(t.to))+"<span>"+esc(mName(t.to))+"</span><span class='tamt'>¥"+t.amt.toFixed(2)+"<small>约 RM"+(t.amt*S.rate).toFixed(2)+"</small></span></div>").join("")
-     :"<div class='settle-done'>已结清 ✓ 不用互转</div>")
-   +"</div></div>";
+    }).join("")+"</div></div>";
   for(const d of DAYS){
     const list=S.expenses.filter(e=>Number(e.day)===d.d).sort((a,b)=>(a.time||"").localeCompare(b.time||""));
     if(!list.length)continue;
