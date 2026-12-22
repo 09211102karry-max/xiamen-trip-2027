@@ -39,12 +39,12 @@ main{padding:14px 16px 176px;max-width:42rem;margin:0 auto}
 .fxamt .rm{display:block;margin-top:4px;font-size:13.5px;font-weight:800;color:var(--teal)}
 img.ph{width:100%;border-radius:16px;margin-top:10px;display:block}
 /* hero：圆角大图卡（参考图式），药丸下方 */
-header.hero{position:relative;min-height:168px;background:#0d2a52;color:#fff;overflow:hidden;border-radius:24px;box-shadow:0 12px 28px rgba(13,42,82,.28)}
+header.hero{position:relative;min-height:220px;background:#0d2a52;color:#fff;overflow:hidden;border-radius:24px;box-shadow:0 12px 28px rgba(13,42,82,.28)}
 body>header.hero{margin:12px 16px 0}
 main header.hero{margin:2px 0 6px}
-.hero-bg{position:absolute;inset:0;background-position:center 55%;background-size:cover;background-repeat:no-repeat;opacity:0;transition:opacity .65s ease}
-header.hero:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(to top,rgba(0,0,0,.74),rgba(0,0,0,.10) 58%,rgba(0,0,0,.16))}
-.hero-inner{position:relative;z-index:2;padding:12px 16px 15px;min-height:168px;display:flex;flex-direction:column;box-sizing:border-box}
+.hero-bg{position:absolute;inset:0;background-position:center 42%;background-size:cover;background-repeat:no-repeat;opacity:0;transition:opacity .65s ease}
+header.hero:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(to top,rgba(0,0,0,.72),rgba(0,0,0,.05) 45%,rgba(0,0,0,.10))}
+.hero-inner{position:relative;z-index:2;padding:12px 16px 15px;min-height:220px;display:flex;flex-direction:column;box-sizing:border-box}
 .hero-text h1{transition:opacity .3s ease}
 .hero-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .hero-topright{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
@@ -339,7 +339,7 @@ label{font-size:13px;color:var(--muted);font-weight:700}
 "use strict";
 /* App 版本：每次部署推送前必须改这个字符串（改成当时日期时间即可），
    自动更新检测靠它判断线上有没有新版；不改的话手机不会自动刷新。 */
-window.__APP_VERSION__="20261222-1306";
+window.__APP_VERSION__="20261222-1308";
 /* ============ 种子数据（来自 Muse 空间 sha-men-xing-cheng，2026-12-22） ============ */
 const SEED = {
  members:[{id:1,name:"ajie"},{id:2,name:"leemin"},{id:3,name:"weeking"}],
@@ -898,18 +898,19 @@ function weatherHTML(dateStr){
   const h=weatherCache&&weatherCache.hourly;
   if(h&&h.time){
     const at=hh=>{const i=h.time.indexOf(dateStr+"T"+hh+":00");return i<0?null:{t:Math.round(h.temperature_2m[i]),p:h.precipitation_probability?h.precipitation_probability[i]:null}};
-    const noon=at("12"),eve=at("19");
+    const morn=at("08"),noon=at("12"),eve=at("19"),night=at("20");
     if(noon&&eve){
       const pmax=noon.p==null?null:Math.max(noon.p,eve.p||0);
       const desc=pmax==null?"多云":pmax>=60?"🌧️ 雨天":pmax>=30?"🌦️ 可能下雨":"🌤️ 晴朗多云";
       return "<div class='wleft'><div class='wlabel'>厦门天气<span class='wchip'>实时预报</span></div><div class='wdesc'>"+desc+"</div></div>"
         +"<div class='wright'>"+(pmax!=null?"<div>降雨概率 "+pmax+"%</div>":"")
         +"<div>气温 "+Math.min(noon.t,eve.t)+"–"+Math.max(noon.t,eve.t)+"°</div>"
+        +"<div>早 "+(morn?morn.t:"—")+"° · 晚 "+(night?night.t:eve.t)+"°</div>"
         +"<div class='wtip'>"+(eve.t<=12?"晚上偏冷，轻薄羽绒+围巾":eve.t>=20?"挺暖和，薄外套够了":"早晚凉，带件外套")+"</div></div>";
     }
   }
   return "<div class='wleft'><div class='wlabel'>厦门天气<span class='wchip'>气候参考</span></div><div class='wdesc'>🌡️ 多云 · 海风潮湿</div></div>"
-    +"<div class='wright'><div>降雨概率 —</div><div>气温 11–18°</div>"
+    +"<div class='wright'><div>降雨概率 —</div><div>气温 11–18°</div><div>早约 11° · 晚约 13°</div>"
     +"<div class='wtip'>轻薄羽绒+围巾+折叠伞</div></div>";
 }
 /* ============ Hero 按天换图（Wikimedia Commons 实景，加载失败保留深青底） ============ */
