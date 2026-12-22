@@ -93,6 +93,10 @@ header.hero:before{content:"";position:absolute;inset:0;z-index:1;background:lin
 .note .cathead{display:inline-flex;align-items:center;gap:5px;background:var(--mist,#e3efec);color:var(--ink);font-weight:800;font-size:12.5px;line-height:1;padding:5px 9px;border-radius:999px;margin-bottom:6px}
 .note .cat .bul{margin-top:4px}
 .note .num{color:var(--ink);font-weight:800;font-variant-numeric:tabular-nums}
+.note .placerow{display:flex;align-items:center;gap:7px;text-decoration:none;color:var(--ink);font-weight:700;font-size:13.5px;background:var(--mist,#e3efec);border:1px solid var(--line);border-radius:12px;padding:8px 11px;margin-top:5px}
+.note .placerow:active{opacity:.75}
+.note .placerow .go{margin-left:auto;color:var(--teal);font-size:12px;font-weight:800;white-space:nowrap}
+.note .placeaddr{font-size:12px;color:var(--muted);margin:3px 2px 0 11px}
 .notebtn{background:none;box-shadow:none;color:var(--teal);padding:5px 0 0;font-size:13px;font-weight:700}
 .ithead{display:flex;gap:10px;align-items:flex-start}
 .ithead .grow{flex:1;min-width:0}
@@ -111,8 +115,8 @@ button.small{padding:6px 12px;font-size:13px}
 button.danger{background:none;color:var(--red);box-shadow:none}
 .addbtn{width:100%;margin-top:12px;padding:14px;font-size:15px}
 /* bottom nav */
-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;width:min(96vw,30rem);background:var(--navbg);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:99px;display:flex;z-index:20;padding:6px;box-shadow:var(--shadow)}
-nav button{flex:1;background:none;border-radius:99px;padding:7px 0 6px;font-size:12px;color:var(--muted);font-weight:700;box-shadow:none}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;width:min(98vw,34rem);background:var(--navbg);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:99px;display:flex;z-index:20;padding:6px;box-shadow:var(--shadow)}
+nav button{flex:1;min-width:0;background:none;border-radius:99px;padding:7px 0 6px;font-size:11.5px;color:var(--muted);font-weight:700;box-shadow:none}
 nav button.on{background:var(--teal);color:#fff}
 nav .ic{display:block;font-size:19px;line-height:1.25}
 /* forms / sheets */
@@ -200,6 +204,29 @@ label{font-size:13px;color:var(--muted);font-weight:700}
 .filterrow{display:flex;gap:8px;margin:12px 0}
 .filterrow button{flex:1}
 .filterrow button.on{background:var(--teal);color:#fff}
+/* 任务：三个人各自打勾 */
+.taskpeople{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.taskperson{display:inline-flex;align-items:center;gap:6px;padding:4px 11px 4px 4px;background:var(--bg);border:1.5px solid var(--line);color:var(--muted);font-size:13px;box-shadow:none}
+.taskperson .avatar{width:26px;height:26px;font-size:12px;filter:grayscale(1);opacity:.45}
+.taskperson.done{border-color:var(--teal);color:var(--teal);background:var(--mist)}
+.taskperson.done .avatar{filter:none;opacity:1}
+.taskperson.mine{outline:2px solid rgba(255,122,89,.45);outline-offset:1px}
+.taskperson .tick{font-weight:900;color:var(--teal)}
+.taskprogress{margin-left:auto;font-size:12px;font-weight:800;color:var(--teal);white-space:nowrap}
+/* 行李清单 */
+.packprogress{display:grid;gap:9px;margin:12px 0}
+.packperson{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:11px 13px}
+.packperson .bar{flex:1;height:8px;border-radius:99px;background:var(--mist);overflow:hidden}
+.packperson .bar i{display:block;height:100%;background:var(--teal);border-radius:99px;transition:width .25s ease}
+.packperson .cnt{font-size:12.5px;font-weight:800;color:var(--teal);white-space:nowrap}
+.packmember{margin:20px 0 4px}
+.packcat{margin:14px 0 6px;font-size:14px;color:var(--teal)}
+.packrow{display:flex;align-items:center;gap:11px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin:8px 0;cursor:pointer}
+.packrow.checked{opacity:.62}
+.packrow .grow{flex:1;min-width:0}
+.packrow .name{font-weight:700;line-height:1.4}
+.packrow.checked .name{text-decoration:line-through;color:var(--muted)}
+.packrow .note{margin-top:2px;font-size:12.5px}
 /* gate / identity */
 #gate,#who{position:fixed;inset:0;background:var(--bg);display:none;align-items:center;justify-content:center;z-index:99;padding:20px}
 #who{z-index:98}
@@ -281,8 +308,15 @@ const SEED = {
  ["抢泉州高铁往返票","2027-01-26","2月9日 Day 4，厦门站 ⇄ 泉州站。12306 提前 15 天（含当天）放票，各站起售时间不同，先查厦门站 / 泉州站起售时刻；护照实名购票。"],
  ["买屿见闽南·时光幻境门票","2027-01-28","1月下旬买好：2月7日 Day 2，¥98/人 × 3，美团 / 大众点评。"],
  ["约钟鼓索道","2027-02-04","2月11日 Day 6 约 16:00 夕阳时段，¥80/人。「厦门钟鼓索道」公众号提前 7 天预约。"],
- ["出发前换现金 + 检查护照","2027-02-05","换现金约 ¥500 备用；检查三人护照有效期，乘船和高铁都要用护照。"]
- ].map((a,i)=>({id:"seed-task-"+(i+1),title:a[0],dueAt:a[1],note:a[2],done:false})),
+ ["出发前换现金 + 检查护照","2027-02-05","换现金约 ¥500 备用；检查三人护照有效期，乘船和高铁都要用护照。"],
+ ["下载高德地图（导航/查地点）","2027-02-03","到厦门、泉州导航、查公交地铁和步行路线都靠它；提前登录并收藏酒店、码头等地点。"],
+ ["下载滴滴出行 + 绑支付（或支付宝里用滴滴小程序）","2027-02-03","行程里很多段靠滴滴；提前绑好支付方式，落地叫车不用临时折腾。也可以直接用支付宝里的滴滴小程序。"],
+ ["下载大众点评（排队取号/找吃的）","2027-02-03","热门餐厅提前远程取号、看评价找吃的；春节人多，先取号再慢慢走过去。"],
+ ["下载12306 + 护照实名认证","2027-01-20","抢泉州高铁票前先完成护照实名认证，并把三位乘车人信息加好，1月26日放票时直接下单。"],
+ ["下载美团（外卖/团购券）","2027-02-03","叫外卖、买景点和餐厅团购券；屿见闽南等门票也可能在这里更划算。"],
+ ["手机装好 eSIM 并截图保存二维码","2027-02-05","出发前先把 eSIM 装进手机，二维码截图存好；落地再打开数据，IG、WhatsApp、Muse 就能用。"],
+ ["下载翻译/离线地图包：高德离线地图厦门+泉州","2027-02-05","在高德里提前下载厦门、泉州离线地图包，信号不好时也能导航；顺手确认翻译 App 可用。"]
+ ].map((a,i)=>({id:"seed-task-"+(i+1),title:a[0],dueAt:a[1],note:a[2],done:false,doneBy:[]})),
  outfits:[], expenses:[]
 };
 const DAYS=[ // day, 日期, 星期, 农历
@@ -302,7 +336,7 @@ const CFG=window.APP_CONFIG||{};
 const CLIENT_ID=Math.random().toString(36).slice(2);
 const configured=CFG.SUPABASE_URL&&!String(CFG.SUPABASE_URL).startsWith("TODO")&&CFG.SUPABASE_ANON_KEY&&!String(CFG.SUPABASE_ANON_KEY).startsWith("TODO");
 let S=JSON.parse(JSON.stringify(SEED));
-let tab="trip", curDay=1, sb=null, saveTimer=null, weatherCache=null, outfitFilter="mine";
+let tab="trip", curDay=1, sb=null, saveTimer=null, weatherCache=null, outfitFilter="mine", packingFilter="mine", packingSeedPending=false;
 /* Day 药丸横滑位置：render 重建 DOM 后 scrollLeft 会归零，记住并恢复，免得点初六后药丸行跳回开头 */
 let daysScrollLeft=null, centerDayPill=false;
 function selectDay(d){curDay=d;centerDayPill=true;render()}
@@ -410,9 +444,10 @@ function noteBlocks(note){
 
 /* 行程备注分类：emoji + 标签 chip + 短 bullet（仅渲染，不改存储） */
 const NOTE_CATS={
-  transport:{e:"🚗",t:"交通"},ticket:{e:"🎫",t:"門票"},highlight:{e:"✨",t:"亮點"},
-  food:{e:"🍜",t:"吃什麼"},photo:{e:"📸",t:"拍照"},warn:{e:"⚠️",t:"注意"},
-  time:{e:"🕐",t:"時間"},other:{e:"📌",t:"其他"}
+  place:{e:"📍",t:"地点"},
+  transport:{e:"🚗",t:"交通"},ticket:{e:"🎫",t:"门票"},highlight:{e:"✨",t:"亮点"},
+  food:{e:"🍜",t:"吃什么"},photo:{e:"📸",t:"拍照"},warn:{e:"⚠️",t:"注意"},
+  time:{e:"🕐",t:"时间"},other:{e:"📌",t:"其他"}
 };
 const NOTE_LABEL_CAT=[
   [/^(交通方式|交通|怎麼去|怎么去)$/,"transport"],
@@ -422,7 +457,8 @@ const NOTE_LABEL_CAT=[
   [/^(拍照|打卡|拍照點|拍照点)$/,"photo"],
   [/^(注意|提醒|警告|避開|避开)$/,"warn"],
   [/^(時間|时间|開放時間|开放时间|場次|场次|營業時間|营业时间)$/,"time"],
-  [/^(地點|地点|備註|备注|其他)$/,"other"]
+  [/^(地點|地点|地址)$/,"place"],
+  [/^(備註|备注|其他)$/,"other"]
 ];
 function boldNums(s){
   return esc(s).replace(/(¥\s?\d[\d,]*(?:\.\d+)?(?:\s?\/\s?人)?|RM\s?\d[\d,]*(?:\.\d+)?|\d{1,2}:\d{2}|\d+\s?[～~\-–—]\s?\d+\s?(?:分鐘|分钟|小時|小时|天|號|号|樓|楼|層|层|線|线|口|元|人|%)?|\d+(?:\.\d+)?\s?(?:分鐘|分钟|小時|小时|公里|米|元|%|號線|号线|號口|号口|樓|楼|層|层))/g,"<b class='num'>$1</b>");
@@ -461,7 +497,7 @@ function noteCategories(note){
   const paras=splitNoteParas(note),cats=[];let cur=null,sticky=null;
   const push=(cat,text,rec)=>{
     if(!text)return;
-    let bs=splitBullets(text);if(rec)bs=bs.map(b=>"推薦："+b);
+    let bs=splitBullets(text);if(rec)bs=bs.map(b=>"推荐："+b);
     if(cur&&cur.cat===cat)cur.bullets.push(...bs);
     else{cur={cat,bullets:bs};cats.push(cur)}
   };
@@ -487,21 +523,92 @@ function noteCategories(note){
   }
   return cats.filter(c=>c.bullets.length);
 }
+/* 地点：从标题/备注识别已知地点，生成高德搜索链接 + 卡片照片（Wikimedia Commons 实景，已验证可达） */
+const PLACES=[
+ {k:["高崎機場","高崎机场","機場","机场"],n:"厦门高崎机场 T3",c:"厦门",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Xiamen_Gaoqi_International_Airport_Terminal_3_Interior_02.jpg/960px-Xiamen_Gaoqi_International_Airport_Terminal_3_Interior_02.jpg"},
+ {k:["嶼見閩南","屿见闽南","時光幻境","时光幻境"],n:"屿见闽南·时光幻境",c:"厦门",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Xiamen_-_Dongdu_Ferry_Terminal_-_DSCF9309.JPG/960px-Xiamen_-_Dongdu_Ferry_Terminal_-_DSCF9309.JPG"},
+ {k:["東渡客運碼頭","东渡客运码头","東渡碼頭","东渡码头"],n:"东渡客运码头",c:"厦门",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Xiamen_-_Dongdu_Ferry_Terminal_-_DSCF9309.JPG/960px-Xiamen_-_Dongdu_Ferry_Terminal_-_DSCF9309.JPG"},
+ {k:["三丘田碼頭","三丘田码头","三丘田"],n:"鼓浪屿三丘田码头",c:"厦门",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/20231022_Seaside_of_Gulangyu.jpg/960px-20231022_Seaside_of_Gulangyu.jpg"},
+ {k:["廈門輪渡碼頭","厦门轮渡码头","輪渡碼頭","轮渡码头"],n:"厦门轮渡码头",c:"厦门",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/20231022_Seaside_of_Gulangyu.jpg/960px-20231022_Seaside_of_Gulangyu.jpg"},
+ {k:["菽莊花園","菽庄花园","鋼琴博物館","钢琴博物馆"],n:"菽庄花园",c:"厦门",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/Shuzhuang_garden.jpg/960px-Shuzhuang_garden.jpg"},
+ {k:["龍頭路","龙头路"],n:"鼓浪屿龙头路",c:"厦门",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Longtou_Rd_in_Kulangsu_%2820170120161108%29.jpg/960px-Longtou_Rd_in_Kulangsu_%2820170120161108%29.jpg"},
+ {k:["鼓浪嶼","鼓浪屿"],n:"鼓浪屿",c:"厦门",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/20231022_Seaside_of_Gulangyu.jpg/960px-20231022_Seaside_of_Gulangyu.jpg"},
+ {k:["中山公園","中山公园"],n:"中山公园",c:"厦门",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Xiamen-Zhongshan_gongyuan_lac.jpg/960px-Xiamen-Zhongshan_gongyuan_lac.jpg"},
+ {k:["演武大橋","演武大桥","雙子塔","双子塔"],n:"演武大桥观景平台",c:"厦门",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Night_view_of_Xiamen_Yanwu_Bridge_20230826_01.jpg/960px-Night_view_of_Xiamen_Yanwu_Bridge_20230826_01.jpg"},
+ {k:["萬象城","万象城"],n:"厦门万象城",c:"厦门",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/MixC_Xiamen-20191215.jpg/960px-MixC_Xiamen-20191215.jpg"},
+ {k:["中華城","中华城"],n:"厦门中华城",c:"厦门",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Zhongshan_Road%2C_Xiamen_8.jpg/960px-Zhongshan_Road%2C_Xiamen_8.jpg"},
+ {k:["中山路"],n:"中山路步行街",c:"厦门",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Zhongshan_Road%2C_Xiamen_8.jpg/960px-Zhongshan_Road%2C_Xiamen_8.jpg"},
+ {k:["蟳埔村","蟳埔"],n:"蟳埔村",c:"泉州",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Xunpu_Village_7.jpg/960px-Xunpu_Village_7.jpg"},
+ {k:["開元寺","开元寺"],n:"泉州开元寺",c:"泉州",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Kaiyuan_Temple%2C_Quanzhou_13.jpg/960px-Kaiyuan_Temple%2C_Quanzhou_13.jpg"},
+ {k:["清淨寺","清净寺"],n:"泉州清净寺",c:"泉州",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Quanzhou_Qingjing_Si_20120229-03.jpg/960px-Quanzhou_Qingjing_Si_20120229-03.jpg"},
+ {k:["關岳廟","关岳庙"],n:"泉州关岳庙",c:"泉州",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Quanzhou_Tonghuai_Guanyue_Miao_2005-08-11.jpg/960px-Quanzhou_Tonghuai_Guanyue_Miao_2005-08-11.jpg"},
+ {k:["西街","鐘樓","钟楼"],n:"泉州西街",c:"泉州",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/%E6%B3%89%E5%B7%9E%E9%92%9F%E6%A5%BC.jpg/960px-%E6%B3%89%E5%B7%9E%E9%92%9F%E6%A5%BC.jpg"},
+ {k:["泉州站"],n:"泉州站",c:"泉州",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Zayton_railway_station_west_side.jpg/960px-Zayton_railway_station_west_side.jpg"},
+ {k:["廈門站","厦门站"],n:"厦门站",c:"厦门",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/%E5%8E%A6%E9%97%A8%E7%81%AB%E8%BD%A6%E7%AB%99._-_panoramio.jpg/960px-%E5%8E%A6%E9%97%A8%E7%81%AB%E8%BD%A6%E7%AB%99._-_panoramio.jpg"},
+ {k:["黃厝","黄厝","環島路","环岛路"],n:"黄厝沙滩（环岛路）",c:"厦门",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/20230131_Huandao_Road%2C_Xiamen.jpg/960px-20230131_Huandao_Road%2C_Xiamen.jpg"},
+ {k:["曾厝垵"],n:"曾厝垵",c:"厦门"},
+ {k:["集美學村","集美学村","海上地鐵","海上地铁","嘉庚"],n:"集美学村",c:"厦门",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/%E5%8E%A6%E9%97%A8%E9%9B%86%E7%BE%8E%E5%AD%A6%E6%9D%91_-_panoramio.jpg/960px-%E5%8E%A6%E9%97%A8%E9%9B%86%E7%BE%8E%E5%AD%A6%E6%9D%91_-_panoramio.jpg"},
+ {k:["十里長堤","十里长堤"],n:"十里长堤",c:"厦门"},
+ {k:["石鼓路"],n:"集美石鼓路",c:"厦门"},
+ {k:["八市","第八海鮮市場","第八海鲜市场","營平市場","营平市场"],n:"八市（营平市场）",c:"厦门",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/%E5%8E%A6%E9%97%A8%E8%90%A5%E5%B9%B3%E5%B8%82%E5%9C%BA.jpg/960px-%E5%8E%A6%E9%97%A8%E8%90%A5%E5%B9%B3%E5%B8%BA%E5%9C%BA.jpg"},
+ {k:["沙坡尾"],n:"沙坡尾艺术西区",c:"厦门",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/%E7%BD%91%E7%BA%A2%E5%8C%96%E6%B2%99%E5%9D%A1%E5%B0%BE2.jpg/960px-%E7%BD%91%E7%BA%A2%E5%8C%96%E6%B2%99%E5%9D%A1%E5%B0%BE2.jpg"},
+ {k:["鐘鼓索道","钟鼓索道"],n:"钟鼓索道",c:"厦门"},
+ {k:["飯店","饭店","酒店"],n:"中山路一带酒店",c:"厦门",hotel:true}
+];
+function itemPlaces(it){
+  if(!it)return [];
+  const title=String(it.title||""),note=String(it.note||"");
+  const found=[];
+  for(const pl of PLACES){
+    const inTitle=pl.k.some(k=>title.includes(k));
+    const inNote=pl.k.some(k=>note.includes(k));
+    if(!inTitle&&!inNote)continue;
+    if(pl.hotel&&!inTitle&&!/中山路/.test(note))continue; // 泛称饭店只在中山路语境下给地点
+    found.push({pl,score:(inTitle?0:1)});
+  }
+  found.sort((a,b)=>a.score-b.score);
+  const out=[],seen=new Set();
+  for(const f of found){
+    if(seen.has(f.pl.n))continue;
+    if(found.some(o=>o.pl!==f.pl&&o.pl.n.includes(f.pl.n)))continue; // 泛称（如鼓浪屿）已被具体地点覆盖
+    seen.add(f.pl.n);out.push(f.pl);if(out.length>=3)break;
+  }
+  // 原文明确地址（如 湖里区东港北路 15、17-19 号）挂到第一个地点下显示
+  const am=note.match(/([\u4e00-\u9fa5]{2,3}[区區][\u4e00-\u9fa5]{2,6}(?:路|街|大道)\s*[\d、，,～~\-–—\s]*[号號])/);
+  if(am&&out.length)out[0]=Object.assign({},out[0],{addr:am[1].replace(/\s+/g,"")});
+  return out;
+}
+function placePhoto(it){
+  const ps=itemPlaces(it);
+  const withImg=ps.find(p=>p.img);
+  return withImg?withImg.img:"";
+}
+function placeSectionHTML(places){
+  const rows=places.map(pl=>{
+    const url="https://uri.amap.com/search?keyword="+encodeURIComponent(pl.c+" "+pl.n)+"&src=xiamen-trip";
+    return "<a class='placerow' href='"+url+"' target='_blank' rel='noopener' onclick='event.stopPropagation()'>📍 "+esc(pl.n)+"<span class='go'>高德地图 ↗</span></a>"
+      +(pl.addr?"<div class='placeaddr'>"+esc(pl.addr)+"</div>":"");
+  }).join("");
+  return "<div class='cat'><span class='cathead'>📍 地点</span>"+rows+"</div>";
+}
 function catSectionHTML(c){
+  if(c.cat==="place"&&c.places)return placeSectionHTML(c.places);
   const meta=NOTE_CATS[c.cat]||NOTE_CATS.other;
   const single=c.bullets.length===1&&c.bullets[0].length<=34;
   const body=single?"<p>"+boldNums(c.bullets[0])+"</p>"
     :c.bullets.map(b=>"<div class='bul'>"+boldNums(b)+"</div>").join("");
   return "<div class='cat'><span class='cathead'>"+meta.e+" "+meta.t+"</span>"+body+"</div>";
 }
-function noteHTML(note,key,categorize){
-  if(!note||!String(note).trim())return "";
+function noteHTML(note,key,categorize,item){
+  const places=categorize?itemPlaces(item):[];
+  if(!note||!String(note).trim())return places.length?"<div class='note'>"+placeSectionHTML(places)+"</div>":"";
   if(categorize){
     const plain=String(note).trim();
-    const cats=noteCategories(note);
-    // 短备注不硬套分类
-    if(plain.length<=56&&cats.length<=1&&cats[0]&&cats[0].cat==="other")
-      return "<div class='note'><p>"+boldNums(plain)+"</p></div>";
+    let cats=noteCategories(note);
+    if(places.length)cats=[{cat:"place",places,bullets:[]}].concat(cats.filter(c=>c.cat!=="place"));
+    // 短备注不硬套分类（地点照样显示）
+    if(plain.length<=56&&cats.length<=(places.length?2:1)&&cats[cats.length-1]&&cats[cats.length-1].cat==="other")
+      return "<div class='note'>"+(places.length?placeSectionHTML(places):"")+"<p>"+boldNums(plain)+"</p></div>";
     if(cats.length<=2)return "<div class='note'>"+cats.map(catSectionHTML).join("")+"</div>";
     const open=expandedNotes.has(key);
     return "<div class='note"+(open?"":" is-collapsed")+"'><div class='note-vis'>"+cats.slice(0,2).map(catSectionHTML).join("")+"</div>"
@@ -542,23 +649,64 @@ function scheduleSave(){
     setSync(error?("⚠️ 同步失败："+error.message):("已同步 ✓ "+new Date().toLocaleTimeString()+"（三人共用同一份，最后保存的为准）"));
   },600);
 }
-function normalizeState(d){d.outfits=Array.isArray(d.outfits)?d.outfits:[];d.expenses=Array.isArray(d.expenses)?d.expenses:[];d.tasks=Array.isArray(d.tasks)?d.tasks:[];d.items=Array.isArray(d.items)?d.items:[];d.members=Array.isArray(d.members)&&d.members.length?d.members:JSON.parse(JSON.stringify(SEED.members));return d}
+/* ============ 行李清单默认种子（只种一次，确定性 id 防多设备重复） ============ */
+const PACKING_CATS=["证件","钱与支付","电子","衣物","洗护","其他"];
+const PACKING_SEED=[
+ ["证件",["护照","身份证/IC","机票订单截图","酒店订单"]],
+ ["钱与支付",["现金人民币","银行卡","TNG余额"]],
+ ["电子",["手机","充电器","充电宝≤20000mAh","转换插头中国两脚","eSIM已装"]],
+ ["衣物",["轻薄羽绒","毛衣/卫衣×2","长裤","睡衣","内衣裤","袜子","围巾","舒适步行鞋"]],
+ ["洗护",["牙刷牙膏","洗面奶","保湿","润唇膏","防晒","常用药/胃药"]],
+ ["其他",["折叠伞","纸巾","湿巾","购物袋"]]
+];
+function ensurePackingSeed(d){
+  if(d.packingSeeded){if(!Array.isArray(d.packing))d.packing=[];return false}
+  if(Array.isArray(d.packing)&&d.packing.length){d.packingSeeded=true;return true}
+  const items=[];let n=0;
+  for(const m of d.members)for(const [cat,names] of PACKING_SEED)for(const name of names){
+    n++;items.push({id:"pack-seed-"+String(m.id).replace(/[^a-zA-Z0-9_-]/g,"_")+"-"+n,memberId:m.id,category:cat,name,note:"",checked:false});
+  }
+  d.packing=items;d.packingSeeded=true;return true;
+}
+function taskDoneBy(t){
+  const valid=new Set(S.members.map(m=>String(m.id))),seen=new Set(),out=[];
+  for(const id of (Array.isArray(t&&t.doneBy)?t.doneBy:[])){
+    const k=String(id);if(valid.has(k)&&!seen.has(k)){seen.add(k);out.push(S.members.find(m=>String(m.id)===k).id)}
+  }
+  return out;
+}
+function normalizeState(d){
+  d.members=Array.isArray(d.members)&&d.members.length?d.members:JSON.parse(JSON.stringify(SEED.members));
+  d.outfits=Array.isArray(d.outfits)?d.outfits:[];d.expenses=Array.isArray(d.expenses)?d.expenses:[];d.items=Array.isArray(d.items)?d.items:[];
+  d.tasks=Array.isArray(d.tasks)?d.tasks:[];
+  /* 任务改成每人各自打勾：旧 done=true 但没有 doneBy 的不算任何人完成（安全迁移） */
+  const valid=new Set(d.members.map(m=>String(m.id)));
+  for(const t of d.tasks){
+    const seen=new Set();t.doneBy=(Array.isArray(t.doneBy)?t.doneBy:[]).filter(id=>{const k=String(id);if(!valid.has(k)||seen.has(k))return false;seen.add(k);return true})
+      .map(id=>d.members.find(m=>String(m.id)===String(id)).id);
+    t.done=d.members.length>0&&t.doneBy.length>=d.members.length;
+  }
+  if(ensurePackingSeed(d))packingSeedPending=true;
+  return d;
+}
 async function initData(){
   if(!configured){
     $("#banner").style.display="block";
-    try{const local=JSON.parse(localStorage.getItem("xiamen-sync-state"));if(local&&local.items)S=normalizeState(local)}catch(e){}
+    try{const local=JSON.parse(localStorage.getItem("xiamen-sync-state"));if(local&&local.items)S=normalizeState(local);else S=normalizeState(S)}catch(e){S=normalizeState(S)}
+    if(packingSeedPending){packingSeedPending=false;scheduleSave()}
     setSync("本地模式（未连接 Supabase）");return;
   }
   sb=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY);
   const {data,error}=await sb.from("trip_state").select("data").eq("id",CFG.ROW_ID||"xiamen-2027").maybeSingle();
   if(error){setSync("⚠️ 读取同步数据失败："+error.message+"（先用种子数据）")}
   else if(data&&data.data&&data.data.items){S=normalizeState(data.data);setSync("已连接同步数据库 ✓")}
-  else{setSync("同步数据库是空的，写入种子行程…");scheduleSave()}
+  else{S=normalizeState(S);setSync("同步数据库是空的，写入种子行程…");packingSeedPending=false;scheduleSave()}
+  if(packingSeedPending){packingSeedPending=false;scheduleSave()}
   // 实时订阅：别人改了，这里立刻刷新（忽略自己发出的）
   sb.channel("trip_state_changes")
     .on("postgres_changes",{event:"*",schema:"public",table:"trip_state",filter:"id=eq."+(CFG.ROW_ID||"xiamen-2027")},payload=>{
       const d=payload.new&&payload.new.data;
-      if(d&&d.items&&(!d._meta||d._meta.by!==CLIENT_ID)){S=normalizeState(d);render();setSync("收到同伴的更新 ✓ "+new Date().toLocaleTimeString())}
+      if(d&&d.items&&(!d._meta||d._meta.by!==CLIENT_ID)){S=normalizeState(d);render();setSync("收到同伴的更新 ✓ "+new Date().toLocaleTimeString());if(packingSeedPending){packingSeedPending=false;scheduleSave()}}
     }).subscribe();
 }
 /* ============ 口令门 ============ */
@@ -696,11 +844,11 @@ function tripHTML(){
       return "<div class='tlrow'><div class='tltime'><b>"+esc(it.startTime||"")+"</b>"+(it.endTime?"<span>"+esc(it.endTime)+"</span>":"")+"</div>"
        +"<div class='tlrail'><span class='dot"+(it.done?" done":"")+"'></span></div>"
        +"<div class='item tapcard"+cls+"' id='item-"+it.id+"' onclick='editItem(\""+it.id+"\")' title='点开编辑'>"
-       +(it.image?"<img class='top' src='"+esc(it.image)+"'>":"")
+       +((it.image||placePhoto(it))?"<img class='top' loading='lazy' src='"+esc(it.image||placePhoto(it))+"' alt='' onerror='this.remove()'>":"")
        +"<div class='ithead'><button class='chk"+(it.done?" done":"")+"' onclick='event.stopPropagation();toggleItem(\""+it.id+"\")' title='"+(it.done?"取消完成":"标记完成")+"'>"+(it.done?"✓":"")+"</button>"
        +"<div class='grow'><h3"+(it.done?" class='strike'":"")+">"+esc(it.title)+tag+"</h3>"
        +(it.updatedBy?"<div class='byline'>by "+esc(it.updatedBy)+"</div>":"")
-       +noteHTML(it.note,"item:"+it.id,true)+"</div>"
+       +noteHTML(it.note,"item:"+it.id,true,it)+"</div>"
        +"</div></div></div>";
     }).join("")+"</div>"
    +(items.length?"":"<p class='muted'>这一天还没有行程。</p>")
@@ -894,30 +1042,51 @@ async function fxLive(){
     else alert("没拿到汇率，稍后再试");
   }catch(e){alert("更新失败，检查网络")}
 }
-/* ============ 任务 ============ */
+/* ============ 任务（每人各自打勾，互不影响） ============ */
 function taskHTML(){
   const now=new Date();
-  const sorted=[...S.tasks].sort((a,b)=>(a.done-b.done)||String(a.dueAt).localeCompare(String(b.dueAt)));
+  const allDone=t=>S.members.length>0&&taskDoneBy(t).length>=S.members.length;
+  const sorted=[...S.tasks].sort((a,b)=>(allDone(a)-allDone(b))||String(a.dueAt).localeCompare(String(b.dueAt)));
   const cd=t=>{
-    const due=new Date(t.dueAt);if(isNaN(due))return "";
+    const doneBy=taskDoneBy(t);
+    if(allDone(t))return "已完成";
+    const due=new Date(t.dueAt);if(isNaN(due))return doneBy.length+"/"+S.members.length+" 已完成";
     const days=Math.ceil((due-now)/86400000);
-    if(t.done)return "已完成";
     if(days<0)return "⚠️ 已过期 "+(-days)+" 天";
     if(days===0)return "🔥 就是今天";
     return "还有 "+days+" 天";
   };
-  return "<h2 class='pagetitle'>任务</h2><p class='pagesub'>抢票和提前要办的事</p>"
-   +sorted.map(t=>"<div class='card tapcard' onclick='editTask(\""+t.id+"\")' title='点开编辑' style='"+(t.done?"opacity:.5":"")+"'><div class='row'><input type='checkbox' style='width:auto;margin:0' "+(t.done?"checked":"")+" onclick='event.stopPropagation()' onchange='toggleTask(\""+t.id+"\")'>"
-     +"<b style='flex:1;"+(t.done?"text-decoration:line-through":"")+"'>"+esc(t.title)+"</b><span class='tag"+(t.done?" done":"")+"'>"+cd(t)+"</span></div>"
+  return "<h2 class='pagetitle'>任务</h2><p class='pagesub'>抢票和提前要办的事 · 点自己的头像打勾，不影响其他人</p>"
+   +sorted.map(t=>{
+     const doneBy=taskDoneBy(t),doneSet=new Set(doneBy.map(String)),all=allDone(t);
+     return "<div class='card tapcard' onclick='editTask(\""+t.id+"\")' title='点开编辑' style='"+(all?"opacity:.55":"")+"'><div class='row'>"
+     +"<b style='flex:1;"+(all?"text-decoration:line-through":"")+"'>"+esc(t.title)+"</b><span class='tag"+(all?" done":"")+"'>"+cd(t)+"</span></div>"
      +"<div class='muted' style='margin-top:4px'>📅 "+esc(String(t.dueAt).replace("T"," "))+byline(t)+"</div>"
      +noteHTML(t.note,"task:"+t.id)
-     +"</div>").join("")
+     +"<div class='taskpeople'>"+S.members.map(m=>{
+        const done=doneSet.has(String(m.id)),mine=String(m.id)===String(meId);
+        return "<button class='taskperson"+(done?" done":"")+(mine?" mine":"")+"' onclick='event.stopPropagation();toggleTaskPerson(\""+t.id+"\",\""+m.id+"\")' title='"+(mine?(done?"点我取消完成":"点我打勾完成"):"只能勾自己的")+"'>"
+          +avatarHTML(m)+"<span>"+esc(m.name)+"</span>"+(done?"<span class='tick'>✓</span>":"")+"</button>";
+      }).join("")
+     +"<span class='taskprogress'>"+doneBy.length+"/"+S.members.length+" 已完成</span></div>"
+     +"</div>";
+   }).join("")
    +"<button class='primary addbtn' onclick='editTask(null)'>＋ 加任务</button>";
 }
-function toggleTask(id){const t=S.tasks.find(x=>x.id===id);t.done=!t.done;stamp(t);mutate()}
+function toggleTaskPerson(id,memberId){
+  if(!me()){toast("先选一下你是谁，再打勾");showWho(false);return}
+  if(String(memberId)!==String(meId)){toast("只能勾自己的");return}
+  const t=S.tasks.find(x=>x.id===id);if(!t)return;
+  const doneBy=taskDoneBy(t),i=doneBy.findIndex(x=>String(x)===String(meId));
+  if(i>=0)doneBy.splice(i,1);else doneBy.push(me().id);
+  t.doneBy=doneBy;t.done=S.members.length>0&&doneBy.length>=S.members.length;
+  stamp(t);mutate();
+  toast(i>=0?"已取消你的完成":"你完成了 ✓（"+doneBy.length+"/"+S.members.length+"）");
+}
+function toggleTask(id){toggleTaskPerson(id,meId)}
 function delTask(id){const t=S.tasks.find(x=>x.id===id);if(!t)return;confirmDel(t.title,()=>{S.tasks=S.tasks.filter(x=>x.id!==id);closeModal();mutate();toast("任务已删除")})}
 function editTask(id){
-  const t=id?S.tasks.find(x=>x.id===id):{title:"",dueAt:"2027-02-01",note:""};
+  const t=id?S.tasks.find(x=>x.id===id):{title:"",dueAt:"2027-02-01",note:"",doneBy:[]};
   openForm(id?"编辑任务":"加任务",[
     {key:"title",label:"任务",value:t.title},
     {key:"dueAt",label:"日期时间",type:"datetime-local",value:String(t.dueAt).length===10?t.dueAt+"T09:00":t.dueAt},
@@ -925,12 +1094,78 @@ function editTask(id){
   ],v=>{
     if(!v.title.trim()){toast("先填任务再保存");return false}
     const obj={title:v.title.trim(),dueAt:v.dueAt,note:v.note};
-    if(id)Object.assign(t,stamp(obj));else S.tasks.push(stamp(Object.assign({id:uid(),done:false},obj)));
+    if(id)Object.assign(t,stamp(obj));else S.tasks.push(stamp(Object.assign({id:uid(),done:false,doneBy:[]},obj)));
     mutate();
   },id?{actions:[{label:"删除",cls:"danger",onclick:"delTask(\""+id+"\")"}]}:null);
 }
+/* ============ 行李清单（每人一份，各勾各的） ============ */
+function packingHTML(){
+  if(!Array.isArray(S.packing))S.packing=[];
+  const mineOnly=packingFilter==="mine"&&me();
+  const members=mineOnly?[me()]:S.members;
+  const progress=m=>{
+    const list=S.packing.filter(x=>String(x.memberId)===String(m.id));
+    const done=list.filter(x=>x.checked).length;
+    return {done,total:list.length,pct:list.length?Math.round(done/list.length*100):0};
+  };
+  let h="<h2 class='pagetitle'>行李清单</h2><p class='pagesub'>每人一份，勾自己的就好</p>";
+  h+="<div class='filterrow'><button class='"+(mineOnly?"on":"")+"' onclick='packingFilter=\"mine\";render()'>我的行李</button><button class='"+(mineOnly?"":"on")+"' onclick='packingFilter=\"all\";render()'>全部三人</button></div>";
+  h+="<div class='packprogress'>"+members.map(m=>{const pr=progress(m);
+    return "<div class='packperson'>"+avatarHTML(m,34)+"<b>"+esc(m.name)+"</b><span class='bar'><i style='width:"+pr.pct+"%'></i></span><span class='cnt'>"+pr.done+"/"+pr.total+" 已打包</span></div>";
+  }).join("")+"</div>";
+  const cats=[...PACKING_CATS,...new Set(S.packing.map(x=>x.category).filter(c=>c&&!PACKING_CATS.includes(c)))];
+  for(const m of members){
+    const mine=S.packing.filter(x=>String(x.memberId)===String(m.id));
+    if(!mineOnly)h+="<h3 class='packmember'>"+esc(m.name)+" 的行李</h3>";
+    if(!mine.length){h+="<p class='muted'>还没有行李项，点下面「＋ 加行李」。</p>";continue}
+    for(const cat of cats){
+      const list=mine.filter(x=>(x.category||"其他")===cat)
+        .sort((a,b)=>(!!a.checked-!!b.checked)||String(a.name).localeCompare(String(b.name),"zh"));
+      if(!list.length)continue;
+      h+="<div class='packcat'>"+esc(cat)+"</div>"+list.map(x=>{
+        const own=String(x.memberId)===String(meId);
+        return "<div class='packrow"+(x.checked?" checked":"")+"' onclick='editPacking(\""+x.id+"\")' title='点开编辑'>"
+          +"<button class='chk"+(x.checked?" done":"")+"' onclick='event.stopPropagation();togglePacking(\""+x.id+"\")' title='"+(own?(x.checked?"取消打包":"标记已打包"):"只能勾自己的")+"'>"+(x.checked?"✓":"")+"</button>"
+          +"<div class='grow'><div class='name'>"+esc(x.name)+"</div>"
+          +(x.note?"<div class='note'>"+esc(x.note)+"</div>":"")
+          +byline(x)+"</div>"
+          +(!mineOnly?"<span class='muted'>"+esc(m.name)+"</span>":"")
+          +"</div>";
+      }).join("");
+    }
+  }
+  h+="<button class='primary addbtn' onclick='editPacking(null)'>＋ 加行李</button>";
+  return h;
+}
+function togglePacking(id){
+  const x=(S.packing||[]).find(i=>i.id===id);if(!x)return;
+  if(!me()){toast("先选一下你是谁，再打勾");showWho(false);return}
+  if(String(x.memberId)!==String(meId)){toast("只能勾自己的");return}
+  x.checked=!x.checked;stamp(x);mutate();
+}
+function delPacking(id){const x=(S.packing||[]).find(i=>i.id===id);if(!x)return;confirmDel(x.name,()=>{S.packing=S.packing.filter(i=>i.id!==id);closeModal();mutate();toast("行李已删除")})}
+function editPacking(id){
+  const x=id?(S.packing||[]).find(i=>i.id===id):{memberId:meId||S.members[0].id,category:"其他",name:"",note:"",checked:false};
+  if(!x)return;
+  const catOpts=[...new Set([...PACKING_CATS,x.category].filter(Boolean))];
+  openForm(id?"编辑行李":"加行李",[
+    {key:"name",label:"行李（如：保暖内衣）",value:x.name},
+    {key:"category",label:"分类",type:"select",value:x.category||"其他",options:catOpts.map(c=>({v:c,t:c}))},
+    {key:"memberId",label:"谁的",type:"select",value:x.memberId,options:S.members.map(m=>({v:m.id,t:m.name}))},
+    {key:"note",label:"备注（可空）",value:x.note||""}
+  ],v=>{
+    if(!v.name.trim()){toast("先填行李名称再保存");return false}
+    if(!Array.isArray(S.packing))S.packing=[];
+    const memberId=isNaN(Number(v.memberId))?v.memberId:Number(v.memberId);
+    const obj={name:v.name.trim(),category:v.category||"其他",memberId,note:v.note||""};
+    if(id)Object.assign(x,stamp(obj));else S.packing.push(stamp(Object.assign({id:uid(),checked:false},obj)));
+    tab="packing";
+    packingFilter=String(memberId)===String(meId)?"mine":"all";
+    mutate();toast("行李已保存 ✓");
+  },id?{actions:[{label:"删除",cls:"danger",onclick:"delPacking(\""+id+"\")"}]}:null);
+}
 /* ============ 渲染与启动 ============ */
-const TABS=[["trip","🗓️","行程"],["outfit","👗","穿搭"],["expense","🧾","开销"],["fx","💱","汇率"],["task","✅","任务"]];
+const TABS=[["trip","🗓️","行程"],["outfit","👗","穿搭"],["expense","🧾","开销"],["fx","💱","汇率"],["packing","🧳","行李"],["task","✅","任务"]];
 function render(){
   renderMe();
   /* hero 大图只在行程 tab；其他 tab 换极简顶栏（身份 pill） */
@@ -941,7 +1176,7 @@ function render(){
   $("#tabs").innerHTML=TABS.map(t=>"<button class='"+(tab===t[0]?"on":"")+"' onclick='tab=\""+t[0]+"\";render()'><span class='ic'>"+t[1]+"</span>"+t[2]+"</button>").join("");
   /* 重建 DOM 前先记下药丸行横滑位置（实时同步/天气刷新等 render 也不会把它打回开头） */
   const oldDays=document.querySelector(".days");if(oldDays)daysScrollLeft=oldDays.scrollLeft;
-  $("#app").innerHTML=tab==="trip"?tripHTML():tab==="outfit"?outfitHTML():tab==="expense"?expenseHTML():tab==="fx"?fxHTML():taskHTML();
+  $("#app").innerHTML=tab==="trip"?tripHTML():tab==="outfit"?outfitHTML():tab==="expense"?expenseHTML():tab==="fx"?fxHTML():tab==="packing"?packingHTML():taskHTML();
   if(tab==="trip"){
     const days=document.querySelector(".days"),on=days&&days.querySelector(".daypill.on");
     if(days&&on){
