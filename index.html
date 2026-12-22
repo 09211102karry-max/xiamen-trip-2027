@@ -308,7 +308,7 @@ label{font-size:13px;color:var(--muted);font-weight:700}
 "use strict";
 /* App 版本：每次部署推送前必须改这个字符串（改成当时日期时间即可），
    自动更新检测靠它判断线上有没有新版；不改的话手机不会自动刷新。 */
-window.__APP_VERSION__="20261222-1249";
+window.__APP_VERSION__="20261222-1256";
 /* ============ 种子数据（来自 Muse 空间 sha-men-xing-cheng，2026-12-22） ============ */
 const SEED = {
  members:[{id:1,name:"ajie"},{id:2,name:"leemin"},{id:3,name:"weeking"}],
@@ -891,7 +891,6 @@ function tripHTML(){
   if(isToday){for(const it of items){if(it.startTime&&it.startTime<=hhmm&&(!it.endTime||it.endTime>=hhmm))nowId=it.id;if(!nextId&&it.startTime>hhmm)nextId=it.id}}
   return "<div class='days' onscroll='daysScrollLeft=this.scrollLeft'>"+DAYS.map(d=>"<div class='daypill"+(d.d===curDay?" on":"")+"' onclick='selectDay("+d.d+")'><b>Day "+d.d+"</b>"+d.label+" "+d.wk+"<br>"+d.lunar+"</div>").join("")+"</div>"
    +"<div class='daytitlerow'><h2 class='pagetitle'>Day "+curDay+" · "+info.label+" "+info.wk+" · "+info.lunar+"</h2><span class='syncstat' id='syncDay'></span></div>"
-   +(S.dayTitles&&S.dayTitles[curDay]?"<p class='pagesub'>"+esc(S.dayTitles[curDay])+"</p>":"")
    +"<div class='weather'>"+weatherHTML(info.date)+"</div>"
    +"<div class='tl'>"+items.map(it=>{
       const past=isToday&&it.endTime&&it.endTime<hhmm||it.done;
