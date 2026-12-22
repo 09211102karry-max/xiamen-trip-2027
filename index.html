@@ -130,6 +130,10 @@ th{background:var(--mist)}
 .whocard.cur{border-color:var(--teal);box-shadow:0 0 0 1.5px var(--teal)}
 .whocard .avatar{width:42px;height:42px;font-size:19px}
 .whocard small{display:block;color:var(--muted);font-size:12px;font-weight:400}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(16px);background:#1d2f36;color:#fff;border-radius:99px;padding:11px 18px;font-size:14px;font-weight:700;z-index:200;opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center;box-shadow:0 10px 28px rgba(0,0,0,.3)}
+#toast.show{opacity:1;transform:translateX(-50%)}
+.outrow.flash{animation:flashrow 1.6s ease}
+@keyframes flashrow{0%,55%{box-shadow:0 0 0 3px var(--coral)}100%{box-shadow:none}}
 </style>
 </head>
 <body>
@@ -145,6 +149,7 @@ th{background:var(--mist)}
 <main id="app"></main>
 <nav id="tabs"></nav>
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
 
 <script>
 "use strict";
@@ -337,7 +342,9 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const mName=id=>(S.members.find(m=>String(m.id)===String(id))||{}).name||"?";
 const dayInfo=d=>DAYS.find(x=>x.d===Number(d))||DAYS[1];
 function setSync(t){$("#syncbar").textContent=t}
-function mutate(){render();scheduleSave()}
+let toastTimer=null;
+function toast(msg){const t=$("#toast");if(!t)return;t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2600)}
+function mutate(){scheduleSave();render()}
 function scheduleSave(){
   if(!configured){localStorage.setItem("xiamen-sync-state",JSON.stringify(S));setSync("本地模式 · 已存到这台设备 "+new Date().toLocaleTimeString());return}
   clearTimeout(saveTimer);setSync("同步中…");
@@ -347,22 +354,23 @@ function scheduleSave(){
     setSync(error?("⚠️ 同步失败："+error.message):("已同步 ✓ "+new Date().toLocaleTimeString()+"（三人共用同一份，最后保存的为准）"));
   },600);
 }
+function normalizeState(d){d.outfits=Array.isArray(d.outfits)?d.outfits:[];d.expenses=Array.isArray(d.expenses)?d.expenses:[];d.tasks=Array.isArray(d.tasks)?d.tasks:[];d.items=Array.isArray(d.items)?d.items:[];d.members=Array.isArray(d.members)&&d.members.length?d.members:JSON.parse(JSON.stringify(SEED.members));return d}
 async function initData(){
   if(!configured){
     $("#banner").style.display="block";
-    try{const local=JSON.parse(localStorage.getItem("xiamen-sync-state"));if(local&&local.items)S=local}catch(e){}
+    try{const local=JSON.parse(localStorage.getItem("xiamen-sync-state"));if(local&&local.items)S=normalizeState(local)}catch(e){}
     setSync("本地模式（未连接 Supabase）");return;
   }
   sb=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY);
   const {data,error}=await sb.from("trip_state").select("data").eq("id",CFG.ROW_ID||"xiamen-2027").maybeSingle();
   if(error){setSync("⚠️ 读取同步数据失败："+error.message+"（先用种子数据）")}
-  else if(data&&data.data&&data.data.items){S=data.data;setSync("已连接同步数据库 ✓")}
+  else if(data&&data.data&&data.data.items){S=normalizeState(data.data);setSync("已连接同步数据库 ✓")}
   else{setSync("同步数据库是空的，写入种子行程…");scheduleSave()}
   // 实时订阅：别人改了，这里立刻刷新（忽略自己发出的）
   sb.channel("trip_state_changes")
     .on("postgres_changes",{event:"*",schema:"public",table:"trip_state",filter:"id=eq."+(CFG.ROW_ID||"xiamen-2027")},payload=>{
       const d=payload.new&&payload.new.data;
-      if(d&&d.items&&(!d._meta||d._meta.by!==CLIENT_ID)){S=d;render();setSync("收到同伴的更新 ✓ "+new Date().toLocaleTimeString())}
+      if(d&&d.items&&(!d._meta||d._meta.by!==CLIENT_ID)){S=normalizeState(d);render();setSync("收到同伴的更新 ✓ "+new Date().toLocaleTimeString())}
     }).subscribe();
 }
 /* ============ 口令门 ============ */
@@ -385,7 +393,7 @@ function tryPass(){
   sessionStorage.setItem("xiamen-pass","ok");$("#gate").style.display="none";boot();
 }
 /* ============ 通用弹窗表单 ============ */
-let formCb=null, pendingImage="";
+let formCb=null, pendingImage="", imageProcessing=false;
 function openForm(title,fields,cb){
   formCb=cb;pendingImage="";
   $("#sheet").innerHTML="<div class='sheethead'><h3>"+esc(title)+"</h3><button class='xbtn' onclick='closeModal()'>✕</button></div>"+fields.map(f=>{
@@ -399,22 +407,29 @@ function openForm(title,fields,cb){
 }
 function closeModal(){$("#modal").classList.remove("open")}
 function submitForm(){
+  if(imageProcessing){toast("照片还在处理中，等一下再保存");return}
   const vals={};
   document.querySelectorAll("#sheet [id^='f_']").forEach(el=>vals[el.id.slice(2)]=el.value);
   document.querySelectorAll("#sheet [class^='fchk_']").forEach(el=>{const k=el.className.slice(5);vals[k]=vals[k]||[];if(el.checked)vals[k].push(el.value)});
   if(pendingImage)vals.image=pendingImage;
-  closeModal();if(formCb)formCb(vals);
+  try{
+    const ok=formCb?formCb(vals):true;
+    if(ok===false)return; // 校验没过：弹窗不关，回调里已 toast 说明原因
+  }catch(err){console.error(err);toast("保存失败："+(err&&err.message||err));return}
+  closeModal();
 }
 function pickImage(input){
   const file=input.files[0];if(!file)return;
-  const img=new Image();img.onload=()=>{
+  imageProcessing=true;toast("照片处理中…");
+  const img=new Image();img.onerror=()=>{imageProcessing=false;toast("这张照片读不出来，换一张试试")};img.onload=()=>{try{
     const max=900,sc=Math.min(1,max/Math.max(img.width,img.height));
     const c=document.createElement("canvas");c.width=img.width*sc;c.height=img.height*sc;
     c.getContext("2d").drawImage(img,0,0,c.width,c.height);
     let url=c.toDataURL("image/jpeg",0.72);
     if(url.length>380000)url=c.toDataURL("image/jpeg",0.5);
-    if(url.length>500000){alert("图片还是太大，换一张小一点的");return}
-    pendingImage=url;$("#imgprev").innerHTML="<img class='ph' src='"+url+"'>";
+    if(url.length>500000){toast("图片还是太大，换一张小一点的");return}
+    pendingImage=url;$("#imgprev").innerHTML="<img class='ph' src='"+url+"'>";toast("照片已加上，点保存即可");
+    }catch(err){toast("照片处理失败，换一张试试")}finally{imageProcessing=false}
   };img.src=URL.createObjectURL(file);
 }
 function confirmDel(what,fn){if(confirm("确定删除「"+what+"」吗？"))fn()}
@@ -513,7 +528,7 @@ function editItem(id){
     {key:"note",label:"备注",type:"textarea",value:it.note},
     {key:"image",label:"图片",type:"image",value:it.image||""}
   ],v=>{
-    if(!v.title.trim())return;
+    if(!v.title.trim()){toast("先填标题再保存");return false}
     const obj={day:Number(v.day),startTime:v.startTime,endTime:v.endTime,title:v.title.trim(),note:v.note,image:v.image||""};
     if(id)Object.assign(it,stamp(obj));else S.items.push(stamp(Object.assign({id:uid(),done:false},obj)));
     curDay=obj.day;mutate();
@@ -526,7 +541,7 @@ function outfitHTML(){
    +DAYS.filter(d=>d.d>=1).map(d=>"<tr><td>Day "+d.d+"<br>"+d.lunar+"</td>"+S.members.map(m=>{
       const o=S.outfits.filter(x=>Number(x.day)===d.d&&String(x.memberId)===String(m.id));
       return "<td>"+(o.length?o.map(x=>esc(x.title)).join("<br>"):"<span class='muted'>未排</span>")+"</td>"}).join("")+"</tr>").join("")+"</table></div>";
-  const group=(title,list)=>list.length?"<h3>"+title+"</h3>"+list.map(o=>"<div class='outrow"+(String(o.memberId)===String(meId)?" mine":"")+"'><span class='row' style='display:inline-flex'>"+avatarHTML(S.members.find(m=>String(m.id)===String(o.memberId))||{name:mName(o.memberId)})+"<b>"+esc(mName(o.memberId))+"</b></span>"+(String(o.memberId)===String(meId)?" <span class='tag'>我的</span>":"")+" · "+esc(o.title)+byline(o)
+  const group=(title,list)=>list.length?"<h3>"+title+"</h3>"+list.map(o=>"<div id='outrow-"+o.id+"' class='outrow"+(String(o.memberId)===String(meId)?" mine":"")+"'><span class='row' style='display:inline-flex'>"+avatarHTML(S.members.find(m=>String(m.id)===String(o.memberId))||{name:mName(o.memberId)})+"<b>"+esc(mName(o.memberId))+"</b></span>"+(String(o.memberId)===String(meId)?" <span class='tag'>我的</span>":"")+" · "+esc(o.title)+byline(o)
     +" <span class='tag "+(o.status==="已打包"?"st-packed":o.status==="已穿"?"st-worn":"st-plan")+"'>"+esc(o.status||"计划中")+"</span>"
     +noteHTML(o.note,"outfit:"+o.id)
     +(o.image?"<img class='ph' src='"+esc(o.image)+"'>":"")
@@ -553,10 +568,19 @@ function editOutfit(id){
     {key:"note",label:"备注（上衣/下装/鞋/外套）",type:"textarea",value:o.note},
     {key:"image",label:"照片",type:"image",value:o.image||""}
   ],v=>{
-    if(!v.title.trim())return;
-    const obj={memberId:v.memberId,day:v.day===""?null:Number(v.day),title:v.title.trim(),status:v.status,note:v.note,image:v.image||""};
-    if(id)Object.assign(o,stamp(obj));else S.outfits.push(stamp(Object.assign({id:uid()},obj)));
+    const title=(v.title||"").trim()||((v.note||"").trim().split(/\n/)[0].slice(0,24))||(v.image?"照片穿搭":"");
+    if(!title){toast("先填穿搭名称，或写备注/加照片再保存");const el=$("#f_title");if(el)el.focus();return false}
+    if(!Array.isArray(S.outfits))S.outfits=[];
+    const memberId=isNaN(Number(v.memberId))?v.memberId:Number(v.memberId);
+    const obj={memberId,day:v.day===""||v.day==null?null:Number(v.day),title,status:v.status||"计划中",note:v.note||"",image:v.image||""};
+    let savedId=id;
+    if(id)Object.assign(o,stamp(obj));else{savedId=uid();S.outfits.push(stamp(Object.assign({id:savedId},obj)))}
+    tab="outfit";
+    outfitFilter=String(memberId)===String(meId)?"mine":"all"; // 保存后立刻能看到，不被筛选藏起来
     mutate();
+    toast("穿搭已保存 ✓");
+    setTimeout(()=>{const el=document.getElementById("outrow-"+savedId);if(el){el.classList.add("flash");el.scrollIntoView({behavior:"smooth",block:"center"})}},80);
+    return true;
   });
 }
 function copyOutfit(id){const o=S.outfits.find(x=>x.id===id);S.outfits.push(stamp(Object.assign({},o,{id:uid(),title:o.title+"（副本）"})));mutate()}
@@ -612,7 +636,7 @@ function editExpense(id){
     {key:"note",label:"备注",value:e.note},
     {key:"image",label:"收据照片",type:"image",value:e.image||""}
   ],v=>{
-    if(!v.title.trim()||!(Number(v.amount)>0))return;
+    if(!v.title.trim()||!(Number(v.amount)>0)){toast("项目和金额都要填，金额要大于 0");return false}
     const obj={day:Number(v.day),time:v.time,title:v.title.trim(),amount:Number(v.amount),payerId:v.payerId,split:(v.split&&v.split.length?v.split:S.members.map(m=>m.id)),note:v.note,image:v.image||""};
     if(id)Object.assign(e,stamp(obj));else S.expenses.push(stamp(Object.assign({id:uid()},obj)));
     mutate();
@@ -674,7 +698,7 @@ function editTask(id){
     {key:"dueAt",label:"日期时间",type:"datetime-local",value:String(t.dueAt).length===10?t.dueAt+"T09:00":t.dueAt},
     {key:"note",label:"备注",type:"textarea",value:t.note}
   ],v=>{
-    if(!v.title.trim())return;
+    if(!v.title.trim()){toast("先填任务再保存");return false}
     const obj={title:v.title.trim(),dueAt:v.dueAt,note:v.note};
     if(id)Object.assign(t,stamp(obj));else S.tasks.push(stamp(Object.assign({id:uid(),done:false},obj)));
     mutate();
