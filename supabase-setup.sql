@@ -12,7 +12,12 @@ create table if not exists public.trip_state (
   updated_at timestamptz not null default now()  -- 最后更新时间
 );
 
--- 2) 打开行级安全（RLS）：不开的话任何人都能乱改，必须开。
+-- 2) 给 anon 角色表权限（新版 Supabase 建表后默认不给，必须显式 grant，
+--    否则网页会报 permission denied / 42501）。
+grant select, insert, update on public.trip_state to anon;
+grant select, insert, update on public.trip_state to authenticated;
+
+-- 3) 打开行级安全（RLS）：不开的话任何人都能乱改，必须开。
 alter table public.trip_state enable row level security;
 
 -- 3) 政策：允许 anon（网页里用的 anon key）读、新增、更新这一张表。
