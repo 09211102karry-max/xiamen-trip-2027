@@ -21,9 +21,11 @@ main{padding:14px 16px 128px;max-width:42rem;margin:0 auto}
 .money{font-weight:800;color:var(--teal)}
 img.ph{width:100%;border-radius:16px;margin-top:10px;display:block}
 /* hero */
-header.hero{position:relative;min-height:230px;background:#0d3a40 url("https://upload.wikimedia.org/wikipedia/commons/thumb/9/99/Xiamen_Shimao_Straits_Tower_at_dusk.jpg/1280px-Xiamen_Shimao_Straits_Tower_at_dusk.jpg") center 62%/cover no-repeat;color:#fff}
-header.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.72),rgba(0,0,0,.12) 55%,rgba(0,0,0,.18))}
-.hero-inner{position:relative;max-width:42rem;margin:0 auto;padding:16px;min-height:230px;display:flex;flex-direction:column}
+header.hero{position:relative;min-height:230px;background:#0d3a40;color:#fff;overflow:hidden}
+.hero-bg{position:absolute;inset:0;background-position:center 55%;background-size:cover;background-repeat:no-repeat;opacity:0;transition:opacity .65s ease}
+header.hero:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(to top,rgba(0,0,0,.72),rgba(0,0,0,.12) 55%,rgba(0,0,0,.18))}
+.hero-inner{position:relative;z-index:2;max-width:42rem;margin:0 auto;padding:16px;min-height:230px;display:flex;flex-direction:column}
+.hero-text h1{transition:opacity .3s ease}
 .hero-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .hero-text{margin-top:auto}
 .hero-text .kicker{font-size:13px;opacity:.92}
@@ -60,7 +62,14 @@ header.hero:before{content:"";position:absolute;inset:0;background:linear-gradie
 .item img.top{width:calc(100% + 32px);height:160px;object-fit:cover;margin:-15px -16px 12px;display:block}
 .item h3{margin:0;font-size:16px;line-height:1.4}
 .item h3.strike{text-decoration:line-through;color:var(--muted)}
-.item .note{white-space:pre-wrap;color:var(--muted);font-size:14px;line-height:1.6;margin-top:5px}
+.note{color:var(--muted);font-size:13.5px;line-height:1.7;margin-top:6px}
+.note p{margin:0}
+.note p+p,.note p+.bul,.note .bul+p,.note .bul+.bul{margin-top:8px}
+.note .lbl{color:var(--ink);font-weight:700}
+.note .bul{position:relative;padding-left:15px}
+.note .bul:before{content:"";position:absolute;left:2px;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--teal2)}
+.note.is-collapsed .note-vis>*:last-child{-webkit-mask-image:linear-gradient(to bottom,#000 55%,rgba(0,0,0,.35));mask-image:linear-gradient(to bottom,#000 55%,rgba(0,0,0,.35))}
+.notebtn{background:none;box-shadow:none;color:var(--teal);padding:5px 0 0;font-size:13px;font-weight:700}
 .ithead{display:flex;gap:10px;align-items:flex-start}
 .ithead .grow{flex:1;min-width:0}
 .chk{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:#fff;font-size:14px;line-height:1;padding:0;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center}
@@ -130,7 +139,7 @@ th{background:var(--mist)}
 
 <div id="who"><div class="box"><div class="gatehero"></div><h2 style="margin:0 0 4px">你是谁？</h2><p class="muted">选一下你的名字，之后记账、排穿搭会自动算到你名下。内容还是三个人共享的。</p><div id="whoCards"></div><div id="whoFoot"></div></div></div>
 
-<header class="hero"><div class="hero-inner"><div class="hero-top"><button id="meChip" onclick="meMenu()" title="切换身份"></button><span class="datepill">2月6日 – 2月12日</span></div><div class="hero-text"><div class="kicker">2027 春节 · 7 天 6 夜 · 三人行</div><h1>厦门行程</h1><div class="dates">2月6日出发 → 2月12日回程</div></div></div></header>
+<header class="hero"><div class="hero-bg" id="heroBg0"></div><div class="hero-bg" id="heroBg1"></div><div class="hero-inner"><div class="hero-top"><button id="meChip" onclick="meMenu()" title="切换身份"></button><span class="datepill">2月6日 – 2月12日</span></div><div class="hero-text"><div class="kicker">2027 春节 · 7 天 6 夜 · 三人行</div><h1 id="heroTitle">厦门行程</h1><div class="dates" id="heroDates">2月6日出发 → 2月12日回程</div></div></div></header>
 <div id="banner">⚠️ 未连接同步数据库（本地模式）：改动只存在这台设备。填好 config.js 后即三人同步。</div>
 <div id="syncbar"></div>
 <main id="app"></main>
@@ -250,6 +259,80 @@ function stamp(obj){const m=me();if(m)obj.updatedBy=m.name;obj.updatedAt=new Dat
 const byline=r=>r&&r.updatedBy?"<span class='byline'> · by "+esc(r.updatedBy)+"</span>":"";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* 备注排版（仅渲染时格式化，不改存储数据）：分段、标签加粗、长备注折叠 */
+const expandedNotes=new Set();
+const NOTE_LABELS="交通方式|交通|門票|门票|票價|票价|必玩亮點|必玩亮点|必玩|推薦|推荐|注意|提醒|亮點|亮点|費用|费用|時間|时间|地點|地点|備註|备注";
+function splitNoteParas(note){
+  const re=new RegExp("([。；;])\\s*(?=(?:"+NOTE_LABELS+")(?:約|约)?\\s*[:：])","g");
+  const re2=/([。；;])\s*(?=(?:門票|门票)(?:約|约))/g;
+  return String(note).replace(/\r\n?/g,"\n").split("\n")
+    .flatMap(chunk=>chunk.replace(re,"$1\n").replace(re2,"$1\n").split("\n"))
+    .map(s=>s.trim()).filter(Boolean);
+}
+function splitOutsideParens(s,sep){
+  const out=[];let depth=0,cur="";
+  for(const ch of s){
+    if("（(「『".includes(ch))depth++;
+    if("）)」』".includes(ch))depth=Math.max(0,depth-1);
+    if(ch===sep&&depth===0){out.push(cur);cur=""}else cur+=ch;
+  }
+  out.push(cur);return out.map(x=>x.trim()).filter(Boolean);
+}
+function noteInline(s){
+  const e=esc(s);
+  const m=e.match(/^([^：:。；，、\s]{1,8})([：:])([\s\S]*)$/);
+  if(m)return "<b class='lbl'>"+m[1]+m[2]+"</b>"+m[3];
+  const m2=e.match(/^((?:門票|门票)(?:約|约)?)([\s\S]*)$/);
+  if(m2)return "<b class='lbl'>"+m2[1]+"</b>"+m2[2];
+  return e;
+}
+function noteBlocks(note){
+  const paras=splitNoteParas(note);
+  if(paras.length===1&&paras[0].length<=56)return [{html:"<p>"+noteInline(paras[0])+"</p>",len:paras[0].length}];
+  const blocks=[];
+  for(const para of paras){
+    const segs=splitOutsideParens(para,"；");
+    const longSegs=segs.length>1&&para.length>70&&segs.every(s=>s.length>=10);
+    if(longSegs){
+      const hasLabel=new RegExp("^(?:"+NOTE_LABELS+")(?:約|约)?\\s*[:：]").test(para);
+      segs.forEach((seg,i)=>{
+        const text=seg+(i<segs.length-1?"；":"");
+        if(i===0&&hasLabel)blocks.push({html:"<p>"+noteInline(text)+"</p>",len:text.length});
+        else blocks.push({html:"<div class='bul'>"+noteInline(text)+"</div>",len:text.length});
+      });
+    }else if(para.length>100){
+      // 超长段按句号切成约 60 字的段组，避免一堵墙
+      const sentences=para.match(/[^。]+。?/g)||[para];
+      let buf="";
+      for(const sen of sentences){
+        if(buf&&buf.length+sen.length>70){blocks.push({html:"<p>"+noteInline(buf)+"</p>",len:buf.length});buf=sen}
+        else buf+=sen;
+      }
+      if(buf)blocks.push({html:"<p>"+noteInline(buf)+"</p>",len:buf.length});
+    }else blocks.push({html:"<p>"+noteInline(para)+"</p>",len:para.length});
+  }
+  return blocks;
+}
+function noteHTML(note,key){
+  if(!note||!String(note).trim())return "";
+  const blocks=noteBlocks(note);
+  const total=blocks.reduce((a,b)=>a+b.len,0);
+  if(total<=140||blocks.length<=1)return "<div class='note'>"+blocks.map(b=>b.html).join("")+"</div>";
+  let vis=0,acc=0;
+  while(vis<blocks.length-1&&vis<3&&(vis===0||acc<110)){acc+=blocks[vis].len;vis++}
+  const open=expandedNotes.has(key);
+  return "<div class='note"+(open?"":" is-collapsed")+"'><div class='note-vis'>"+blocks.slice(0,vis).map(b=>b.html).join("")+"</div>"
+    +"<div class='note-rest'"+(open?"":" hidden")+">"+blocks.slice(vis).map(b=>b.html).join("")+"</div>"
+    +"<button class='notebtn' onclick='toggleNote(this,\""+key+"\")'>"+(open?"收起 ▴":"展开全部 ▾")+"</button></div>";
+}
+function toggleNote(btn,key){
+  const wrap=btn.parentElement,rest=wrap.querySelector(".note-rest");
+  const open=rest.hidden;
+  rest.hidden=!open;
+  wrap.classList.toggle("is-collapsed",!open);
+  btn.textContent=open?"收起 ▴":"展开全部 ▾";
+  if(open)expandedNotes.add(key);else expandedNotes.delete(key);
+}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const mName=id=>(S.members.find(m=>String(m.id)===String(id))||{}).name||"?";
 const dayInfo=d=>DAYS.find(x=>x.d===Number(d))||DAYS[1];
@@ -352,6 +435,39 @@ function weatherHTML(dateStr){
   }
   return "<span class='wic'>🌡️</span> 2月气候参考（还不在预报范围内，出发前约两周自动变实时预报）：厦门2月白天约 18°C、夜里约 11°C，海风潮湿体感更冷；带轻薄羽绒、毛衣/卫衣、防风外套、围巾和折叠伞。";
 }
+/* ============ Hero 按天换图（Wikimedia Commons 实景，加载失败保留深青底） ============ */
+const HERO={
+ 0:{img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Airplane_wing_view.jpg/1280px-Airplane_wing_view.jpg",theme:"出发去厦门"},
+ 1:{img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Zhongshan_Rd.%2C_Xiamen.jpg/1280px-Zhongshan_Rd.%2C_Xiamen.jpg",theme:"抵达厦门 · 中山路"},
+ 2:{img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/Dongdu_Terminal_-_the_dock_-_DSCF9312.JPG/1280px-Dongdu_Terminal_-_the_dock_-_DSCF9312.JPG",theme:"屿见闽南 · 时光幻境"},
+ 3:{img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/20231022_Seaside_of_Gulangyu.jpg/1280px-20231022_Seaside_of_Gulangyu.jpg",theme:"鼓浪屿海岛慢游"},
+ 4:{img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Kaiyuan_Temple%2C_Quanzhou_13.jpg/1280px-Kaiyuan_Temple%2C_Quanzhou_13.jpg",theme:"泉州簪花围与古城"},
+ 5:{img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/%E5%8E%A6%E9%97%A8%E5%B8%82%E9%9B%86%E7%BE%8E%E5%8C%BA%E9%9B%86%E7%BE%8E%E5%AD%A6%E6%9D%91%E6%99%AF%E8%89%B2_-_panoramio.jpg/1280px-%E5%8E%A6%E9%97%A8%E5%B8%82%E9%9B%86%E7%BE%8E%E5%8C%BA%E9%9B%86%E7%BE%8E%E5%AD%A6%E6%9D%91%E6%99%AF%E8%89%B2_-_panoramio.jpg",theme:"海岸咖啡 · 海上地铁"},
+ 6:{img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Fishing_boats_in_Shapowei%2C_Xiamen.jpg/1280px-Fishing_boats_in_Shapowei%2C_Xiamen.jpg",theme:"八市扫街 · 沙坡尾夕阳"},
+ 7:{img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Xiamen_Gaoqi_International_Airport_Terminal_3_Interior_02.jpg/1280px-Xiamen_Gaoqi_International_Airport_Terminal_3_Interior_02.jpg",theme:"回程"}
+};
+let heroDay=null,heroLayer=0,heroPreloaded=false;
+function updateHero(){
+  const h=HERO[curDay]||HERO[1],info=dayInfo(curDay);
+  const title=$("#heroTitle"),dates=$("#heroDates");
+  if(title){title.textContent=h.theme;title.style.fontSize=h.theme.length>10?"27px":"36px"}
+  if(dates)dates.textContent="Day "+curDay+" · "+info.label+" "+info.wk+" · "+info.lunar;
+  if(heroDay===curDay)return;
+  heroDay=curDay;
+  const img=new Image();
+  img.onload=()=>{
+    if(heroDay!==curDay)return; // 快速切换时只认最后一天
+    const next=1-heroLayer;
+    const el=$("#heroBg"+next),old=$("#heroBg"+heroLayer);
+    if(!el||!old)return;
+    el.style.backgroundImage="url(\""+h.img+"\")";
+    el.style.opacity="1";old.style.opacity="0";
+    heroLayer=next;
+  };
+  img.onerror=()=>{}; // 失败保留上一张/深青底色
+  img.src=h.img;
+  if(!heroPreloaded){heroPreloaded=true;setTimeout(()=>Object.values(HERO).forEach(x=>{const i=new Image();i.src=x.img}),800)}
+}
 /* ============ 行程 ============ */
 function tripHTML(){
   const info=dayInfo(curDay);
@@ -375,7 +491,7 @@ function tripHTML(){
        +"<div class='ithead'><button class='chk"+(it.done?" done":"")+"' onclick='toggleItem(\""+it.id+"\")' title='"+(it.done?"取消完成":"标记完成")+"'>"+(it.done?"✓":"")+"</button>"
        +"<div class='grow'><h3"+(it.done?" class='strike'":"")+">"+esc(it.title)+tag+"</h3>"
        +(it.updatedBy?"<div class='byline'>by "+esc(it.updatedBy)+"</div>":"")
-       +(it.note?"<div class='note'>"+esc(it.note)+"</div>":"")+"</div>"
+       +noteHTML(it.note,"item:"+it.id)+"</div>"
        +"<button class='editbtn' onclick='editItem(\""+it.id+"\")' title='编辑'>✎</button></div>"
        +"<div class='row' style='margin-top:6px;justify-content:flex-end'><button class='small danger' onclick='delItem(\""+it.id+"\")'>删除</button></div></div></div>";
     }).join("")+"</div>"
@@ -412,7 +528,7 @@ function outfitHTML(){
       return "<td>"+(o.length?o.map(x=>esc(x.title)).join("<br>"):"<span class='muted'>未排</span>")+"</td>"}).join("")+"</tr>").join("")+"</table></div>";
   const group=(title,list)=>list.length?"<h3>"+title+"</h3>"+list.map(o=>"<div class='outrow"+(String(o.memberId)===String(meId)?" mine":"")+"'><span class='row' style='display:inline-flex'>"+avatarHTML(S.members.find(m=>String(m.id)===String(o.memberId))||{name:mName(o.memberId)})+"<b>"+esc(mName(o.memberId))+"</b></span>"+(String(o.memberId)===String(meId)?" <span class='tag'>我的</span>":"")+" · "+esc(o.title)+byline(o)
     +" <span class='tag "+(o.status==="已打包"?"st-packed":o.status==="已穿"?"st-worn":"st-plan")+"'>"+esc(o.status||"计划中")+"</span>"
-    +(o.note?"<div class='note muted' style='white-space:pre-wrap;margin-top:4px'>"+esc(o.note)+"</div>":"")
+    +noteHTML(o.note,"outfit:"+o.id)
     +(o.image?"<img class='ph' src='"+esc(o.image)+"'>":"")
     +"<div class='row' style='margin-top:8px'><button class='small' onclick='editOutfit(\""+o.id+"\")'>编辑/排期</button>"
     +"<button class='small ghost' onclick='copyOutfit(\""+o.id+"\")'>复制一套</button>"
@@ -545,7 +661,7 @@ function taskHTML(){
    +sorted.map(t=>"<div class='card' style='"+(t.done?"opacity:.5":"")+"'><div class='row'><input type='checkbox' style='width:auto;margin:0' "+(t.done?"checked":"")+" onchange='toggleTask(\""+t.id+"\")'>"
      +"<b style='flex:1;"+(t.done?"text-decoration:line-through":"")+"'>"+esc(t.title)+"</b><span class='tag"+(t.done?" done":"")+"'>"+cd(t)+"</span></div>"
      +"<div class='muted' style='margin-top:4px'>📅 "+esc(String(t.dueAt).replace("T"," "))+byline(t)+"</div>"
-     +(t.note?"<div style='white-space:pre-wrap;margin-top:4px;font-size:14px'>"+esc(t.note)+"</div>":"")
+     +noteHTML(t.note,"task:"+t.id)
      +"<div class='row' style='margin-top:8px'><button class='small' onclick='editTask(\""+t.id+"\")'>编辑</button><button class='small danger' onclick='delTask(\""+t.id+"\")'>删除</button></div></div>").join("")
    +"<button class='primary addbtn' onclick='editTask(null)'>＋ 加任务</button>";
 }
@@ -567,7 +683,7 @@ function editTask(id){
 /* ============ 渲染与启动 ============ */
 const TABS=[["trip","🗓️","行程"],["outfit","👗","穿搭"],["expense","🧾","开销"],["fx","💱","汇率"],["task","✅","任务"]];
 function render(){
-  renderMe();
+  renderMe();updateHero();
   $("#tabs").innerHTML=TABS.map(t=>"<button class='"+(tab===t[0]?"on":"")+"' onclick='tab=\""+t[0]+"\";render()'><span class='ic'>"+t[1]+"</span>"+t[2]+"</button>").join("");
   $("#app").innerHTML=tab==="trip"?tripHTML():tab==="outfit"?outfitHTML():tab==="expense"?expenseHTML():tab==="fx"?fxHTML():taskHTML();
   if(tab==="trip")scrollToNow();
