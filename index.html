@@ -7,74 +7,130 @@
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#fff7ee;--card:#fff;--ink:#3d2c29;--muted:#9a7f78;--pink:#ff8fab;--pink2:#ffd6e0;--mint:#b8ead9;--sky:#c7e7ff;--sun:#ffe3a3;--line:#f3ddd2;--good:#2e9e6b;--bad:#d9534f}
+:root{--bg:#eef5f3;--card:#ffffff;--mist:#e3efec;--ink:#1d2f36;--muted:#63787f;--line:#d7e4e0;--teal:#0d5c63;--teal2:#0d8a94;--coral:#ff7a59;--gold:#e9a13b;--red:#d93a2b;--good:#0d8a94;--bad:#d93a2b;--navbg:rgba(255,255,255,.95);--shadow:0 10px 30px rgba(13,92,99,.16)}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1e22;--card:#143036;--mist:#1a3a41;--ink:#e8f2f0;--muted:#9db8bc;--line:#245058;--teal:#2ea8b5;--navbg:rgba(20,48,54,.95);--shadow:0 10px 30px rgba(0,0,0,.45)}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);padding-bottom:86px}
-header{padding:18px 16px 8px;background:linear-gradient(135deg,#ffd6e0,#ffe9c9)}
-header h1{margin:0;font-size:24px}header p{margin:4px 0 8px;color:#8a655c;font-size:13px}
-#banner{display:none;background:#fff3cd;color:#7a5b00;padding:8px 14px;font-size:13px;text-align:center}
-#syncbar{font-size:12px;color:var(--muted);padding:6px 16px}
-main{padding:10px 14px;max-width:640px;margin:0 auto}
-.card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:14px;margin:10px 0;box-shadow:0 2px 8px rgba(200,140,120,.08)}
-.days{display:flex;gap:8px;overflow-x:auto;padding:8px 2px;scrollbar-width:none}
-.days::-webkit-scrollbar{display:none}
-.daypill{flex:0 0 auto;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:8px 12px;text-align:center;cursor:pointer;font-size:13px;line-height:1.35}
-.daypill b{display:block;font-size:15px}.daypill.on{background:var(--pink);color:#fff;border-color:var(--pink)}
-.weather{background:linear-gradient(135deg,#e3f2ff,#fff);border-radius:16px;padding:12px 14px;border:1.5px solid #d6e9fa;font-size:14px}
-.tl{position:relative;margin-left:8px;padding-left:22px;border-left:3px dotted var(--pink2)}
-.item{position:relative;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:12px;margin:12px 0;transition:.3s}
-.item:before{content:"";position:absolute;left:-30px;top:18px;width:13px;height:13px;border-radius:50%;background:#fff;border:3px solid var(--pink)}
-.item.past{opacity:.45}.item.now{border-color:var(--pink);box-shadow:0 0 0 3px var(--pink2),0 6px 18px rgba(255,143,171,.35);background:#fffafc}
-.item .time{font-weight:700;color:#e05c84;font-size:14px}.item h3{margin:4px 0;font-size:16px}
-.item .note{white-space:pre-wrap;color:#6b5049;font-size:14px;line-height:1.55}
-.tag{display:inline-block;background:var(--pink);color:#fff;border-radius:99px;padding:2px 10px;font-size:12px;margin-left:6px}
-.tag.next{background:#f0a13c}.tag.done{background:var(--mint);color:#17614a}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-button{border:none;border-radius:12px;padding:9px 14px;font-size:14px;cursor:pointer;background:var(--pink2);color:#8a2d4a;font-weight:600}
-button.primary{background:var(--pink);color:#fff}button.ghost{background:#fff;border:1.5px solid var(--line);color:var(--muted)}
-button.small{padding:5px 10px;font-size:13px;border-radius:9px}
-nav{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);border-top:1.5px solid var(--line);display:flex;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;background:none;border-radius:0;padding:10px 0 8px;font-size:13px;color:var(--muted);font-weight:600}
-nav button.on{color:#e05c84}nav .ic{display:block;font-size:20px}
-input,select,textarea{width:100%;padding:10px;border:1.5px solid var(--line);border-radius:12px;font-size:15px;margin:4px 0 10px;background:#fff;color:var(--ink)}
-label{font-size:13px;color:var(--muted);font-weight:600}
-.modal{position:fixed;inset:0;background:rgba(60,35,30,.45);display:none;align-items:flex-end;z-index:50}
-.modal.open{display:flex}.sheet{background:#fff;width:100%;max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px}
-.checks label{display:inline-flex;gap:5px;align-items:center;background:var(--bg);border:1.5px solid var(--line);padding:7px 12px;border-radius:99px;margin:0 6px 8px 0;color:var(--ink)}
-.checks input{width:auto;margin:0}
-table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid var(--line);padding:7px;text-align:center}
-th{background:#fff0f4}.money{font-weight:800;color:#e05c84}
-img.ph{max-width:100%;border-radius:12px;margin-top:8px}
+body{margin:0;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",-apple-system,sans-serif;background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}
+h1,h2,h3{font-weight:800}
+main{padding:14px 16px 128px;max-width:42rem;margin:0 auto}
+.pagetitle{font-size:24px;font-weight:800;margin:6px 0 2px}
+.pagesub{color:var(--muted);font-size:13px;margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:16px;margin:12px 0}
 .muted{color:var(--muted);font-size:13px}.big{font-size:26px;font-weight:800}
-#gate{position:fixed;inset:0;background:linear-gradient(160deg,#ffd6e0,#fff7ee);display:none;align-items:center;justify-content:center;z-index:99;padding:20px}
-#gate .box{background:#fff;border-radius:22px;padding:26px;width:100%;max-width:340px;text-align:center}
-#passBtn{transition:.25s}
-#passBtn:disabled{background:#e8ddd8;color:#b8a49c;cursor:not-allowed;box-shadow:none}
-#passBtn:not(:disabled){box-shadow:0 6px 18px rgba(255,143,171,.45)}
-header .hrow{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
-#meChip{display:none;align-items:center;gap:7px;background:rgba(255,255,255,.85);border:1.5px solid var(--line);border-radius:99px;padding:5px 12px 5px 5px;font-size:14px;font-weight:700;color:var(--ink);flex:0 0 auto;margin-top:2px}
+.byline{color:var(--muted);font-size:12px}
+.money{font-weight:800;color:var(--teal)}
+img.ph{width:100%;border-radius:16px;margin-top:10px;display:block}
+/* hero */
+header.hero{position:relative;min-height:230px;background:#0d3a40 url("https://upload.wikimedia.org/wikipedia/commons/thumb/9/99/Xiamen_Shimao_Straits_Tower_at_dusk.jpg/1280px-Xiamen_Shimao_Straits_Tower_at_dusk.jpg") center 62%/cover no-repeat;color:#fff}
+header.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.72),rgba(0,0,0,.12) 55%,rgba(0,0,0,.18))}
+.hero-inner{position:relative;max-width:42rem;margin:0 auto;padding:16px;min-height:230px;display:flex;flex-direction:column}
+.hero-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.hero-text{margin-top:auto}
+.hero-text .kicker{font-size:13px;opacity:.92}
+.hero-text h1{margin:2px 0;font-size:36px;font-weight:800;letter-spacing:.5px}
+.hero-text .dates{font-size:14px;opacity:.95}
+.datepill{background:rgba(0,0,0,.38);backdrop-filter:blur(6px);border-radius:99px;padding:6px 13px;font-size:13px;font-weight:700;white-space:nowrap}
+#meChip{display:none;align-items:center;gap:7px;background:rgba(0,0,0,.38);backdrop-filter:blur(6px);border:none;border-radius:99px;padding:5px 13px 5px 5px;font-size:14px;font-weight:700;color:#fff}
 .avatar{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:14px;flex:0 0 auto}
-#who{position:fixed;inset:0;background:linear-gradient(160deg,#ffd6e0,#fff7ee);display:none;align-items:center;justify-content:center;z-index:98;padding:20px}
-#who .box{background:#fff;border-radius:22px;padding:26px;width:100%;max-width:360px;text-align:center}
-.whocard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--bg);border:1.5px solid var(--line);border-radius:16px;padding:14px;margin:10px 0;font-size:17px;color:var(--ink)}
+#banner{display:none;background:#fdf3e0;color:#8a5a00;padding:9px 14px;font-size:13px;text-align:center}
+#syncbar{font-size:12px;color:var(--muted);padding:8px 16px 0;max-width:42rem;margin:0 auto}
+/* day pills */
+.days{display:flex;gap:9px;overflow-x:auto;padding:10px 2px 12px;scrollbar-width:none}
+.days::-webkit-scrollbar{display:none}
+.daypill{flex:0 0 auto;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:9px 14px;text-align:center;cursor:pointer;font-size:12px;line-height:1.4;color:var(--muted)}
+.daypill b{display:block;font-size:15px;color:var(--ink)}
+.daypill.on{background:var(--teal);color:rgba(255,255,255,.85);border-color:var(--teal);box-shadow:0 8px 20px rgba(13,92,99,.35)}
+.daypill.on b{color:#fff}
+.weather{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:15px 17px;font-size:14px;line-height:1.6}
+.weather .wic{color:var(--gold);font-size:17px}
+/* timeline */
+.tl{margin-top:6px}
+.tlrow{display:grid;grid-template-columns:52px 18px 1fr;column-gap:6px}
+.tltime{text-align:right;padding-top:16px}
+.tltime b{display:block;font-size:14px}
+.tltime span{font-size:12px;color:var(--muted)}
+.tlrail{position:relative}
+.tlrail:before{content:"";position:absolute;left:50%;top:0;bottom:-14px;width:2px;transform:translateX(-50%);background:var(--line)}
+.tlrow:last-child .tlrail:before{bottom:50%}
+.dot{position:absolute;left:50%;top:20px;width:12px;height:12px;border-radius:50%;transform:translateX(-50%);background:var(--teal);border:2.5px solid var(--bg);z-index:1}
+.dot.done{background:var(--coral)}
+.item{position:relative;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:15px 16px;margin:7px 0;overflow:hidden}
+.item.past{opacity:.5}
+.item.now{border-color:var(--coral);box-shadow:0 0 0 2px var(--coral),0 10px 26px rgba(255,122,89,.35)}
+.item img.top{width:calc(100% + 32px);height:160px;object-fit:cover;margin:-15px -16px 12px;display:block}
+.item h3{margin:0;font-size:16px;line-height:1.4}
+.item h3.strike{text-decoration:line-through;color:var(--muted)}
+.item .note{white-space:pre-wrap;color:var(--muted);font-size:14px;line-height:1.6;margin-top:5px}
+.ithead{display:flex;gap:10px;align-items:flex-start}
+.ithead .grow{flex:1;min-width:0}
+.chk{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:#fff;font-size:14px;line-height:1;padding:0;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center}
+.chk.done{background:var(--coral);border-color:var(--coral)}
+.editbtn{width:32px;height:32px;border-radius:50%;background:var(--mist);border:none;color:var(--muted);font-size:15px;padding:0;flex:0 0 auto}
+.tag{display:inline-block;background:var(--coral);color:#fff;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700;margin-left:6px;vertical-align:2px}
+.tag.next{background:var(--gold)}.tag.done{background:var(--mist);color:var(--teal)}
+.tag.st-packed{background:var(--teal);color:#fff}.tag.st-worn{background:var(--coral);color:#fff}.tag.st-plan{background:var(--mist);color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{border:none;border-radius:99px;padding:10px 16px;font-size:14px;cursor:pointer;background:var(--mist);color:var(--teal);font-weight:700;font-family:inherit}
+button.primary{background:var(--coral);color:#fff;box-shadow:0 8px 20px rgba(255,122,89,.4)}
+button.tealbtn{background:var(--teal);color:#fff;box-shadow:0 8px 20px rgba(13,92,99,.3)}
+button.ghost{background:var(--card);border:1px solid var(--line);color:var(--muted)}
+button.small{padding:6px 12px;font-size:13px}
+button.danger{background:none;color:var(--red);box-shadow:none}
+.addbtn{width:100%;margin-top:12px;padding:14px;font-size:15px}
+/* bottom nav */
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;width:min(96vw,30rem);background:var(--navbg);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:99px;display:flex;z-index:20;padding:6px;box-shadow:var(--shadow)}
+nav button{flex:1;background:none;border-radius:99px;padding:7px 0 6px;font-size:12px;color:var(--muted);font-weight:700;box-shadow:none}
+nav button.on{background:var(--teal);color:#fff}
+nav .ic{display:block;font-size:19px;line-height:1.25}
+/* forms / sheets */
+input,select,textarea{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:12px;font-size:15px;margin:4px 0 12px;background:var(--bg);color:var(--ink);font-family:inherit}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal)}
+label{font-size:13px;color:var(--muted);font-weight:700}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;z-index:50}
+.modal.open{display:flex}
+.sheet{background:var(--card);width:100%;max-width:42rem;margin:0 auto;max-height:88vh;overflow:auto;border-radius:24px 24px 0 0;padding:20px;animation:pop .22s ease}
+@keyframes pop{from{transform:translateY(26px);opacity:.4}to{transform:none;opacity:1}}
+.sheethead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.sheethead h3{margin:0;font-size:18px}
+.xbtn{width:32px;height:32px;border-radius:50%;background:var(--mist);color:var(--muted);padding:0;font-size:15px}
+.checks label{display:inline-flex;gap:5px;align-items:center;background:var(--bg);border:1px solid var(--line);padding:7px 13px;border-radius:99px;margin:0 6px 8px 0;color:var(--ink)}
+.checks input{width:auto;margin:0}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border:1px solid var(--line);padding:8px 6px;text-align:center}
+th{background:var(--mist)}
+/* outfit / expense */
+.card.mine,.outrow.mine{border:1.5px solid var(--coral);box-shadow:0 0 0 1px var(--coral)}
+.outrow{background:var(--bg);border-radius:16px;padding:12px 14px;margin:9px 0}
+.payerchip{display:inline-block;border-radius:99px;padding:2px 10px;font-weight:700;color:#fff;font-size:13px}
+.settle{background:var(--teal);color:#fff;border-color:var(--teal)}
+.settle .muted{color:rgba(255,255,255,.75)}
+.settle .money{color:#fff}
+.filterrow{display:flex;gap:8px;margin:12px 0}
+.filterrow button{flex:1}
+.filterrow button.on{background:var(--teal);color:#fff}
+/* gate / identity */
+#gate,#who{position:fixed;inset:0;background:var(--bg);display:none;align-items:center;justify-content:center;z-index:99;padding:20px}
+#who{z-index:98}
+#gate .box,#who .box{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:26px;width:100%;max-width:360px;text-align:center;overflow:hidden}
+#gate .gatehero,#who .gatehero{height:130px;margin:-26px -26px 18px;background:#0d3a40 url("https://upload.wikimedia.org/wikipedia/commons/thumb/9/99/Xiamen_Shimao_Straits_Tower_at_dusk.jpg/1280px-Xiamen_Shimao_Straits_Tower_at_dusk.jpg") center 62%/cover no-repeat;position:relative}
+#gate .gatehero:after,#who .gatehero:after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.55),transparent 65%)}
+#passBtn{transition:.25s}
+#passBtn:disabled{background:var(--mist);color:var(--muted);cursor:not-allowed;box-shadow:none}
+#passBtn:not(:disabled){background:var(--coral);color:#fff;box-shadow:0 8px 22px rgba(255,122,89,.5)}
+.whocard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--bg);border:1.5px solid var(--line);border-radius:18px;padding:14px;margin:10px 0;font-size:17px;color:var(--ink)}
+.whocard.cur{border-color:var(--teal);box-shadow:0 0 0 1.5px var(--teal)}
 .whocard .avatar{width:42px;height:42px;font-size:19px}
 .whocard small{display:block;color:var(--muted);font-size:12px;font-weight:400}
-.card.mine{border-color:var(--pink);box-shadow:0 0 0 2px var(--pink2)}
-.payerchip{display:inline-block;background:var(--sun);border-radius:99px;padding:1px 9px;font-weight:700;color:#7a5b00;font-size:13px}
-.byline{color:var(--muted);font-size:12px}
-.filterrow{display:flex;gap:8px;margin:10px 0}
-.filterrow button{flex:1}
-.filterrow button.on{background:var(--pink);color:#fff}
 </style>
 </head>
 <body>
-<div id="gate"><div class="box"><div style="font-size:44px">🧳</div><h2>厦门行程</h2><p class="muted">输入三个人约定的口令</p>
+<div id="gate"><div class="box"><div class="gatehero"></div><h2 style="margin:0 0 4px">厦门行程</h2><p class="muted">输入三个人约定的口令</p>
 <input id="pass" type="password" placeholder="口令" autocomplete="off" oninput="checkPass()" onkeydown="if(event.key==='Enter')tryPass()">
-<button id="passBtn" class="primary" style="width:100%" onclick="tryPass()" disabled>进入</button><p id="passerr" style="color:var(--bad);font-size:13px"></p></div></div>
+<button id="passBtn" class="primary" style="width:100%" onclick="tryPass()" disabled>进入</button><p id="passerr" style="color:var(--red);font-size:13px"></p></div></div>
 
-<div id="who"><div class="box"><div style="font-size:40px">👋</div><h2 style="margin:6px 0">你是谁？</h2><p class="muted">选一下你的名字，之后记账、排穿搭会自动算到你名下。内容还是三个人共享的。</p><div id="whoCards"></div><div id="whoFoot"></div></div></div>
+<div id="who"><div class="box"><div class="gatehero"></div><h2 style="margin:0 0 4px">你是谁？</h2><p class="muted">选一下你的名字，之后记账、排穿搭会自动算到你名下。内容还是三个人共享的。</p><div id="whoCards"></div><div id="whoFoot"></div></div></div>
 
-<header><div class="hrow"><div><h1>🧳 厦门行程</h1><p>2027年2月6日（初一）— 2月12日（初七）· ajie / leemin / weeking 三人同步</p></div><button id="meChip" onclick="meMenu()" title="切换身份"></button></div></header>
+<header class="hero"><div class="hero-inner"><div class="hero-top"><button id="meChip" onclick="meMenu()" title="切换身份"></button><span class="datepill">2月6日 – 2月12日</span></div><div class="hero-text"><div class="kicker">2027 春节 · 7 天 6 夜 · 三人行</div><h1>厦门行程</h1><div class="dates">2月6日出发 → 2月12日回程</div></div></div></header>
 <div id="banner">⚠️ 未连接同步数据库（本地模式）：改动只存在这台设备。填好 config.js 后即三人同步。</div>
 <div id="syncbar"></div>
 <main id="app"></main>
@@ -152,7 +208,7 @@ let S=JSON.parse(JSON.stringify(SEED));
 let tab="trip", curDay=1, sb=null, saveTimer=null, weatherCache=null, outfitFilter="mine";
 /* 身份：只存这台设备（localStorage），不进共享数据，实时同步不会覆盖它 */
 let meId=localStorage.getItem("xiamen-me-id")||null;
-const AVATAR_COLORS=["#ff8fab","#5aa9e6","#43b581","#f0a13c","#9b7ede"];
+const AVATAR_COLORS=["#ff7a59","#0d8a94","#e9a13b"];
 const me=()=>S.members.find(m=>String(m.id)===String(meId))||null;
 const avatarHTML=(m,size)=>"<span class='avatar' style='background:"+AVATAR_COLORS[Math.max(0,S.members.indexOf(m))%AVATAR_COLORS.length]+(size?";width:"+size+"px;height:"+size+"px;font-size:"+Math.round(size*0.45)+"px":"")+"'>"+esc(String(m.name||"?").slice(0,1).toUpperCase())+"</span>";
 function renderMe(){
@@ -162,7 +218,7 @@ function renderMe(){
   chip.innerHTML=avatarHTML(m)+esc(m.name)+" ▾";
 }
 function showWho(canCancel){
-  $("#whoCards").innerHTML=S.members.map(m=>"<button class='whocard' onclick='pickMe(\""+m.id+"\")'>"+avatarHTML(m,42)+"<span>"+esc(m.name)+(String(m.id)===String(meId)?"<small>当前身份</small>":"<small>点我登录</small>")+"</span></button>").join("");
+  $("#whoCards").innerHTML=S.members.map(m=>"<button class='whocard"+(String(m.id)===String(meId)?" cur":"")+"' onclick='pickMe(\""+m.id+"\")'>"+avatarHTML(m,42)+"<span>"+esc(m.name)+(String(m.id)===String(meId)?"<small>当前身份</small>":"<small>点我登录</small>")+"</span></button>").join("");
   $("#whoFoot").innerHTML=(canCancel?"<button class='ghost' style='width:100%;margin-top:6px' onclick='hideWho()'>取消</button>":"")
     +"<button class='ghost' style='width:100%;margin-top:8px' onclick='logout()'>退出登录（重新输口令）</button>";
   $("#who").style.display="flex";
@@ -175,8 +231,8 @@ function pickMe(id){
 }
 function meMenu(){
   const m=me();if(!m){showWho(false);return}
-  $("#sheet").innerHTML="<h3 style='margin-top:0'>当前身份</h3><div class='row' style='margin-bottom:14px'>"+avatarHTML(m,42)+"<b style='font-size:18px'>"+esc(m.name)+"</b></div>"
-   +"<button class='primary' style='width:100%;margin-bottom:8px' onclick='closeModal();showWho(true)'>切换身份</button>"
+  $("#sheet").innerHTML="<div class='sheethead'><h3>当前身份</h3><button class='xbtn' onclick='closeModal()'>✕</button></div><div class='row' style='margin-bottom:14px'>"+avatarHTML(m,42)+"<b style='font-size:18px'>"+esc(m.name)+"</b></div>"
+   +"<button class='tealbtn' style='width:100%;margin-bottom:8px' onclick='closeModal();showWho(true)'>切换身份</button>"
    +"<button class='ghost' style='width:100%;margin-bottom:8px' onclick='logout()'>退出登录（重新输口令）</button>"
    +"<button class='ghost' style='width:100%' onclick='closeModal()'>取消</button>";
   $("#modal").classList.add("open");
@@ -249,13 +305,13 @@ function tryPass(){
 let formCb=null, pendingImage="";
 function openForm(title,fields,cb){
   formCb=cb;pendingImage="";
-  $("#sheet").innerHTML="<h3 style='margin-top:0'>"+esc(title)+"</h3>"+fields.map(f=>{
+  $("#sheet").innerHTML="<div class='sheethead'><h3>"+esc(title)+"</h3><button class='xbtn' onclick='closeModal()'>✕</button></div>"+fields.map(f=>{
     if(f.type==="select")return "<label>"+esc(f.label)+"</label><select id='f_"+f.key+"'>"+f.options.map(o=>"<option value='"+esc(o.v)+"'"+(String(o.v)===String(f.value)?" selected":"")+">"+esc(o.t)+"</option>").join("")+"</select>";
     if(f.type==="checks")return "<label>"+esc(f.label)+"</label><div class='checks'>"+f.options.map(o=>"<label><input type='checkbox' class='fchk_"+f.key+"' value='"+esc(o.v)+"'"+((f.value||[]).map(String).includes(String(o.v))?" checked":"")+">"+esc(o.t)+"</label>").join("")+"</div>";
     if(f.type==="textarea")return "<label>"+esc(f.label)+"</label><textarea id='f_"+f.key+"' rows='3'>"+esc(f.value||"")+"</textarea>";
     if(f.type==="image")return "<label>"+esc(f.label)+"（拍照/选图，自动压缩；或贴图片链接）</label><input type='file' accept='image/*' onchange='pickImage(this)'><input id='f_"+f.key+"' placeholder='图片链接（可选）' value='"+esc(f.value&&!String(f.value).startsWith("data:")?f.value:"")+"'><div id='imgprev'>"+(f.value?"<img class='ph' src='"+esc(f.value)+"'>":"")+"</div>";
     return "<label>"+esc(f.label)+"</label><input id='f_"+f.key+"' type='"+(f.type||"text")+"' value='"+esc(f.value??"")+"'"+(f.step?" step='"+f.step+"'":"")+">";
-  }).join("")+"<div class='row'><button class='primary' style='flex:1' onclick='submitForm()'>保存</button><button class='ghost' onclick='closeModal()'>取消</button></div>";
+  }).join("")+"<div class='row'><button class='tealbtn' style='flex:1' onclick='submitForm()'>保存</button><button class='ghost' onclick='closeModal()'>取消</button></div>";
   $("#modal").classList.add("open");
 }
 function closeModal(){$("#modal").classList.remove("open")}
@@ -292,9 +348,9 @@ function weatherHTML(dateStr){
   if(h&&h.time){
     const at=hh=>{const i=h.time.indexOf(dateStr+"T"+hh+":00");return i<0?null:{t:Math.round(h.temperature_2m[i]),p:h.precipitation_probability?h.precipitation_probability[i]:null}};
     const noon=at("12"),eve=at("19");
-    if(noon&&eve)return "🌤️ 厦门预报（Open-Meteo 实时）：中午约 <b>"+noon.t+"°C</b>，晚上约 <b>"+eve.t+"°C</b>"+(noon.p!=null?"，降雨概率中午 "+noon.p+"% / 晚上 "+eve.p+"%":"")+"<br><span class='muted'>"+(eve.t<=12?"晚上偏冷，轻薄羽绒+围巾别落下。":eve.t>=20?"挺暖和，薄外套够了。":"早晚凉，带件外套。")+"</span>";
+    if(noon&&eve)return "<span class='wic'>🌤️</span> 厦门预报（Open-Meteo 实时）：中午约 <b>"+noon.t+"°C</b>，晚上约 <b>"+eve.t+"°C</b>"+(noon.p!=null?"，降雨概率中午 "+noon.p+"% / 晚上 "+eve.p+"%":"")+"<br><span class='muted'>"+(eve.t<=12?"晚上偏冷，轻薄羽绒+围巾别落下。":eve.t>=20?"挺暖和，薄外套够了。":"早晚凉，带件外套。")+"</span>";
   }
-  return "🌡️ 2月气候参考（还不在预报范围内，出发前约两周自动变实时预报）：厦门2月白天约 18°C、夜里约 11°C，海风潮湿体感更冷；带轻薄羽绒、毛衣/卫衣、防风外套、围巾和折叠伞。";
+  return "<span class='wic'>🌡️</span> 2月气候参考（还不在预报范围内，出发前约两周自动变实时预报）：厦门2月白天约 18°C、夜里约 11°C，海风潮湿体感更冷；带轻薄羽绒、毛衣/卫衣、防风外套、围巾和折叠伞。";
 }
 /* ============ 行程 ============ */
 function tripHTML(){
@@ -305,22 +361,26 @@ function tripHTML(){
   let nowId=null,nextId=null;
   if(isToday){for(const it of items){if(it.startTime&&it.startTime<=hhmm&&(!it.endTime||it.endTime>=hhmm))nowId=it.id;if(!nextId&&it.startTime>hhmm)nextId=it.id}}
   return "<div class='days'>"+DAYS.map(d=>"<div class='daypill"+(d.d===curDay?" on":"")+"' onclick='curDay="+d.d+";render()'><b>Day "+d.d+"</b>"+d.label+" "+d.wk+"<br>"+d.lunar+"</div>").join("")+"</div>"
-   +"<h2 style='margin:6px 0'>Day "+curDay+" · "+info.label+" "+info.wk+" · "+info.lunar+"</h2>"
-   +(S.dayTitles&&S.dayTitles[curDay]?"<p class='muted' style='margin-top:0'>"+esc(S.dayTitles[curDay])+"</p>":"")
+   +"<h2 class='pagetitle'>Day "+curDay+" · "+info.label+" "+info.wk+" · "+info.lunar+"</h2>"
+   +(S.dayTitles&&S.dayTitles[curDay]?"<p class='pagesub'>"+esc(S.dayTitles[curDay])+"</p>":"")
    +"<div class='weather'>"+weatherHTML(info.date)+"</div>"
    +"<div class='tl'>"+items.map(it=>{
       const past=isToday&&it.endTime&&it.endTime<hhmm||it.done;
       const cls=it.id===nowId||(!nowId&&it.id===nextId)?" now":past?" past":"";
       const tag=it.id===nowId?"<span class='tag'>进行中</span>":it.id===nextId&&!nowId?"<span class='tag next'>接下来</span>":it.done?"<span class='tag done'>已完成</span>":"";
-      return "<div class='item"+cls+"' id='item-"+it.id+"'><span class='time'>"+esc(it.startTime||"")+(it.endTime?" – "+esc(it.endTime):"")+"</span>"+tag
-       +"<h3>"+esc(it.title)+"</h3>"+(it.updatedBy?"<div class='byline'>by "+esc(it.updatedBy)+"</div>":"")+(it.note?"<div class='note'>"+esc(it.note)+"</div>":"")
-       +(it.image?"<img class='ph' src='"+esc(it.image)+"'>":"")
-       +"<div class='row' style='margin-top:8px'><button class='small' onclick='toggleItem(\""+it.id+"\")'>"+(it.done?"取消完成":"✓ 完成")+"</button>"
-       +"<button class='small ghost' onclick='editItem(\""+it.id+"\")'>编辑</button>"
-       +"<button class='small ghost' onclick='delItem(\""+it.id+"\")'>删除</button></div></div>";
+      return "<div class='tlrow'><div class='tltime'><b>"+esc(it.startTime||"")+"</b>"+(it.endTime?"<span>"+esc(it.endTime)+"</span>":"")+"</div>"
+       +"<div class='tlrail'><span class='dot"+(it.done?" done":"")+"'></span></div>"
+       +"<div class='item"+cls+"' id='item-"+it.id+"'>"
+       +(it.image?"<img class='top' src='"+esc(it.image)+"'>":"")
+       +"<div class='ithead'><button class='chk"+(it.done?" done":"")+"' onclick='toggleItem(\""+it.id+"\")' title='"+(it.done?"取消完成":"标记完成")+"'>"+(it.done?"✓":"")+"</button>"
+       +"<div class='grow'><h3"+(it.done?" class='strike'":"")+">"+esc(it.title)+tag+"</h3>"
+       +(it.updatedBy?"<div class='byline'>by "+esc(it.updatedBy)+"</div>":"")
+       +(it.note?"<div class='note'>"+esc(it.note)+"</div>":"")+"</div>"
+       +"<button class='editbtn' onclick='editItem(\""+it.id+"\")' title='编辑'>✎</button></div>"
+       +"<div class='row' style='margin-top:6px;justify-content:flex-end'><button class='small danger' onclick='delItem(\""+it.id+"\")'>删除</button></div></div></div>";
     }).join("")+"</div>"
    +(items.length?"":"<p class='muted'>这一天还没有行程。</p>")
-   +"<button class='primary' style='width:100%;margin-top:8px' onclick='editItem(null)'>＋ 加行程</button>";
+   +"<button class='primary addbtn' onclick='editItem(null)'>＋ 加安排</button>";
 }
 function scrollToNow(){
   const el=document.querySelector(".item.now");if(el)setTimeout(()=>el.scrollIntoView({behavior:"smooth",block:"center"}),150);
@@ -346,17 +406,17 @@ function editItem(id){
 /* ============ 穿搭 ============ */
 const OUTFIT_STATUS=["计划中","已打包","已穿"];
 function outfitHTML(){
-  let h="<h2 style='margin:6px 0'>穿搭总览</h2><table><tr><th>天</th>"+S.members.map(m=>"<th>"+esc(m.name)+"</th>").join("")+"</tr>"
+  let h="<h2 class='pagetitle'>穿搭</h2><p class='pagesub'>三个人每天穿什么，一眼看清</p><div class='card' style='overflow-x:auto'><b>穿搭总览</b><div style='height:8px'></div><table><tr><th>天</th>"+S.members.map(m=>"<th>"+esc(m.name)+"</th>").join("")+"</tr>"
    +DAYS.filter(d=>d.d>=1).map(d=>"<tr><td>Day "+d.d+"<br>"+d.lunar+"</td>"+S.members.map(m=>{
       const o=S.outfits.filter(x=>Number(x.day)===d.d&&String(x.memberId)===String(m.id));
-      return "<td>"+(o.length?o.map(x=>esc(x.title)).join("<br>"):"<span class='muted'>未排</span>")+"</td>"}).join("")+"</tr>").join("")+"</table>";
-  const group=(title,list)=>list.length?"<h3>"+title+"</h3>"+list.map(o=>"<div class='card"+(String(o.memberId)===String(meId)?" mine":"")+"'><b>"+esc(mName(o.memberId))+"</b>"+(String(o.memberId)===String(meId)?" <span class='tag'>我的</span>":"")+" · "+esc(o.title)+byline(o)
-    +" <span class='tag done'>"+esc(o.status||"计划中")+"</span>"
+      return "<td>"+(o.length?o.map(x=>esc(x.title)).join("<br>"):"<span class='muted'>未排</span>")+"</td>"}).join("")+"</tr>").join("")+"</table></div>";
+  const group=(title,list)=>list.length?"<h3>"+title+"</h3>"+list.map(o=>"<div class='outrow"+(String(o.memberId)===String(meId)?" mine":"")+"'><span class='row' style='display:inline-flex'>"+avatarHTML(S.members.find(m=>String(m.id)===String(o.memberId))||{name:mName(o.memberId)})+"<b>"+esc(mName(o.memberId))+"</b></span>"+(String(o.memberId)===String(meId)?" <span class='tag'>我的</span>":"")+" · "+esc(o.title)+byline(o)
+    +" <span class='tag "+(o.status==="已打包"?"st-packed":o.status==="已穿"?"st-worn":"st-plan")+"'>"+esc(o.status||"计划中")+"</span>"
     +(o.note?"<div class='note muted' style='white-space:pre-wrap;margin-top:4px'>"+esc(o.note)+"</div>":"")
     +(o.image?"<img class='ph' src='"+esc(o.image)+"'>":"")
     +"<div class='row' style='margin-top:8px'><button class='small' onclick='editOutfit(\""+o.id+"\")'>编辑/排期</button>"
     +"<button class='small ghost' onclick='copyOutfit(\""+o.id+"\")'>复制一套</button>"
-    +"<button class='small ghost' onclick='delOutfit(\""+o.id+"\")'>删除</button></div></div>").join(""):"";
+    +"<button class='small danger' onclick='delOutfit(\""+o.id+"\")'>删除</button></div></div>").join(""):"";
   const mineOnly=outfitFilter==="mine"&&me();
   h+="<div class='filterrow'><button class='"+(mineOnly?"on":"")+"' onclick='outfitFilter=\"mine\";render()'>我的穿搭</button><button class='"+(mineOnly?"":"on")+"' onclick='outfitFilter=\"all\";render()'>全部三人</button></div>";
   const visible=o=>!mineOnly||String(o.memberId)===String(meId);
@@ -364,7 +424,7 @@ function outfitHTML(){
   h+=group("未排期池",shown.filter(o=>o.day===null||o.day===undefined||o.day===""));
   for(const d of DAYS.filter(x=>x.d>=1))h+=group("Day "+d.d+" · "+d.label+" "+d.wk+" · "+d.lunar,shown.filter(o=>Number(o.day)===d.d));
   if(mineOnly&&!shown.length)h+="<p class='muted'>你还没有排穿搭，点下面「＋ 加穿搭」，或切到「全部三人」看大家的。</p>";
-  h+="<button class='primary' style='width:100%;margin-top:8px' onclick='editOutfit(null)'>＋ 加穿搭</button>";
+  h+="<button class='primary addbtn' onclick='editOutfit(null)'>＋ 加穿搭</button>";
   return h;
 }
 function editOutfit(id){
@@ -407,7 +467,7 @@ function settlement(){
 function expenseHTML(){
   const total=S.expenses.reduce((s,e)=>s+Number(e.amount||0),0);
   const st=settlement();
-  let h="<h2 style='margin:6px 0'>开销</h2><div class='card'>总开销 <span class='money big'>¥"+total.toFixed(2)+"</span> <span class='muted'>约 RM"+(total*S.rate).toFixed(2)+"</span>"
+  let h="<h2 class='pagetitle'>开销</h2><p class='pagesub'>谁付的、分给谁，自动算清</p><div class='card settle'>总开销 <span class='money big'>¥"+total.toFixed(2)+"</span> <span class='muted'>约 RM"+(total*S.rate).toFixed(2)+"</span>"
    +"<div style='margin-top:8px'>"+S.members.map(m=>esc(m.name)+" 净额："+(st.bal[m.id]>=0?"<span style='color:var(--good)'>+¥"+st.bal[m.id].toFixed(2)+"（应收）</span>":"<span style='color:var(--bad)'>-¥"+(-st.bal[m.id]).toFixed(2)+"（应付）</span>")).join("<br>")+"</div>"
    +(st.lines.length?"<div style='margin-top:8px'><b>结算：</b><br>"+st.lines.map(esc).join("<br>")+"</div>":"<div class='muted' style='margin-top:8px'>已结清，不用互转。</div>")+"</div>";
   for(const d of DAYS){
@@ -415,12 +475,12 @@ function expenseHTML(){
     if(!list.length)continue;
     const sub=list.reduce((s,e)=>s+Number(e.amount||0),0);
     h+="<h3>Day "+d.d+" · "+d.label+" "+d.lunar+" <span class='muted'>小计 ¥"+sub.toFixed(2)+"</span></h3>"
-     +list.map(e=>"<div class='card'><span class='time' style='color:#e05c84;font-weight:700'>"+esc(e.time||"")+"</span> <b>"+esc(e.title)+"</b> <span class='money'>¥"+Number(e.amount).toFixed(2)+"</span>"
-       +"<div class='muted' style='margin-top:4px'><span class='payerchip'>"+esc(mName(e.payerId))+" 付</span> 分摊："+(e.split||[]).map(mName).map(esc).join("、") +(e.note?" · "+esc(e.note):"")+byline(e)+"</div>"
+     +list.map(e=>"<div class='card'><span style='color:var(--teal);font-weight:800'>"+esc(e.time||"")+"</span> <b>"+esc(e.title)+"</b> <span class='money'>¥"+Number(e.amount).toFixed(2)+"</span>"
+       +"<div class='muted' style='margin-top:4px'><span class='payerchip' style='background:"+AVATAR_COLORS[Math.max(0,S.members.findIndex(m=>String(m.id)===String(e.payerId)))%AVATAR_COLORS.length]+"'>"+esc(mName(e.payerId))+" 付</span> 分摊："+(e.split||[]).map(mName).map(esc).join("、") +(e.note?" · "+esc(e.note):"")+byline(e)+"</div>"
        +(e.image?"<img class='ph' src='"+esc(e.image)+"'>":"")
-       +"<div class='row' style='margin-top:8px'><button class='small' onclick='editExpense(\""+e.id+"\")'>编辑</button><button class='small ghost' onclick='delExpense(\""+e.id+"\")'>删除</button></div></div>").join("");
+       +"<div class='row' style='margin-top:8px'><button class='small' onclick='editExpense(\""+e.id+"\")'>编辑</button><button class='small danger' onclick='delExpense(\""+e.id+"\")'>删除</button></div></div>").join("");
   }
-  h+="<button class='primary' style='width:100%;margin-top:8px' onclick='editExpense(null)'>＋ 记一笔</button>";
+  h+="<button class='primary addbtn' onclick='editExpense(null)'>＋ 记一笔</button>";
   return h;
 }
 function editExpense(id){
@@ -446,11 +506,11 @@ function delExpense(id){const e=S.expenses.find(x=>x.id===id);confirmDel(e.title
 /* ============ 汇率 ============ */
 function fxHTML(){
   const r=S.rate;
-  return "<h2 style='margin:6px 0'>汇率换算</h2><div class='card'>"
+  return "<h2 class='pagetitle'>汇率换算</h2><p class='pagesub'>人民币 ⇄ 马币</p><div class='card'>"
    +"<p>当前汇率：<b>¥1 ≈ RM"+r+"</b> <span class='muted'>（"+esc(S.rateDate||"")+"）· RM1 ≈ ¥"+(1/r).toFixed(3)+"</span></p>"
    +"<label>人民币 ¥</label><input id='fxCny' type='number' step='0.01' value='100' oninput='fxCalc(1)'>"
    +"<label>马币 RM</label><input id='fxMyr' type='number' step='0.01' value='"+(100*r).toFixed(2)+"' oninput='fxCalc(2)'>"
-   +"<div class='row'><button class='primary' onclick='fxLive()'>⟳ 一键更新实时汇率</button></div>"
+   +"<div class='row'><button class='tealbtn' onclick='fxLive()'>⟳ 一键更新实时汇率</button></div>"
    +"<label style='margin-top:10px;display:block'>手动改汇率（¥1 = RM ?）</label><input id='fxRate' type='number' step='0.0001' value='"+r+"'>"
    +"<button onclick='fxSetRate()'>保存汇率</button></div>"
    +"<div class='card'><b>常用金额</b><table><tr><th>人民币</th><th>马币</th></tr>"
@@ -481,13 +541,13 @@ function taskHTML(){
     if(days===0)return "🔥 就是今天";
     return "还有 "+days+" 天";
   };
-  return "<h2 style='margin:6px 0'>任务 · 抢票清单</h2>"
+  return "<h2 class='pagetitle'>任务</h2><p class='pagesub'>抢票和提前要办的事</p>"
    +sorted.map(t=>"<div class='card' style='"+(t.done?"opacity:.5":"")+"'><div class='row'><input type='checkbox' style='width:auto;margin:0' "+(t.done?"checked":"")+" onchange='toggleTask(\""+t.id+"\")'>"
      +"<b style='flex:1;"+(t.done?"text-decoration:line-through":"")+"'>"+esc(t.title)+"</b><span class='tag"+(t.done?" done":"")+"'>"+cd(t)+"</span></div>"
      +"<div class='muted' style='margin-top:4px'>📅 "+esc(String(t.dueAt).replace("T"," "))+byline(t)+"</div>"
      +(t.note?"<div style='white-space:pre-wrap;margin-top:4px;font-size:14px'>"+esc(t.note)+"</div>":"")
-     +"<div class='row' style='margin-top:8px'><button class='small' onclick='editTask(\""+t.id+"\")'>编辑</button><button class='small ghost' onclick='delTask(\""+t.id+"\")'>删除</button></div></div>").join("")
-   +"<button class='primary' style='width:100%;margin-top:8px' onclick='editTask(null)'>＋ 加任务</button>";
+     +"<div class='row' style='margin-top:8px'><button class='small' onclick='editTask(\""+t.id+"\")'>编辑</button><button class='small danger' onclick='delTask(\""+t.id+"\")'>删除</button></div></div>").join("")
+   +"<button class='primary addbtn' onclick='editTask(null)'>＋ 加任务</button>";
 }
 function toggleTask(id){const t=S.tasks.find(x=>x.id===id);t.done=!t.done;stamp(t);mutate()}
 function delTask(id){const t=S.tasks.find(x=>x.id===id);confirmDel(t.title,()=>{S.tasks=S.tasks.filter(x=>x.id!==id);mutate()})}
