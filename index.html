@@ -38,16 +38,23 @@ main{padding:14px 16px 176px;max-width:42rem;margin:0 auto}
 .fxamt .cny{display:block;font-size:19px;font-weight:800;line-height:1.15}
 .fxamt .rm{display:block;margin-top:4px;font-size:13.5px;font-weight:800;color:var(--teal)}
 img.ph{width:100%;border-radius:16px;margin-top:10px;display:block}
-/* hero */
-header.hero{position:relative;min-height:230px;background:#0d2a52;color:#fff;overflow:hidden}
+/* hero：圆角大图卡（参考图式），药丸下方 */
+header.hero{position:relative;min-height:168px;background:#0d2a52;color:#fff;overflow:hidden;border-radius:24px;box-shadow:0 12px 28px rgba(13,42,82,.28)}
+body>header.hero{margin:12px 16px 0}
+main header.hero{margin:2px 0 6px}
 .hero-bg{position:absolute;inset:0;background-position:center 55%;background-size:cover;background-repeat:no-repeat;opacity:0;transition:opacity .65s ease}
-header.hero:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(to top,rgba(0,0,0,.72),rgba(0,0,0,.12) 55%,rgba(0,0,0,.18))}
-.hero-inner{position:relative;z-index:2;max-width:42rem;margin:0 auto;padding:16px;min-height:230px;display:flex;flex-direction:column}
+header.hero:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(to top,rgba(0,0,0,.74),rgba(0,0,0,.10) 58%,rgba(0,0,0,.16))}
+.hero-inner{position:relative;z-index:2;padding:12px 16px 15px;min-height:168px;display:flex;flex-direction:column;box-sizing:border-box}
 .hero-text h1{transition:opacity .3s ease}
 .hero-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-.hero-text{margin-top:auto}
-.hero-text h1{margin:0 0 2px;font-size:36px;font-weight:800;letter-spacing:.5px}
-.hero-text .dates{font-size:14px;opacity:.95}
+.hero-topright{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.hero .syncstat{color:rgba(255,255,255,.88);font-size:11px}
+.hero-bottom{margin-top:auto;display:flex;align-items:flex-end;gap:12px}
+.hero-badge{flex:0 0 auto;width:48px;height:48px;border-radius:50%;background:#f6c945;color:#3a2a00;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:900;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.hero-text{flex:1;min-width:0}
+.hero-text h1{margin:0 0 2px;font-size:25px;font-weight:800;letter-spacing:.3px;line-height:1.25}
+.hero-text .dates{font-size:12.5px;opacity:.95;font-weight:600}
+.hero-text .intro{font-size:12.5px;opacity:.92;margin-top:3px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .datepill{background:rgba(0,0,0,.38);backdrop-filter:blur(6px);border-radius:99px;padding:6px 13px;font-size:13px;font-weight:700;white-space:nowrap}
 #meChip{display:none;align-items:center;gap:7px;background:rgba(0,0,0,.38);backdrop-filter:blur(6px);border:none;border-radius:99px;padding:5px 13px 5px 5px;font-size:14px;font-weight:700;color:#fff}
 /* 非行程 tab 的极简顶栏：只留身份 pill，不带大图 */
@@ -56,61 +63,60 @@ header.hero:before{content:"";position:absolute;inset:0;z-index:1;background:lin
 #meChip2 .avatar{width:24px;height:24px;font-size:12px}
 .avatar{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:14px;flex:0 0 auto}
 #banner{display:none;background:#fdf3e0;color:#8a5a00;padding:9px 14px;font-size:13px;text-align:center}
-.daytitlerow{display:flex;align-items:baseline;gap:10px}
-.daytitlerow .pagetitle{flex:1 1 auto;min-width:0}
 .syncstat{margin-left:auto;font-size:11.5px;color:var(--muted);white-space:nowrap;text-align:right;flex:0 1 auto}
 .syncstat.err{color:var(--red);font-weight:800;white-space:normal;word-break:break-word;background:rgba(217,58,43,.10);border:1px solid rgba(217,58,43,.35);border-radius:10px;padding:3px 8px}
 #topbar .syncstat{margin-left:0;text-align:left}
 /* day pills */
-.days{display:flex;gap:9px;overflow-x:auto;padding:10px 2px 12px;scrollbar-width:none}
+.days{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px;scrollbar-width:none}
 .days::-webkit-scrollbar{display:none}
-.daypill{flex:0 0 auto;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:9px 14px;text-align:center;cursor:pointer;font-size:12px;line-height:1.4;color:var(--muted)}
+.daypill{flex:0 0 auto;min-width:60px;border:1px solid var(--line);background:var(--card);border-radius:18px;padding:8px 10px;text-align:center;cursor:pointer;font-size:11.5px;line-height:1.45;color:var(--muted);font-variant-numeric:tabular-nums}
 .daypill b{display:block;font-size:15px;color:var(--ink)}
-.daypill.on{background:var(--teal);color:rgba(255,255,255,.85);border-color:var(--teal);box-shadow:0 8px 20px rgba(29,78,216,.35)}
+.daypill.on{background:#1b2a4a;color:rgba(255,255,255,.82);border-color:#1b2a4a;box-shadow:0 8px 20px rgba(27,42,74,.35)}
 .daypill.on b{color:#fff}
-/* 天气小部件：大温度 + 小字细节，紧凑一行 */
-.weather{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:12px 16px}
-.weather .wleft{flex:0 0 auto;min-width:0}
-.weather .wtemp{font-size:42px;font-weight:800;line-height:1;letter-spacing:-1px}
-.weather .wcond{display:flex;align-items:center;gap:6px;margin-top:5px;font-size:12px;color:var(--muted);white-space:nowrap}
-.weather .wic{color:var(--gold);font-size:14px}
-.weather .wchip{background:var(--mist);color:var(--teal);border-radius:99px;padding:1px 8px;font-size:10.5px;font-weight:700;white-space:nowrap}
-.weather .wright{margin-left:auto;text-align:right;font-size:12.5px;line-height:1.55;color:var(--muted);min-width:0}
-.weather .wright b{color:var(--ink);font-weight:800}
-.weather .wtip{color:var(--teal);font-weight:700}
+/* 天气一行式（参考图）：左描述大字，右降雨/气温红字 */
+.weather{display:flex;align-items:flex-end;gap:14px;padding:8px 2px 12px}
+.weather .wleft{flex:1;min-width:0}
+.weather .wlabel{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:1px;display:flex;align-items:center;gap:6px}
+.weather .wdesc{font-size:21px;font-weight:800;line-height:1.3;margin-top:2px}
+.weather .wchip{background:var(--mist);color:var(--teal);border-radius:99px;padding:1px 8px;font-size:10.5px;font-weight:700;letter-spacing:0;white-space:nowrap}
+.weather .wright{margin-left:auto;text-align:right;font-size:13px;line-height:1.6;color:var(--red);font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.weather .wtip{color:var(--muted);font-weight:600;font-size:11.5px}
 /* timeline */
-.tl{margin-top:6px}
-.tlrow{display:grid;grid-template-columns:52px 18px 1fr;column-gap:6px}
-.tltime{text-align:right;padding-top:16px}
-.tltime b{display:block;font-size:14px}
-.tltime span{font-size:12px;color:var(--muted)}
+.tl{margin-top:2px}
+.tlrow{display:grid;grid-template-columns:46px 16px 1fr;column-gap:5px}
+.tltime{text-align:right;padding-top:14px;font-variant-numeric:tabular-nums}
+.tltime b{display:block;font-size:14.5px}
+.tltime span{font-size:11.5px;color:var(--muted)}
 .tlrail{position:relative}
-.tlrail:before{content:"";position:absolute;left:50%;top:0;bottom:-14px;width:2px;transform:translateX(-50%);background:var(--line)}
+.tlrail:before{content:"";position:absolute;left:50%;top:0;bottom:-12px;width:2px;transform:translateX(-50%);background:var(--line)}
 .tlrow:last-child .tlrail:before{bottom:50%}
-.dot{position:absolute;left:50%;top:20px;width:12px;height:12px;border-radius:50%;transform:translateX(-50%);background:var(--teal);border:2.5px solid var(--bg);z-index:1}
+.dot{position:absolute;left:50%;top:18px;width:10px;height:10px;border-radius:50%;transform:translateX(-50%);background:var(--teal);border:2.5px solid var(--bg);z-index:1}
 .dot.done{background:var(--coral)}
-.item{position:relative;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:15px 16px;margin:7px 0;overflow:hidden}
+.item{position:relative;background:var(--card);border:1px solid transparent;border-radius:18px;padding:12px 14px;margin:6px 0;overflow:hidden;box-shadow:0 2px 10px rgba(22,40,63,.05)}
 .item.past{opacity:.5}
-.item.now{border-color:var(--coral);box-shadow:0 0 0 2px var(--coral),0 10px 26px rgba(255,122,89,.35)}
-.item img.top{width:calc(100% + 32px);height:160px;object-fit:cover;margin:-15px -16px 12px;display:block}
-.item h3{margin:0;font-size:16px;line-height:1.4}
+.item.now{border-color:var(--coral);box-shadow:0 0 0 2px var(--coral),0 10px 26px rgba(255,122,89,.30)}
+.item h3{margin:0;font-size:16.5px;font-weight:800;line-height:1.4}
 .item h3.strike{text-decoration:line-through;color:var(--muted)}
-.note{color:var(--muted);font-size:13.5px;line-height:1.7;margin-top:6px}
+.note{color:var(--muted);font-size:13px;line-height:1.65;margin-top:5px}
 .note p{margin:0}
 .note p+p,.note p+.bul,.note .bul+p,.note .bul+.bul{margin-top:8px}
 .note .lbl{color:var(--ink);font-weight:700}
 .note .bul{position:relative;padding-left:15px}
 .note .bul:before{content:"";position:absolute;left:2px;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--teal2)}
 .note.is-collapsed .note-vis>*:last-child{-webkit-mask-image:linear-gradient(to bottom,#000 55%,rgba(0,0,0,.35));mask-image:linear-gradient(to bottom,#000 55%,rgba(0,0,0,.35))}
-.note .cat{margin-top:12px}
+.note .cat{margin-top:10px}
 .note .cat:first-child{margin-top:2px}
-.note .cathead{display:inline-flex;align-items:center;gap:5px;background:var(--mist,#e1ecfa);color:var(--ink);font-weight:800;font-size:12.5px;line-height:1;padding:5px 9px;border-radius:999px;margin-bottom:6px}
-.note .cat .bul{margin-top:4px}
+.note .cathead{display:inline-flex;align-items:center;gap:5px;color:var(--muted);font-weight:700;font-size:12px;line-height:1;margin-bottom:5px}
+.note .cat .bul{margin-top:3px}
 .note .num{color:var(--ink);font-weight:800;font-variant-numeric:tabular-nums}
-.note .placerow{display:flex;align-items:center;gap:7px;text-decoration:none;color:var(--ink);font-weight:700;font-size:13.5px;background:var(--mist,#e1ecfa);border:1px solid var(--line);border-radius:12px;padding:8px 11px;margin-top:5px}
-.note .placerow:active{opacity:.75}
-.note .placerow .go{margin-left:auto;color:var(--teal);font-size:12px;font-weight:800;white-space:nowrap}
-.note .placeaddr{font-size:12px;color:var(--muted);margin:3px 2px 0 11px}
+/* 地点小缩略图 chip（参考图）：图 + 地点名 + 红色小字详情，点开高德 */
+.note .placechip{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);background:var(--mist,#e1ecfa);border-radius:14px;padding:7px 12px 7px 7px;margin-top:5px}
+.note .placechip:active{opacity:.75}
+.note .placechip img{width:44px;height:44px;border-radius:10px;object-fit:cover;flex:0 0 auto;display:block}
+.note .placechip .pnoimg{width:44px;height:44px;border-radius:10px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:20px;background:var(--card)}
+.note .placechip .pmeta{min-width:0}
+.note .placechip .pname{display:block;font-weight:800;font-size:13.5px;line-height:1.35}
+.note .placechip .pdetail{display:block;color:var(--red);font-size:11.5px;font-weight:700;line-height:1.4}
 .notebtn{background:none;box-shadow:none;color:var(--teal);padding:5px 0 0;font-size:13px;font-weight:700}
 .ithead{display:flex;gap:10px;align-items:flex-start}
 .ithead .grow{flex:1;min-width:0}
@@ -295,7 +301,7 @@ label{font-size:13px;color:var(--muted);font-weight:700}
 
 <div id="who"><div class="box"><div class="gatehero"></div><h2 style="margin:0 0 4px">你是谁？</h2><p class="muted">选一下你的名字，之后记账、排穿搭会自动算到你名下。内容还是三个人共享的。</p><div id="whoCards"></div><div id="whoFoot"></div></div></div>
 
-<header class="hero" id="hero"><div class="hero-bg" id="heroBg0"></div><div class="hero-bg" id="heroBg1"></div><div class="hero-inner"><div class="hero-top"><button id="meChip" onclick="meMenu()" title="切换身份"></button><span class="datepill">2月6日 – 2月12日</span></div><div class="hero-text"><h1 id="heroTitle">厦门行程</h1><div class="dates" id="heroDates">2月6日出发 → 2月12日回程</div></div></div></header>
+<header class="hero" id="hero"><div class="hero-bg" id="heroBg0"></div><div class="hero-bg" id="heroBg1"></div><div class="hero-inner"><div class="hero-top"><button id="meChip" onclick="meMenu()" title="切换身份"></button><span class="hero-topright"><span class="datepill">2月6日 – 2月12日</span><span class="syncstat" id="syncDay"></span></span></div><div class="hero-bottom"><span class="hero-badge" id="heroBadge">D1</span><div class="hero-text"><h1 id="heroTitle">厦门行程</h1><div class="dates" id="heroDates">2月6日出发 → 2月12日回程</div><div class="intro" id="heroIntro"></div></div></div></div></header>
 <div id="topbar"><span class="syncstat" id="syncTop"></span><button id="meChip2" onclick="meMenu()" title="切换身份"></button></div>
 <div id="banner">⚠️ 未连接同步数据库（本地模式）：改动只存在这台设备。填好 config.js 后即三人同步。</div>
 <main id="app"></main>
@@ -308,7 +314,7 @@ label{font-size:13px;color:var(--muted);font-weight:700}
 "use strict";
 /* App 版本：每次部署推送前必须改这个字符串（改成当时日期时间即可），
    自动更新检测靠它判断线上有没有新版；不改的话手机不会自动刷新。 */
-window.__APP_VERSION__="20261222-1256";
+window.__APP_VERSION__="20261222-1301";
 /* ============ 种子数据（来自 Muse 空间 sha-men-xing-cheng，2026-12-22） ============ */
 const SEED = {
  members:[{id:1,name:"ajie"},{id:2,name:"leemin"},{id:3,name:"weeking"}],
@@ -639,8 +645,10 @@ function placePhoto(it){
 function placeSectionHTML(places){
   const rows=places.map(pl=>{
     const url="https://uri.amap.com/search?keyword="+encodeURIComponent(pl.c+" "+pl.n)+"&src=xiamen-trip";
-    return "<a class='placerow' href='"+url+"' target='_blank' rel='noopener' onclick='event.stopPropagation()'>📍 "+esc(pl.n)+"<span class='go'>高德地图 ↗</span></a>"
-      +(pl.addr?"<div class='placeaddr'>"+esc(pl.addr)+"</div>":"");
+    const thumb=pl.img?"<img loading='lazy' src='"+esc(pl.img)+"' alt='' onerror='this.outerHTML=\"<span class=pnoimg>📍</span>\"'>":"<span class='pnoimg'>📍</span>";
+    return "<a class='placechip' href='"+url+"' target='_blank' rel='noopener' onclick='event.stopPropagation()'>"+thumb
+      +"<span class='pmeta'><span class='pname'>"+esc(pl.n)+"</span>"
+      +"<span class='pdetail'>"+esc(pl.addr||"点开高德地图导航 ↗")+"</span></span></a>";
   }).join("");
   return "<div class='cat'><span class='cathead'>📍 地点</span>"+rows+"</div>";
 }
@@ -662,10 +670,14 @@ function noteHTML(note,key,categorize,item){
     // 短备注不硬套分类（地点照样显示）
     if(plain.length<=56&&cats.length<=(places.length?2:1)&&cats[cats.length-1]&&cats[cats.length-1].cat==="other")
       return "<div class='note'>"+(places.length?placeSectionHTML(places):"")+"<p>"+boldNums(plain)+"</p></div>";
-    if(cats.length<=2)return "<div class='note'>"+cats.map(catSectionHTML).join("")+"</div>";
+    // 默认只露 📍地点 + 🍜吃什么；都没有就只露第一类，其余点展开
+    let vis=cats.filter(c=>c.cat==="place"||c.cat==="food");
+    if(!vis.length)vis=cats.slice(0,1);
+    const rest=cats.filter(c=>!vis.includes(c));
+    if(!rest.length)return "<div class='note'>"+cats.map(catSectionHTML).join("")+"</div>";
     const open=expandedNotes.has(key);
-    return "<div class='note"+(open?"":" is-collapsed")+"'><div class='note-vis'>"+cats.slice(0,2).map(catSectionHTML).join("")+"</div>"
-      +"<div class='note-rest'"+(open?"":" hidden")+">"+cats.slice(2).map(catSectionHTML).join("")+"</div>"
+    return "<div class='note"+(open?"":" is-collapsed")+"'><div class='note-vis'>"+vis.map(catSectionHTML).join("")+"</div>"
+      +"<div class='note-rest'"+(open?"":" hidden")+">"+rest.map(catSectionHTML).join("")+"</div>"
       +"<button class='notebtn' onclick='event.stopPropagation();toggleNote(this,\""+key+"\")'>"+(open?"收起 ▴":"展开全部 ▾")+"</button></div>";
   }
   const blocks=noteBlocks(note);
@@ -838,14 +850,17 @@ function weatherHTML(dateStr){
   if(h&&h.time){
     const at=hh=>{const i=h.time.indexOf(dateStr+"T"+hh+":00");return i<0?null:{t:Math.round(h.temperature_2m[i]),p:h.precipitation_probability?h.precipitation_probability[i]:null}};
     const noon=at("12"),eve=at("19");
-    if(noon&&eve)return "<div class='wleft'><div class='wtemp'>"+noon.t+"°</div><div class='wcond'><span class='wic'>🌤️</span>厦门<span class='wchip'>实时预报</span></div></div>"
-      +"<div class='wright'><div>中午 <b>"+noon.t+"°</b> · 晚上 <b>"+eve.t+"°</b></div>"
-      +(noon.p!=null?"<div>降雨 中午 "+noon.p+"% / 晚上 "+eve.p+"%</div>":"")
-      +"<div class='wtip'>"+(eve.t<=12?"晚上偏冷，轻薄羽绒+围巾":eve.t>=20?"挺暖和，薄外套够了":"早晚凉，带件外套")+"</div></div>";
+    if(noon&&eve){
+      const pmax=noon.p==null?null:Math.max(noon.p,eve.p||0);
+      const desc=pmax==null?"多云":pmax>=60?"🌧️ 雨天":pmax>=30?"🌦️ 可能下雨":"🌤️ 晴朗多云";
+      return "<div class='wleft'><div class='wlabel'>厦门天气<span class='wchip'>实时预报</span></div><div class='wdesc'>"+desc+"</div></div>"
+        +"<div class='wright'>"+(pmax!=null?"<div>降雨概率 "+pmax+"%</div>":"")
+        +"<div>气温 "+Math.min(noon.t,eve.t)+"–"+Math.max(noon.t,eve.t)+"°</div>"
+        +"<div class='wtip'>"+(eve.t<=12?"晚上偏冷，轻薄羽绒+围巾":eve.t>=20?"挺暖和，薄外套够了":"早晚凉，带件外套")+"</div></div>";
+    }
   }
-  return "<div class='wleft'><div class='wtemp'>18°</div><div class='wcond'><span class='wic'>🌡️</span>厦门 · 2月<span class='wchip'>气候参考</span></div></div>"
-    +"<div class='wright'><div>白天 <b>18°</b> · 夜里 <b>11°</b></div>"
-    +"<div>海风潮湿，体感更冷</div>"
+  return "<div class='wleft'><div class='wlabel'>厦门天气<span class='wchip'>气候参考</span></div><div class='wdesc'>🌡️ 多云 · 海风潮湿</div></div>"
+    +"<div class='wright'><div>降雨概率 —</div><div>气温 11–18°</div>"
     +"<div class='wtip'>轻薄羽绒+围巾+折叠伞</div></div>";
 }
 /* ============ Hero 按天换图（Wikimedia Commons 实景，加载失败保留深青底） ============ */
@@ -862,9 +877,15 @@ const HERO={
 let heroDay=null,heroLayer=0,heroPreloaded=false;
 function updateHero(){
   const h=HERO[curDay]||HERO[1],info=dayInfo(curDay);
-  const title=$("#heroTitle"),dates=$("#heroDates");
-  if(title){title.textContent=h.theme;title.style.fontSize=h.theme.length>10?"27px":"36px"}
-  if(dates)dates.textContent="Day "+curDay+" · "+info.label+" "+info.wk+" · "+info.lunar;
+  const title=$("#heroTitle"),dates=$("#heroDates"),badge=$("#heroBadge"),intro=$("#heroIntro");
+  if(title){title.textContent=h.theme;title.style.fontSize=h.theme.length>10?"21px":"25px"}
+  if(badge)badge.textContent="D"+curDay;
+  if(dates)dates.textContent=info.label+" · "+info.wk+" · "+info.lunar+" · "+(curDay===4?"泉州":"厦门");
+  if(intro){
+    let s=(S.dayTitles&&S.dayTitles[curDay])||"";
+    if(!s||s===h.theme){const first=S.items.filter(i=>Number(i.day)===curDay&&!String(i.title||"").includes("起床")).sort((a,b)=>(a.startTime||"").localeCompare(b.startTime||""))[0];s=first?first.title:""}
+    intro.textContent=s===h.theme?"":s;intro.style.display=intro.textContent?"":"none";
+  }
   if(heroDay===curDay)return;
   heroDay=curDay;
   const img=new Image();
@@ -889,8 +910,7 @@ function tripHTML(){
   const isToday=info.date===todayStr, hhmm=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
   let nowId=null,nextId=null;
   if(isToday){for(const it of items){if(it.startTime&&it.startTime<=hhmm&&(!it.endTime||it.endTime>=hhmm))nowId=it.id;if(!nextId&&it.startTime>hhmm)nextId=it.id}}
-  return "<div class='days' onscroll='daysScrollLeft=this.scrollLeft'>"+DAYS.map(d=>"<div class='daypill"+(d.d===curDay?" on":"")+"' onclick='selectDay("+d.d+")'><b>Day "+d.d+"</b>"+d.label+" "+d.wk+"<br>"+d.lunar+"</div>").join("")+"</div>"
-   +"<div class='daytitlerow'><h2 class='pagetitle'>Day "+curDay+" · "+info.label+" "+info.wk+" · "+info.lunar+"</h2><span class='syncstat' id='syncDay'></span></div>"
+  return "<div class='days' onscroll='daysScrollLeft=this.scrollLeft'>"+DAYS.map(d=>"<div class='daypill"+(d.d===curDay?" on":"")+"' onclick='selectDay("+d.d+")'><b>Day "+d.d+"</b>"+Number(d.date.slice(5,7))+"-"+Number(d.date.slice(8,10))+"</div>").join("")+"</div>"
    +"<div class='weather'>"+weatherHTML(info.date)+"</div>"
    +"<div class='tl'>"+items.map(it=>{
       const past=isToday&&it.endTime&&it.endTime<hhmm||it.done;
@@ -900,7 +920,7 @@ function tripHTML(){
       return "<div class='tlrow'><div class='tltime'><b>"+esc(it.startTime||"")+"</b>"+(it.endTime?"<span>"+esc(it.endTime)+"</span>":"")+"</div>"
        +"<div class='tlrail'><span class='dot"+(it.done?" done":wake?" wake":"")+"'></span></div>"
        +"<div class='item tapcard"+cls+"' id='item-"+it.id+"' onclick='editItem(\""+it.id+"\")' title='点开编辑'>"
-       +((it.image||placePhoto(it))?"<img class='top' loading='lazy' src='"+esc(it.image||placePhoto(it))+"' alt='' onerror='this.remove()'>":"")
+       +(it.image?"<img class='ph' loading='lazy' src='"+esc(it.image)+"' alt='' onerror='this.remove()' style='margin:0 0 10px'>":"")
        +"<div class='ithead'><button class='chk"+(it.done?" done":"")+"' onclick='event.stopPropagation();toggleItem(\""+it.id+"\")' title='"+(it.done?"取消完成":"标记完成")+"'>"+(it.done?"✓":"")+"</button>"
        +"<div class='grow'><h3"+(it.done?" class='strike'":"")+">"+esc(it.title)+tag+"</h3>"
        +(it.updatedBy?"<div class='byline'>by "+esc(it.updatedBy)+"</div>":"")
@@ -1278,8 +1298,11 @@ function render(){
   /* 重建 DOM 前先记下药丸行横滑位置（实时同步/天气刷新等 render 也不会把它打回开头） */
   const oldDays=document.querySelector(".days");if(oldDays)daysScrollLeft=oldDays.scrollLeft;
   paintSync();
+  /* hero 要排在 Day 药丸下方：先把节点救出 #app，免得 innerHTML 把它销毁，渲染后再插回去 */
+  const heroEl=$("#hero");if(heroEl&&heroEl.parentElement===$("#app"))document.body.insertBefore(heroEl,$("#topbar"));
   $("#app").innerHTML=tab==="trip"?tripHTML():tab==="outfit"?outfitHTML():tab==="expense"?expenseHTML():tab==="fx"?fxHTML():checklistHTML();
   if(tab==="trip"){
+    const daysEl=document.querySelector(".days");if(daysEl&&heroEl)daysEl.after(heroEl);
     const days=document.querySelector(".days"),on=days&&days.querySelector(".daypill.on");
     if(days&&on){
       const max=Math.max(0,days.scrollWidth-days.clientWidth);
