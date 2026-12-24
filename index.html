@@ -345,7 +345,7 @@ label{font-size:13px;color:var(--muted);font-weight:700}
 "use strict";
 /* App 版本：每次部署推送前必须改这个字符串（改成当时日期时间即可），
    自动更新检测靠它判断线上有没有新版；不改的话手机不会自动刷新。 */
-window.__APP_VERSION__="20261224-1533";
+window.__APP_VERSION__="20261224-2109";
 /* ============ 种子数据（来自 Muse 空间 sha-men-xing-cheng，2026-12-22） ============ */
 const SEED = {
  members:[{id:1,name:"ajie"},{id:2,name:"leemin"},{id:3,name:"weeking"}],
@@ -395,9 +395,9 @@ const SEED = {
  tasks:[
  ["微信首次绑卡","2026-12-29T09:00","赶 12月31日 免 3% 手续费优惠截止，先绑好占上优惠。"],
  ["绑支付宝 + TNG，完成实名认证","2027-01-25","出发前把支付宝、Touch 'n Go eWallet 都绑好卡并做完实名认证，到厦门直接能扫。"],
- ["抢鼓浪屿船票","2027-01-25T09:00","2月8日 Day 3，东渡客运码头 → 三丘田，约 10:00 班次，3 人。「屿见厦门」小程序提前 15 天 9:00 放票，提前填好乘船人护照信息，8:55 进页面等。"],
- ["抢泉州高铁往返票","2027-01-26","2月9日 Day 4，厦门站 ⇄ 泉州站。12306 提前 15 天（含当天）放票，各站起售时间不同，先查厦门站 / 泉州站起售时刻；护照实名购票。"],
- ["买屿见闽南·时光幻境门票","2027-01-28","1月下旬买好：2月7日 Day 2，¥98/人 × 3，美团 / 大众点评。"],
+ ["抢鼓浪屿船票","2027-01-25T09:00","2月8日 Day 3，鼓浪屿往返船票，3人。官方微信公众号／小程序「屿见厦门」实名购买（持护照），去程选东渡客运码头 → 三丘田码头，约10:00班次。提前15天9:00放票，提前填好乘船人护照信息，8:55进页面等。"],
+ ["抢泉州高铁往返票","2027-01-26","2月9日 Day 4，厦门 ↔ 泉州往返高铁。官方「铁路12306」App或小程序实名购买（厦门站 ↔ 泉州站，护照实名）。提前15天（含当天）放票，各站起售时间不同，先查厦门站／泉州站起售时刻。"],
+ ["买屿见闽南·时光幻境门票","2027-01-28","「屿见闽南·时光幻境」门票：官方微信公众号／小程序「屿见厦门」实名购买（持护照）。¥98/人 × 3，提前买好并把二维码截图存进票券页。"],
  ["约钟鼓索道","2027-02-04","2月11日 Day 6 约 16:00 夕阳时段，¥80/人。「厦门钟鼓索道」公众号提前 7 天预约。"],
  ["出发前换现金 + 检查护照","2027-02-05","换现金约 ¥500 备用；检查三人护照有效期，乘船和高铁都要用护照。"],
  ["下载高德地图（导航/查地点）","2027-02-03","到厦门、泉州导航、查公交地铁和步行路线都靠它；提前登录并收藏酒店、码头等地点。"],
@@ -770,9 +770,11 @@ function ensurePackingSeed(d){
 }
 /* ============ 购物清单 / 票券种子（只种一次，确定性 id 防多设备重复；删光也不重种） ============ */
 const SHOPPING_SEED=[
- {id:"shop-seed-1",title:"素饼（伴手礼）",note:"Day 6 八市 / 中山路买",owner:null,qty:"",done:false,doneBy:null},
- {id:"shop-seed-2",title:"茶叶",note:"Day 6 八市 / 中山路买",owner:null,qty:"",done:false,doneBy:null},
- {id:"shop-seed-3",title:"肉干",note:"Day 6 八市 / 中山路买",owner:null,qty:"",done:false,doneBy:null}
+ {"id": "shop-seed-1", "title": "厦门南普陀素饼（首推·安全牌）", "note": "常温好带、长辈同事都喜欢。全素点心，皮薄馅细不甜腻，绿豆、椰子、香芋、南瓜口味最经典，不含肉类成分，送礼最安心。\n📍 首选 Day 2 晚上：中山路步行街／中华城顺路买（从沙坡尾避风坞回来经过，买完直接提回饭店，不用整天扛，对腰最友善）。中山路主街有南普陀素饼门市。", "owner": null, "qty": "", "done": false, "doneBy": null},
+ {"id": "shop-seed-2", "title": "福建乌龙茶（大红袍／铁观音／正山小种）", "note": "不占重量、包装精致，适合送长辈或主管。不懂茶叶的话去商场专柜买标准罐装／礼盒装，明码标价，不容易被当冤大头。\n📍 首选 Day 2 晚上：中华城／万象城精品茶叶专柜（如八马茶业等），冷暖气舒适。", "owner": null, "qty": "", "done": false, "doneBy": null},
+ {"id": "shop-seed-3", "title": "鼓浪屿馅饼（绿豆饼／红豆饼／凤梨酥）", "note": "老字号如汪记、黄远堂、赵小姐的店，盒装体面、独立小包装方便办公室分食。⚠️ 避开含有肉松或火腿的咸口礼盒。\n📍 Day 3 鼓浪屿龙头路先试吃，喜欢再买1～2盒，别买太重；大宗留到 Day 2 晚上中山路买（黄远堂、赵小姐的店、大型特产超市），省得搭船提大包小包。", "owner": null, "qty": "", "done": false, "doneBy": null},
+ {"id": "shop-souvenir-4", "title": "闽南传统茶食／小点（花生酥·麻粩·鱼皮花生）", "note": "花生酥（贡糖）、麻粩／寸枣（很有过年气氛）、鱼皮花生。都很轻、耐放，适合分装送人。\n📍 首选 Day 2 晚上中山路步行街／中华城顺路买齐，提回饭店放。", "owner": null, "qty": "", "done": false, "doneBy": null},
+ {"id": "shop-souvenir-5", "title": "伴手礼补货提醒（机场备用）", "note": "首选 Day 2 晚上中山路＋中华城一次买齐；Day 3 鼓浪屿只试吃、少量；最后补货 Day 7 厦门高崎机场 T3／T4 候机区特产店（品项较少、价格略高，只补漏买的1～2盒）。", "owner": null, "qty": "", "done": false, "doneBy": null}
 ];
 function ensureShoppingSeed(d){
   if(d.shoppingSeeded){if(!Array.isArray(d.shopping))d.shopping=[];return false}
@@ -780,9 +782,9 @@ function ensureShoppingSeed(d){
   d.shopping=JSON.parse(JSON.stringify(SHOPPING_SEED));d.shoppingSeeded=true;return true;
 }
 const TICKETS_SEED=[
- {id:"ticket-seed-1",title:"屿见闽南门票",day:2,when:"2月7日",image:"",note:"买好后点开上传二维码截图",owner:null},
- {id:"ticket-seed-2",title:"鼓浪屿船票",day:3,when:"2月8日",image:"",note:"买好后点开上传二维码截图",owner:null},
- {id:"ticket-seed-3",title:"泉州高铁往返",day:4,when:"2月9日",image:"",note:"买好后点开上传二维码截图",owner:null},
+ {id:"ticket-seed-1",title:"屿见闽南门票",day:2,when:"2月7日",image:"",note:"官方微信公众号／小程序「屿见厦门」实名购买（持护照）。买好后点开上传二维码截图。",owner:null},
+ {id:"ticket-seed-2",title:"鼓浪屿船票",day:3,when:"2月8日",image:"",note:"往返船票：官方微信公众号／小程序「屿见厦门」实名购买（持护照），去程选东渡客运码头 → 三丘田码头。买好后点开上传二维码截图。",owner:null},
+ {id:"ticket-seed-3",title:"泉州高铁往返",day:4,when:"2月9日",image:"",note:"厦门 ↔ 泉州往返高铁：官方「铁路12306」App或小程序实名购买（厦门站 ↔ 泉州站，护照实名）。买好后点开上传二维码截图。",owner:null},
  {id:"ticket-seed-4",title:"钟鼓索道",day:6,when:"2月11日",image:"",note:"买好后点开上传二维码截图",owner:null}
 ];
 function ensureTicketsSeed(d){
