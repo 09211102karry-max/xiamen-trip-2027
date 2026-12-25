@@ -38,6 +38,7 @@ main{padding:14px 16px 176px;max-width:42rem;margin:0 auto}
 .fxamt .cny{display:block;font-size:19px;font-weight:800;line-height:1.15}
 .fxamt .rm{display:block;margin-top:4px;font-size:13.5px;font-weight:800;color:var(--teal)}
 img.ph{width:100%;border-radius:16px;margin-top:10px;display:block}
+.item>img.ph{height:190px;object-fit:cover}
 /* hero：圆角大图卡（参考图式），药丸下方 */
 header.hero{position:relative;min-height:220px;background:#0d2a52;color:#fff;overflow:hidden;border-radius:24px;box-shadow:0 12px 28px rgba(13,42,82,.28)}
 body>header.hero{margin:12px 16px 0}
@@ -345,7 +346,7 @@ label{font-size:13px;color:var(--muted);font-weight:700}
 "use strict";
 /* App 版本：每次部署推送前必须改这个字符串（改成当时日期时间即可），
    自动更新检测靠它判断线上有没有新版；不改的话手机不会自动刷新。 */
-window.__APP_VERSION__="20261224-2109";
+window.__APP_VERSION__="20261225-1658";
 /* ============ 种子数据（来自 Muse 空间 sha-men-xing-cheng，2026-12-22） ============ */
 const SEED = {
  members:[{id:1,name:"ajie"},{id:2,name:"leemin"},{id:3,name:"weeking"}],
@@ -637,14 +638,14 @@ const PLACES=[
  {k:["泉州站"],n:"泉州站",c:"泉州",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Zayton_railway_station_west_side.jpg/960px-Zayton_railway_station_west_side.jpg"},
  {k:["廈門站","厦门站"],n:"厦门站",c:"厦门",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/%E5%8E%A6%E9%97%A8%E7%81%AB%E8%BD%A6%E7%AB%99._-_panoramio.jpg/960px-%E5%8E%A6%E9%97%A8%E7%81%AB%E8%BD%A6%E7%AB%99._-_panoramio.jpg"},
  {k:["黃厝","黄厝","環島路","环岛路"],n:"黄厝沙滩（环岛路）",c:"厦门",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/20230131_Huandao_Road%2C_Xiamen.jpg/960px-20230131_Huandao_Road%2C_Xiamen.jpg"},
- {k:["曾厝垵"],n:"曾厝垵",c:"厦门"},
+ {k:["曾厝垵"],n:"曾厝垵",c:"厦门",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/%E6%9B%BE%E5%8E%9D%E5%9E%B5092633.jpg/960px-%E6%9B%BE%E5%8E%9D%E5%9E%B5092633.jpg"},
  {k:["集美學村","集美学村","海上地鐵","海上地铁","嘉庚"],n:"集美学村",c:"厦门",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/%E5%8E%A6%E9%97%A8%E9%9B%86%E7%BE%8E%E5%AD%A6%E6%9D%91_-_panoramio.jpg/960px-%E5%8E%A6%E9%97%A8%E9%9B%86%E7%BE%8E%E5%AD%A6%E6%9D%91_-_panoramio.jpg"},
- {k:["十里長堤","十里长堤"],n:"十里长堤",c:"厦门"},
- {k:["石鼓路"],n:"集美石鼓路",c:"厦门"},
+ {k:["十里長堤","十里长堤"],n:"十里长堤",c:"厦门",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/%E5%8E%A6%E9%97%A8%E5%B8%82%E9%9B%86%E7%BE%8E%E5%8C%BA%E9%9B%86%E7%BE%8E%E5%AD%A6%E6%9D%91%E6%99%AF%E8%89%B2_-_panoramio.jpg/960px-%E5%8E%A6%E9%97%A8%E5%B8%82%E9%9B%86%E7%BE%8E%E5%8C%BA%E9%9B%86%E7%BE%8E%E5%AD%A6%E6%9D%91%E6%99%AF%E8%89%B2_-_panoramio.jpg"},
+ {k:["石鼓路"],n:"集美石鼓路",c:"厦门",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/%E5%8E%A6%E9%97%A8%E9%9B%86%E7%BE%8E%E5%AD%A6%E6%9D%91_-_panoramio.jpg/960px-%E5%8E%A6%E9%97%A8%E9%9B%86%E7%BE%8E%E5%AD%A6%E6%9D%91_-_panoramio.jpg"},
  {k:["八市","第八海鮮市場","第八海鲜市场","營平市場","营平市场"],n:"八市（营平市场）",c:"厦门",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/%E5%8E%A6%E9%97%A8%E8%90%A5%E5%B9%B3%E5%B8%82%E5%9C%BA.jpg/960px-%E5%8E%A6%E9%97%A8%E8%90%A5%E5%B9%B3%E5%B8%BA%E5%9C%BA.jpg"},
  {k:["沙坡尾"],n:"沙坡尾艺术西区",c:"厦门",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/%E7%BD%91%E7%BA%A2%E5%8C%96%E6%B2%99%E5%9D%A1%E5%B0%BE2.jpg/960px-%E7%BD%91%E7%BA%A2%E5%8C%96%E6%B2%99%E5%9D%A1%E5%B0%BE2.jpg"},
- {k:["鐘鼓索道","钟鼓索道"],n:"钟鼓索道",c:"厦门"},
- {k:["飯店","饭店","酒店"],n:"中山路一带酒店",c:"厦门",hotel:true}
+ {k:["鐘鼓索道","钟鼓索道"],n:"钟鼓索道",c:"厦门",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Fishing_boats_in_Shapowei%2C_Xiamen.jpg/960px-Fishing_boats_in_Shapowei%2C_Xiamen.jpg"},
+ {k:["飯店","饭店","酒店"],n:"中山路一带酒店",c:"厦门",hotel:true,img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Zhongshan_Rd.%2C_Xiamen.jpg/960px-Zhongshan_Rd.%2C_Xiamen.jpg"}
 ];
 function itemPlaces(it){
   if(!it)return [];
@@ -670,9 +671,16 @@ function itemPlaces(it){
   return out;
 }
 function placePhoto(it){
+  if(String(it.title||"").includes("起床"))return "";
   const ps=itemPlaces(it);
   const withImg=ps.find(p=>p.img);
-  return withImg?withImg.img:"";
+  if(withImg)return withImg.img;
+  const t=String(it.title||"");
+  if(t.includes("起床"))return "";
+  if(/飞机|航班/.test(t))return "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Airplane_wing_view.jpg/960px-Airplane_wing_view.jpg";
+  if(/电瓶车|环岛/.test(t))return "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/20231022_Seaside_of_Gulangyu.jpg/960px-20231022_Seaside_of_Gulangyu.jpg";
+  if(/晚餐|伴手礼|午餐/.test(t))return "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Zhongshan_Road%2C_Xiamen_8.jpg/960px-Zhongshan_Road%2C_Xiamen_8.jpg";
+  return "";
 }
 function placeSectionHTML(places){
   const rows=places.map(pl=>{
@@ -983,7 +991,7 @@ function tripHTML(){
       return "<div class='tlrow'><div class='tltime'><b>"+esc(it.startTime||"")+"</b>"+(it.endTime?"<span>"+esc(it.endTime)+"</span>":"")+"</div>"
        +"<div class='tlrail'><span class='dot"+(it.done?" done":wake?" wake":"")+"'></span></div>"
        +"<div class='item tapcard"+cls+"' id='item-"+it.id+"' onclick='editItem(\""+it.id+"\")' title='点开编辑'>"
-       +(it.image?"<img class='ph' loading='lazy' src='"+esc(it.image)+"' alt='' onerror='this.remove()' style='margin:0 0 10px'>":"")
+       +((it.image||placePhoto(it))?"<img class='ph' loading='lazy' src='"+esc(it.image||placePhoto(it))+"' alt='' onerror='this.remove()' style='margin:0 0 10px'>":"")
        +"<div class='ithead'><button class='chk"+(it.done?" done":"")+"' onclick='event.stopPropagation();toggleItem(\""+it.id+"\")' title='"+(it.done?"取消完成":"标记完成")+"'>"+(it.done?"✓":"")+"</button>"
        +"<div class='grow'><h3"+(it.done?" class='strike'":"")+">"+esc(it.title)+tag+"</h3>"
        +(it.updatedBy?"<div class='byline'>by "+esc(it.updatedBy)+"</div>":"")
