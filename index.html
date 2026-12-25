@@ -351,7 +351,7 @@ label{font-size:13px;color:var(--muted);font-weight:700}
 "use strict";
 /* App 版本：每次部署推送前必须改这个字符串（改成当时日期时间即可），
    自动更新检测靠它判断线上有没有新版；不改的话手机不会自动刷新。 */
-window.__APP_VERSION__="20261225-1706";
+window.__APP_VERSION__="20261225-1715";
 /* ============ 种子数据（来自 Muse 空间 sha-men-xing-cheng，2026-12-22） ============ */
 const SEED = {
  members:[{id:1,name:"ajie"},{id:2,name:"leemin"},{id:3,name:"weeking"}],
@@ -676,17 +676,17 @@ function noteCategories(note){
 /* 地点：从标题/备注识别已知地点，生成高德搜索链接 + 卡片照片（Wikimedia Commons 实景，已验证可达） */
 const PLACES=[
  {k:["高崎機場","高崎机场","機場","机场"],n:"厦门高崎机场 T3",c:"厦门",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Xiamen_Gaoqi_International_Airport_Terminal_3_Interior_02.jpg/960px-Xiamen_Gaoqi_International_Airport_Terminal_3_Interior_02.jpg"},
- {k:["嶼見閩南","屿见闽南","時光幻境","时光幻境"],n:"屿见闽南·时光幻境",c:"厦门",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Xiamen_-_Dongdu_Ferry_Terminal_-_DSCF9309.JPG/960px-Xiamen_-_Dongdu_Ferry_Terminal_-_DSCF9309.JPG"},
+ {k:["嶼見閩南","屿见闽南","時光幻境","时光幻境"],n:"屿见闽南·时光幻境",c:"厦门",img:"https://www.newse.cn/up2/202508/20250818175530_2967.jpeg"},
  {k:["東渡客運碼頭","东渡客运码头","東渡碼頭","东渡码头"],n:"东渡客运码头",c:"厦门",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Xiamen_-_Dongdu_Ferry_Terminal_-_DSCF9309.JPG/960px-Xiamen_-_Dongdu_Ferry_Terminal_-_DSCF9309.JPG"},
- {k:["三丘田碼頭","三丘田码头","三丘田"],n:"鼓浪屿三丘田码头",c:"厦门",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/20231022_Seaside_of_Gulangyu.jpg/960px-20231022_Seaside_of_Gulangyu.jpg"},
- {k:["廈門輪渡碼頭","厦门轮渡码头","輪渡碼頭","轮渡码头"],n:"厦门轮渡码头",c:"厦门",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/20231022_Seaside_of_Gulangyu.jpg/960px-20231022_Seaside_of_Gulangyu.jpg"},
+ {k:["三丘田碼頭","三丘田码头","三丘田"],n:"鼓浪屿三丘田码头",c:"厦门",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Sanqiutian_Ferry_Terminal_Arrivals_20230827.jpg/960px-Sanqiutian_Ferry_Terminal_Arrivals_20230827.jpg"},
+ {k:["廈門輪渡碼頭","厦门轮渡码头","輪渡碼頭","轮渡码头"],n:"厦门轮渡码头",c:"厦门",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Gulangyu_-_Yuanhe_ferry_-_DSCF9335.JPG/960px-Gulangyu_-_Yuanhe_ferry_-_DSCF9335.JPG"},
  {k:["菽莊花園","菽庄花园","鋼琴博物館","钢琴博物馆"],n:"菽庄花园",c:"厦门",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/Shuzhuang_garden.jpg/960px-Shuzhuang_garden.jpg"},
  {k:["龍頭路","龙头路"],n:"鼓浪屿龙头路",c:"厦门",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Longtou_Rd_in_Kulangsu_%2820170120161108%29.jpg/960px-Longtou_Rd_in_Kulangsu_%2820170120161108%29.jpg"},
  {k:["鼓浪嶼","鼓浪屿"],n:"鼓浪屿",c:"厦门",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/20231022_Seaside_of_Gulangyu.jpg/960px-20231022_Seaside_of_Gulangyu.jpg"},
  {k:["中山公園","中山公园"],n:"中山公园",c:"厦门",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Xiamen-Zhongshan_gongyuan_lac.jpg/960px-Xiamen-Zhongshan_gongyuan_lac.jpg"},
  {k:["演武大橋","演武大桥","雙子塔","双子塔"],n:"演武大桥观景平台",c:"厦门",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Night_view_of_Xiamen_Yanwu_Bridge_20230826_01.jpg/960px-Night_view_of_Xiamen_Yanwu_Bridge_20230826_01.jpg"},
  {k:["萬象城","万象城"],n:"厦门万象城",c:"厦门",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/MixC_Xiamen-20191215.jpg/960px-MixC_Xiamen-20191215.jpg"},
- {k:["中華城","中华城"],n:"厦门中华城",c:"厦门",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Zhongshan_Road%2C_Xiamen_8.jpg/960px-Zhongshan_Road%2C_Xiamen_8.jpg"},
+ {k:["中華城","中华城"],n:"厦门中华城",c:"厦门",img:"https://youimg1.c-ctrip.com/target/100f0s000000hyzk41AF0.jpg"},
  {k:["中山路"],n:"中山路步行街",c:"厦门",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Zhongshan_Road%2C_Xiamen_8.jpg/960px-Zhongshan_Road%2C_Xiamen_8.jpg"},
  {k:["蟳埔村","蟳埔"],n:"蟳埔村",c:"泉州",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Xunpu_Village_7.jpg/960px-Xunpu_Village_7.jpg"},
  {k:["開元寺","开元寺"],n:"泉州开元寺",c:"泉州",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Kaiyuan_Temple%2C_Quanzhou_13.jpg/960px-Kaiyuan_Temple%2C_Quanzhou_13.jpg"},
@@ -697,26 +697,30 @@ const PLACES=[
  {k:["廈門站","厦门站"],n:"厦门站",c:"厦门",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/%E5%8E%A6%E9%97%A8%E7%81%AB%E8%BD%A6%E7%AB%99._-_panoramio.jpg/960px-%E5%8E%A6%E9%97%A8%E7%81%AB%E8%BD%A6%E7%AB%99._-_panoramio.jpg"},
  {k:["黃厝","黄厝","環島路","环岛路"],n:"黄厝沙滩（环岛路）",c:"厦门",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/20230131_Huandao_Road%2C_Xiamen.jpg/960px-20230131_Huandao_Road%2C_Xiamen.jpg"},
  {k:["曾厝垵"],n:"曾厝垵",c:"厦门",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/%E6%9B%BE%E5%8E%9D%E5%9E%B5092633.jpg/960px-%E6%9B%BE%E5%8E%9D%E5%9E%B5092633.jpg"},
- {k:["集美學村","集美学村","海上地鐵","海上地铁","嘉庚"],n:"集美学村",c:"厦门",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/%E5%8E%A6%E9%97%A8%E9%9B%86%E7%BE%8E%E5%AD%A6%E6%9D%91_-_panoramio.jpg/960px-%E5%8E%A6%E9%97%A8%E9%9B%86%E7%BE%8E%E5%AD%A6%E6%9D%91_-_panoramio.jpg"},
- {k:["十里長堤","十里长堤"],n:"十里长堤",c:"厦门",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/%E5%8E%A6%E9%97%A8%E5%B8%82%E9%9B%86%E7%BE%8E%E5%8C%BA%E9%9B%86%E7%BE%8E%E5%AD%A6%E6%9D%91%E6%99%AF%E8%89%B2_-_panoramio.jpg/960px-%E5%8E%A6%E9%97%A8%E5%B8%82%E9%9B%86%E7%BE%8E%E5%8C%BA%E9%9B%86%E7%BE%8E%E5%AD%A6%E6%9D%91%E6%99%AF%E8%89%B2_-_panoramio.jpg"},
- {k:["石鼓路"],n:"集美石鼓路",c:"厦门",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/%E5%8E%A6%E9%97%A8%E9%9B%86%E7%BE%8E%E5%AD%A6%E6%9D%91_-_panoramio.jpg/960px-%E5%8E%A6%E9%97%A8%E9%9B%86%E7%BE%8E%E5%AD%A6%E6%9D%91_-_panoramio.jpg"},
+ {k:["海上地鐵","海上地铁"],n:"厦门地铁1号线（海上地铁）",c:"厦门",img:"https://m.qmtmedia.com/Uploads/202608/6a82b1de8a11b.jpg"},
+ {k:["集美學村","集美学村","嘉庚"],n:"集美学村",c:"厦门",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/%E5%8E%A6%E9%97%A8%E9%9B%86%E7%BE%8E%E5%AD%A6%E6%9D%91_-_panoramio.jpg/960px-%E5%8E%A6%E9%97%A8%E9%9B%86%E7%BE%8E%E5%AD%A6%E6%9D%91_-_panoramio.jpg"},
+ {k:["十里長堤","十里长堤"],n:"十里长堤",c:"厦门",img:"https://pic.rmb.bdstatic.com/bjh/240301/174de171428ab8a4f9cf1729b633a1be8381.jpeg"},
+ {k:["石鼓路"],n:"集美石鼓路",c:"厦门",img:"https://aos-comment.amap.com/B0FFHBHGEE/comment/E6F3B9EE_542F_475D_B1B3_346F5DF969C4_L0_001_2048_204_1769043477652_76725675.jpg"},
  {k:["八市","第八海鮮市場","第八海鲜市场","營平市場","营平市场"],n:"八市（营平市场）",c:"厦门",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/%E5%8E%A6%E9%97%A8%E8%90%A5%E5%B9%B3%E5%B8%82%E5%9C%BA.jpg/960px-%E5%8E%A6%E9%97%A8%E8%90%A5%E5%B9%B3%E5%B8%BA%E5%9C%BA.jpg"},
- {k:["沙坡尾"],n:"沙坡尾艺术西区",c:"厦门",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/%E7%BD%91%E7%BA%A2%E5%8C%96%E6%B2%99%E5%9D%A1%E5%B0%BE2.jpg/960px-%E7%BD%91%E7%BA%A2%E5%8C%96%E6%B2%99%E5%9D%A1%E5%B0%BE2.jpg"},
- {k:["鐘鼓索道","钟鼓索道"],n:"钟鼓索道",c:"厦门",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Fishing_boats_in_Shapowei%2C_Xiamen.jpg/960px-Fishing_boats_in_Shapowei%2C_Xiamen.jpg"},
+ {k:["沙坡尾避風塢","沙坡尾避风坞","避風塢","避风坞"],n:"沙坡尾避风坞",c:"厦门",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Fishing_boats_in_Shapowei%2C_Xiamen.jpg/960px-Fishing_boats_in_Shapowei%2C_Xiamen.jpg"},
+ {k:["沙坡尾"],n:"沙坡尾艺术西区",c:"厦门",img:"https://tr-osdcp.qunarzz.com/tr-osd-tr-space/img/0b4d29be52f6cffbbeb929751f2f280e.jpeg"},
+ {k:["鐘鼓索道","钟鼓索道"],n:"钟鼓索道",c:"厦门",img:"https://tr-osdcp.qunarzz.com/tr_osd_tr_upload_n/tr-osd-tr-mapi-img_9115109f700757a889c9b8353fbd612a.jpg_r_750x1000_.jpg"},
  {k:["飯店","饭店","酒店"],n:"中山路一带酒店",c:"厦门",hotel:true,img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Zhongshan_Rd.%2C_Xiamen.jpg/960px-Zhongshan_Rd.%2C_Xiamen.jpg"}
 ];
 function itemPlaces(it){
   if(!it)return [];
   const title=String(it.title||""),note=String(it.note||"");
+  if(title.includes("起床"))return []; // 起床卡不挂下一个地点的照片/地点
   const found=[];
   for(const pl of PLACES){
-    const inTitle=pl.k.some(k=>title.includes(k));
-    const inNote=pl.k.some(k=>note.includes(k));
-    if(!inTitle&&!inNote)continue;
-    if(pl.hotel&&!inTitle&&!/中山路/.test(note))continue; // 泛称饭店只在中山路语境下给地点
-    found.push({pl,score:(inTitle?0:1)});
+    const ti=Math.min(...pl.k.map(k=>{const i=title.indexOf(k);return i<0?1e9:i-k.length}));
+    const ni=Math.min(...pl.k.map(k=>{const i=note.indexOf(k);return i<0?1e9:i-k.length}));
+    if(ti>=1e9&&ni>=1e9)continue;
+    if(pl.hotel&&ti>=1e9&&!/中山路/.test(note))continue; // 泛称饭店只在中山路语境下给地点
+    found.push({pl,score:(ti<1e9?ti:10000+ni)}); // 标题优先，其次按备注里先提到的地点（出发站排在到达站前）
   }
   found.sort((a,b)=>a.score-b.score);
+  if(title.includes("避风坞")&&!title.includes("艺术西区"))for(let i=found.length-1;i>=0;i--)if(found[i].pl.n==="沙坡尾艺术西区")found.splice(i,1);
   const out=[],seen=new Set();
   for(const f of found){
     if(seen.has(f.pl.n))continue;
@@ -730,6 +734,7 @@ function itemPlaces(it){
 }
 function placePhoto(it){
   if(String(it.title||"").includes("起床"))return "";
+  if(/上飞机|航班/.test(String(it.title||"")))return "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Airplane_wing_view.jpg/960px-Airplane_wing_view.jpg";
   const ps=itemPlaces(it);
   const withImg=ps.find(p=>p.img);
   if(withImg)return withImg.img;
@@ -1002,10 +1007,10 @@ function weatherHTML(dateStr){
 const HERO={
  0:{img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Airplane_wing_view.jpg/1280px-Airplane_wing_view.jpg",theme:"出发去厦门"},
  1:{img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Zhongshan_Rd.%2C_Xiamen.jpg/1280px-Zhongshan_Rd.%2C_Xiamen.jpg",theme:"抵达厦门 · 中山路"},
- 2:{img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/Dongdu_Terminal_-_the_dock_-_DSCF9312.JPG/1280px-Dongdu_Terminal_-_the_dock_-_DSCF9312.JPG",theme:"八市 · 沙坡尾"},
+ 2:{img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/%E5%8E%A6%E9%97%A8%E8%90%A5%E5%B9%B3%E5%B8%82%E5%9C%BA.jpg/1280px-%E5%8E%A6%E9%97%A8%E8%90%A5%E5%B9%B3%E5%B8%82%E5%9C%BA.jpg",theme:"八市 · 沙坡尾"},
  3:{img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/20231022_Seaside_of_Gulangyu.jpg/1280px-20231022_Seaside_of_Gulangyu.jpg",theme:"鼓浪屿海岛慢游"},
- 4:{img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Kaiyuan_Temple%2C_Quanzhou_13.jpg/1280px-Kaiyuan_Temple%2C_Quanzhou_13.jpg",theme:"泉州簪花围与古城"},
- 5:{img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/%E5%8E%A6%E9%97%A8%E5%B8%82%E9%9B%86%E7%BE%8E%E5%8C%BA%E9%9B%86%E7%BE%8E%E5%AD%A6%E6%9D%91%E6%99%AF%E8%89%B2_-_panoramio.jpg/1280px-%E5%8E%A6%E9%97%A8%E5%B8%82%E9%9B%86%E7%BE%8E%E5%8C%BA%E9%9B%86%E7%BE%8E%E5%AD%A6%E6%9D%91%E6%99%AF%E8%89%B2_-_panoramio.jpg",theme:"海岸咖啡 · 海上地铁"},
+ 4:{img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Xunpu_Village_7.jpg/1280px-Xunpu_Village_7.jpg",theme:"泉州簪花围与古城"},
+ 5:{img:"https://m.qmtmedia.com/Uploads/202608/6a82b1de8a11b.jpg",theme:"海岸咖啡 · 海上地铁"},
  6:{img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Fishing_boats_in_Shapowei%2C_Xiamen.jpg/1280px-Fishing_boats_in_Shapowei%2C_Xiamen.jpg",theme:"八市扫街 · 沙坡尾夕阳"},
  7:{img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Xiamen_Gaoqi_International_Airport_Terminal_3_Interior_02.jpg/1280px-Xiamen_Gaoqi_International_Airport_Terminal_3_Interior_02.jpg",theme:"回程"}
 };
