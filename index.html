@@ -351,7 +351,7 @@ label{font-size:13px;color:var(--muted);font-weight:700}
 "use strict";
 /* App 版本：每次部署推送前必须改这个字符串（改成当时日期时间即可），
    自动更新检测靠它判断线上有没有新版；不改的话手机不会自动刷新。 */
-window.__APP_VERSION__="20261225-1701";
+window.__APP_VERSION__="20261225-1702";
 /* ============ 种子数据（来自 Muse 空间 sha-men-xing-cheng，2026-12-22） ============ */
 const SEED = {
  members:[{id:1,name:"ajie"},{id:2,name:"leemin"},{id:3,name:"weeking"}],
@@ -445,6 +445,30 @@ const storeSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const storeDel=k=>{try{localStorage.removeItem(k)}catch(e){}try{sessionStorage.removeItem(k)}catch(e){}};
 function keepStorage(){try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}}
 let meId=storeGet("xiamen-me-id")||null;
+/* 界面位置持久化：当前 tab / Day / 任务分区 / 每个 tab 的滚动位置存 localStorage，
+   切去其他 App、刷新、关掉重开都停在原来刷到的地方。 */
+let scrollByTab={}, lastRenderedTab=null, restoringUntil=0, uiSaveTimer=null;
+function saveUIState(){
+  try{
+    if(Date.now()>=restoringUntil)scrollByTab[tab]=window.scrollY;
+    storeSet("xiamen-ui-state",JSON.stringify({tab,curDay,taskSection:(typeof taskSection!=="undefined"?taskSection:"task"),scrollByTab,ts:Date.now()}));
+  }catch(e){}
+}
+function queueSaveUI(){clearTimeout(uiSaveTimer);uiSaveTimer=setTimeout(saveUIState,120)}
+window.addEventListener("scroll",queueSaveUI,{passive:true});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")saveUIState()});
+window.addEventListener("pagehide",saveUIState);
+function restoreUIState(){
+  try{
+    const u=JSON.parse(storeGet("xiamen-ui-state")||"null");if(!u)return 0;
+    if(["trip","outfit","expense","fx","task"].includes(u.tab))tab=u.tab;
+    if(Number.isInteger(u.curDay)&&u.curDay>=0&&u.curDay<=7)curDay=u.curDay;
+    if(["task","packing","shopping","tickets"].includes(u.taskSection))taskSection=u.taskSection;
+    if(u.scrollByTab&&typeof u.scrollByTab==="object")scrollByTab=u.scrollByTab;
+    restoringUntil=Date.now()+900;
+    return Number(scrollByTab[tab])||0;
+  }catch(e){return 0}
+}
 const AVATAR_COLORS=["#ff7a59","#7c5cd6","#e9a13b"];
 const me=()=>S.members.find(m=>String(m.id)===String(meId))||null;
 const avatarHTML=(m,size)=>"<span class='avatar' style='background:"+AVATAR_COLORS[Math.max(0,S.members.indexOf(m))%AVATAR_COLORS.length]+(size?";width:"+size+"px;height:"+size+"px;font-size:"+Math.round(size*0.45)+"px":"")+"'>"+esc(String(m.name||"?").slice(0,1).toUpperCase())+"</span>";
@@ -1014,6 +1038,7 @@ function tripHTML(){
 ;
 }
 function scrollToNow(){
+  if(Date.now()<restoringUntil)return; // 正在恢复上次位置，别抢滚动
   const el=document.querySelector(".item.now");if(el)setTimeout(()=>el.scrollIntoView({behavior:"smooth",block:"center"}),150);
 }
 function toggleItem(id){const it=S.items.find(i=>i.id===id);it.done=!it.done;stamp(it);mutate()}
@@ -1499,11 +1524,19 @@ function render(){
     paintSync();
     scrollToNow();
   }
+  if(lastRenderedTab!==null&&lastRenderedTab!==tab){ // 切 tab 回来停在该 tab 上次刷到的位置
+    restoringUntil=Date.now()+500;
+    window.scrollTo(0,Number(scrollByTab[tab])||0);
+  }
+  lastRenderedTab=tab;
+  saveUIState();
 }
 async function boot(){
   await initData();
   if(meId&&!me()){meId=null;storeDel("xiamen-me-id")}else if(meId){storeSet("xiamen-me-id",meId);keepStorage()} // 身份有效就续存，刷新重开不重选
+  const restoreY=restoreUIState();
   render();loadWeather();
+  if(restoreY>0){requestAnimationFrame(()=>window.scrollTo(0,restoreY));setTimeout(()=>window.scrollTo(0,restoreY),120)}
   if(!me())showWho(false); // 输完口令/记住口令后，没选过身份就先选
 }
 if(gateCheck())boot();
