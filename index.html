@@ -351,7 +351,7 @@ label{font-size:13px;color:var(--muted);font-weight:700}
 "use strict";
 /* App 版本：每次部署推送前必须改这个字符串（改成当时日期时间即可），
    自动更新检测靠它判断线上有没有新版；不改的话手机不会自动刷新。 */
-window.__APP_VERSION__="20261225-1700";
+window.__APP_VERSION__="20261225-1701";
 /* ============ 种子数据（来自 Muse 空间 sha-men-xing-cheng，2026-12-22） ============ */
 const SEED = {
  members:[{id:1,name:"ajie"},{id:2,name:"leemin"},{id:3,name:"weeking"}],
@@ -437,8 +437,14 @@ let tab="trip", curDay=1, sb=null, saveTimer=null, weatherCache=null, outfitFilt
 /* Day 药丸横滑位置：render 重建 DOM 后 scrollLeft 会归零，记住并恢复，免得点初六后药丸行跳回开头 */
 let daysScrollLeft=null, centerDayPill=false;
 function selectDay(d){curDay=d;centerDayPill=true;render()}
-/* 身份：只存这台设备（localStorage），不进共享数据，实时同步不会覆盖它 */
-let meId=localStorage.getItem("xiamen-me-id")||null;
+/* 登录持久化：口令通过标记 + 身份都存 localStorage（关浏览器/刷新/重开不重登），
+   不进共享数据，实时同步不会覆盖；只有主动点「退出登录」才清除。
+   注意：无痕模式的存储关掉就清，任何网页都留不住。 */
+const storeGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const storeSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const storeDel=k=>{try{localStorage.removeItem(k)}catch(e){}try{sessionStorage.removeItem(k)}catch(e){}};
+function keepStorage(){try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}}
+let meId=storeGet("xiamen-me-id")||null;
 const AVATAR_COLORS=["#ff7a59","#7c5cd6","#e9a13b"];
 const me=()=>S.members.find(m=>String(m.id)===String(meId))||null;
 const avatarHTML=(m,size)=>"<span class='avatar' style='background:"+AVATAR_COLORS[Math.max(0,S.members.indexOf(m))%AVATAR_COLORS.length]+(size?";width:"+size+"px;height:"+size+"px;font-size:"+Math.round(size*0.45)+"px":"")+"'>"+esc(String(m.name||"?").slice(0,1).toUpperCase())+"</span>";
@@ -460,7 +466,7 @@ function showWho(canCancel){
 function hideWho(){$("#who").style.display="none"}
 function pickMe(id){
   if(meId&&String(id)!==String(meId)&&!confirm("切换成 "+mName(id)+" 的身份吗？之后的操作会记在 "+mName(id)+" 名下。"))return;
-  meId=String(id);localStorage.setItem("xiamen-me-id",meId);
+  meId=String(id);storeSet("xiamen-me-id",meId);keepStorage();
   hideWho();render();
 }
 function meMenu(){
@@ -473,8 +479,8 @@ function meMenu(){
 }
 function logout(){
   if(!confirm("退出登录吗？下次打开要重新输口令并选身份。"))return;
-  localStorage.removeItem("xiamen-me-id");meId=null;
-  sessionStorage.removeItem("xiamen-pass");
+  storeDel("xiamen-me-id");meId=null;
+  storeDel("xiamen-pass");
   closeModal();hideWho();renderMe();
   if(!gateCheck())return;
   boot();
@@ -852,7 +858,8 @@ async function initData(){
 function gateCheck(){
   const pc=CFG.PASSCODE;
   if(!pc||String(pc).startsWith("TODO"))return true; // 未设置口令则不拦（本地预览）
-  if(sessionStorage.getItem("xiamen-pass")==="ok")return true;
+  if(storeGet("xiamen-pass")==="ok"){keepStorage();return true}
+  try{if(sessionStorage.getItem("xiamen-pass")==="ok"){storeSet("xiamen-pass","ok");keepStorage();return true}}catch(e){} // 旧版 session 标记迁移到持久存储
   $("#pass").value="";$("#gate").style.display="flex";checkPass();
   setTimeout(()=>{const el=$("#pass");if(el)el.focus()},100);
   return false;
@@ -865,7 +872,7 @@ function checkPass(){
 }
 function tryPass(){
   if(!checkPass())return; // 没输对时按钮是灰的，回车也不会进
-  sessionStorage.setItem("xiamen-pass","ok");$("#gate").style.display="none";boot();
+  storeSet("xiamen-pass","ok");keepStorage();$("#gate").style.display="none";boot();
 }
 /* ============ 通用弹窗表单 ============ */
 let formCb=null, pendingImage="", imageProcessing=false;
@@ -1495,7 +1502,7 @@ function render(){
 }
 async function boot(){
   await initData();
-  if(meId&&!me()){meId=null;localStorage.removeItem("xiamen-me-id")} // 身份不在成员名单里就重选
+  if(meId&&!me()){meId=null;storeDel("xiamen-me-id")}else if(meId){storeSet("xiamen-me-id",meId);keepStorage()} // 身份有效就续存，刷新重开不重选
   render();loadWeather();
   if(!me())showWho(false); // 输完口令/记住口令后，没选过身份就先选
 }
@@ -1524,7 +1531,7 @@ function applyUpdate(ver){
   pendingUpdateVer=null;
   sessionStorage.setItem("xiamen-updated-to",ver);
   toast("有新版本，正在更新…");
-  setTimeout(()=>location.reload(),900); // 身份/口令在 local/sessionStorage，刷新后保留
+  setTimeout(()=>location.reload(),900); // 身份/口令在 localStorage，刷新后保留不重登
 }
 async function checkForUpdate(){
   if(location.protocol==="file:")return; // 本地文件预览不检测
