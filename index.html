@@ -351,7 +351,7 @@ label{font-size:13px;color:var(--muted);font-weight:700}
 "use strict";
 /* App 版本：每次部署推送前必须改这个字符串（改成当时日期时间即可），
    自动更新检测靠它判断线上有没有新版；不改的话手机不会自动刷新。 */
-window.__APP_VERSION__="20261225-1702";
+window.__APP_VERSION__="20261225-1706";
 /* ============ 种子数据（来自 Muse 空间 sha-men-xing-cheng，2026-12-22） ============ */
 const SEED = {
  members:[{id:1,name:"ajie"},{id:2,name:"leemin"},{id:3,name:"weeking"}],
@@ -486,8 +486,9 @@ function showWho(canCancel){
   $("#whoFoot").innerHTML=(canCancel?"<button class='ghost' style='width:100%;margin-top:6px' onclick='hideWho()'>取消</button>":"")
     +"<button class='ghost' style='width:100%;margin-top:8px' onclick='logout()'>退出登录（重新输口令）</button>";
   $("#who").style.display="flex";
+  if(canCancel)overlayOpened("who");
 }
-function hideWho(){$("#who").style.display="none"}
+function hideWho(){if($("#who").style.display!=="none")overlayClosedUI("who");$("#who").style.display="none"}
 function pickMe(id){
   if(meId&&String(id)!==String(meId)&&!confirm("切换成 "+mName(id)+" 的身份吗？之后的操作会记在 "+mName(id)+" 名下。"))return;
   meId=String(id);storeSet("xiamen-me-id",meId);keepStorage();
@@ -499,7 +500,7 @@ function meMenu(){
    +"<button class='tealbtn' style='width:100%;margin-bottom:8px' onclick='closeModal();showWho(true)'>切换身份</button>"
    +"<button class='ghost' style='width:100%;margin-bottom:8px' onclick='logout()'>退出登录（重新输口令）</button>"
    +"<button class='ghost' style='width:100%' onclick='closeModal()'>取消</button>";
-  $("#modal").classList.add("open");
+  $("#modal").classList.add("open");overlayOpened("modal");
 }
 function logout(){
   if(!confirm("退出登录吗？下次打开要重新输口令并选身份。"))return;
@@ -514,6 +515,28 @@ function stamp(obj){const m=me();if(m)obj.updatedBy=m.name;obj.updatedAt=new Dat
 const byline=r=>r&&r.updatedBy?"<span class='byline'> · by "+esc(r.updatedBy)+"</span>":"";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* 抽屉/弹窗返回键：打开时 pushState 占一格历史，按返回（popstate）先关最上层抽屉，
+   不退出 App；用 ✕/取消/保存关掉时留下的空历史格，下次按返回时自动跳过，一次退出。
+   口令门和强制选身份不占格（没登录时返回就是退出，不会被绕过）。 */
+try{history.scrollRestoration="manual"}catch(e){}
+let overlayStack=[], staleOverlayEntries=0;
+function overlayOpened(name){
+  if(!overlayStack.includes(name))overlayStack.push(name);
+  try{history.pushState({xiamenOverlay:name},"")}catch(e){}
+}
+function overlayClosedUI(name){
+  const i=overlayStack.indexOf(name);
+  if(i!==-1){overlayStack.splice(i,1);staleOverlayEntries++}
+}
+function closeOverlayUI(name){
+  if(name==="modal")$("#modal").classList.remove("open");
+  else if(name==="qr")$("#qrview").classList.remove("open");
+  else if(name==="who")$("#who").style.display="none";
+}
+window.addEventListener("popstate",()=>{
+  if(overlayStack.length){closeOverlayUI(overlayStack.pop());return}
+  if(staleOverlayEntries>0){staleOverlayEntries--;history.back()} // 跳过已手动关掉抽屉留下的空历史格
+});
 /* 备注排版（仅渲染时格式化，不改存储数据）：分段、标签加粗、长备注折叠 */
 const expandedNotes=new Set();
 const NOTE_LABELS="交通方式|交通|門票|门票|票價|票价|必玩亮點|必玩亮点|必玩|推薦|推荐|注意|提醒|亮點|亮点|費用|费用|時間|时间|地點|地点|備註|备注|吃什麼（推薦）|吃什么（推荐）|吃什麼|吃什么|吃啥|美食|餐廳|餐厅|小吃|夜市|掃街|扫街|拍照|打卡|開放時間|开放时间|場次|场次|營業時間|营业时间";
@@ -909,9 +932,9 @@ function openForm(title,fields,cb,opts){
     if(f.type==="image")return "<label>"+esc(f.label)+"（拍照/选图，自动压缩；或贴图片链接）</label><input type='file' accept='image/*' onchange='pickImage(this)'><input id='f_"+f.key+"' placeholder='图片链接（可选）' value='"+esc(f.value&&!String(f.value).startsWith("data:")?f.value:"")+"'><div id='imgprev'>"+(f.value?"<img class='ph' src='"+esc(f.value)+"'>":"")+"</div>";
     return "<label>"+esc(f.label)+"</label><input id='f_"+f.key+"' type='"+(f.type||"text")+"' value='"+esc(f.value??"")+"'"+(f.step?" step='"+f.step+"'":"")+">";
   }).join("")+"<div class='sheetacts'>"+((opts&&opts.actions)||[]).map(a=>"<button class='"+(a.cls||"ghost")+"' onclick='"+a.onclick+"'>"+esc(a.label)+"</button>").join("")+"<span class='spacer'></span><button class='ghost' onclick='closeModal()'>取消</button><button class='tealbtn' style='min-width:96px' onclick='submitForm()'>保存</button></div>";
-  $("#modal").classList.add("open");
+  $("#modal").classList.add("open");overlayOpened("modal");
 }
-function closeModal(){$("#modal").classList.remove("open")}
+function closeModal(){if($("#modal").classList.contains("open"))overlayClosedUI("modal");$("#modal").classList.remove("open")}
 function submitForm(){
   if(imageProcessing){toast("照片还在处理中，等一下再保存");return}
   const vals={};
@@ -1409,9 +1432,9 @@ function viewTicket(id){
   const t=(S.tickets||[]).find(i=>i.id===id);if(!t||!t.image)return;
   $("#qrTitle").textContent=t.title+(t.when?" · "+t.when:"");
   $("#qrImg").src=t.image;
-  $("#qrview").classList.add("open");
+  $("#qrview").classList.add("open");overlayOpened("qr");
 }
-function closeQr(){$("#qrview").classList.remove("open")}
+function closeQr(){if($("#qrview").classList.contains("open"))overlayClosedUI("qr");$("#qrview").classList.remove("open")}
 function delTicket(id){const t=(S.tickets||[]).find(i=>i.id===id);if(!t)return;confirmDel(t.title,()=>{S.tickets=S.tickets.filter(i=>i.id!==id);closeModal();mutate();toast("票券已删除")})}
 function editTicket(id){
   const t=id?(S.tickets||[]).find(i=>i.id===id):{title:"",day:null,when:"",image:"",note:"",owner:null};
