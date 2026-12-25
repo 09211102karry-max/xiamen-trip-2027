@@ -173,6 +173,10 @@ nav .ic{display:block;font-size:19px;line-height:1.25}
 /* 悬浮添加按钮：居中浮在底栏上方，随 tab 换文案 */
 #fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:30;display:none;background:var(--teal);color:#fff;border-radius:99px;padding:13px 30px;font-size:15.5px;font-weight:800;box-shadow:0 12px 28px rgba(29,78,216,.45);white-space:nowrap}
 #fab:active{transform:translateX(-50%) scale(.96)}
+/* 回到最上面：行程页右侧悬浮，坐在加号按钮上方，不挡底部tab和居中加号 */
+#toTop{position:fixed;right:max(14px,calc(50vw - 15rem + 6px));bottom:calc(148px + env(safe-area-inset-bottom));z-index:29;width:46px;height:46px;padding:0;border-radius:50%;background:var(--card);color:var(--teal);border:1.5px solid var(--line);font-size:20px;font-weight:900;line-height:1;box-shadow:0 8px 22px rgba(13,42,82,.28);opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .25s ease,transform .25s ease}
+#toTop.show{opacity:1;pointer-events:auto;transform:none}
+#toTop:active{transform:scale(.94)}
 /* 起床卡：日出色点缀 */
 .item.wake{border-color:rgba(233,161,59,.55);background:linear-gradient(135deg,rgba(233,161,59,.14),var(--card) 55%)}
 .dot.wake{background:var(--gold)}
@@ -338,6 +342,7 @@ label{font-size:13px;color:var(--muted);font-weight:700}
 <main id="app"></main>
 <nav id="tabs"></nav>
 <button id="fab" onclick="fabAdd()"></button>
+<button id="toTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="回到最上面" title="回到最上面">↑</button>
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="qrview" onclick="closeQr()"><button class="qrclose" onclick="closeQr()" aria-label="关闭">✕</button><div class="qrtitle" id="qrTitle"></div><img id="qrImg" alt="票券二维码"><div class="qrhint">把屏幕对准检票口扫码 · 点任意处关闭</div></div>
@@ -346,7 +351,7 @@ label{font-size:13px;color:var(--muted);font-weight:700}
 "use strict";
 /* App 版本：每次部署推送前必须改这个字符串（改成当时日期时间即可），
    自动更新检测靠它判断线上有没有新版；不改的话手机不会自动刷新。 */
-window.__APP_VERSION__="20261225-1658";
+window.__APP_VERSION__="20261225-1700";
 /* ============ 种子数据（来自 Muse 空间 sha-men-xing-cheng，2026-12-22） ============ */
 const SEED = {
  members:[{id:1,name:"ajie"},{id:2,name:"leemin"},{id:3,name:"weeking"}],
@@ -1441,11 +1446,17 @@ function fabAdd(){
   else if(tab==="expense")editExpense(null);
   else if(tab==="task"){if(taskSection==="packing")editPacking(null);else if(taskSection==="shopping")editShopping(null);else if(taskSection==="tickets")editTicket(null);else editTask(null)}
 }
+function paintToTop(){
+  const b=$("#toTop");if(!b)return;
+  b.classList.toggle("show",tab==="trip"&&window.scrollY>600);
+}
+window.addEventListener("scroll",paintToTop,{passive:true});
 function paintFab(){
   const fab=$("#fab");if(!fab)return;
   const label=tab==="task"?({packing:"＋ 加行李",shopping:"＋ 加购物",tickets:"＋ 加票券"}[taskSection]||FAB.task):FAB[tab];
   fab.style.display=label?"block":"none";
   if(label)fab.textContent=label;
+  paintToTop();
 }
 function render(){
   renderMe();
