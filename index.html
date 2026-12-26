@@ -358,7 +358,7 @@ label{font-size:13px;color:var(--muted);font-weight:700}
 "use strict";
 /* App 版本：每次部署推送前必须改这个字符串（改成当时日期时间即可），
    自动更新检测靠它判断线上有没有新版；不改的话手机不会自动刷新。 */
-window.__APP_VERSION__="20261226-2140";
+window.__APP_VERSION__="20261226-2145";
 /* ============ 种子数据（来自 Muse 空间 sha-men-xing-cheng，2026-12-22） ============ */
 const SEED = {
  members:[{id:1,name:"ajie"},{id:2,name:"leemin"},{id:3,name:"weeking"}],
@@ -1197,8 +1197,8 @@ function expCard(e,focusId){
   const splitTxt=split.length>1?split.length+"人平分，每人 RM"+per.toFixed(2):"";
   const noteTxt=e.note?esc(e.note):esc(splitTxt);
   return "<div class='card tapcard' onclick='editExpense(\""+e.id+"\")' title='点开编辑'><div class='exphead'>"+(e.time?"<span class='extime'>"+esc(e.time)+"</span>":"")+"<span class='extitle'>"+esc(e.title)+"</span><span class='examt'>RM"+expMYR(e).toFixed(2)+"<small>约 ¥"+expCNY(e).toFixed(2)+"</small></span></div>"
-   +(focusId!=null?"<div class='focusline'>"+esc(mName(focusId))+"："+(String(e.payerId)===String(focusId)?"付了 RM"+expMYR(e).toFixed(2)+" · ":"")+(split.some(id=>String(id)===String(focusId))?"他那份 RM"+per.toFixed(2):"不分摊")+"</div>":"")
-   +"<div class='expmeta'><span class='payerchip' style='background:"+AVATAR_COLORS[Math.max(0,S.members.findIndex(m=>String(m.id)===String(e.payerId)))%AVATAR_COLORS.length]+"'>"+esc(mName(e.payerId))+" 付</span> 分给 "+split.map(mName).map(esc).join("、")+(e.category?" · "+esc(e.category):"")+(noteTxt?"<br>"+noteTxt:"")+byline(e)+"</div>"
+   +(focusId!=null?"<div class='focusline'>"+esc(mName(focusId))+"："+(String(e.payerId)===String(focusId)?"付了 RM"+expMYR(e).toFixed(2)+" · ":"")+(split.some(id=>String(id)===String(focusId))?"RM"+per.toFixed(2):"不分摊")+"</div>":"")
+   +"<div class='expmeta'><span class='payerchip' style='background:"+AVATAR_COLORS[Math.max(0,S.members.findIndex(m=>String(m.id)===String(e.payerId)))%AVATAR_COLORS.length]+"'>"+esc(mName(e.payerId))+" 付</span> 分给 "+split.map(mName).map(esc).join("、")+(noteTxt?"<br>"+noteTxt:"")+"</div>"
    +(e.image?"<img class='ph' src='"+esc(e.image)+"'>":"")
    +"</div>";
 }
@@ -1220,7 +1220,7 @@ function expenseHTML(){
   const rel=e=>!focusM||String(e.payerId)===String(focusM.id)||(e.split||[]).some(id=>String(id)===String(focusM.id));
   if(focusM){const fb=st.bal[focusM.id]||0;
     h+="<div class='expfilterbar'><b>"+esc(focusM.name)+" 的明细</b><button onclick='toggleExpFilter(\""+focusM.id+"\")'>看全部</button></div>"
-     +"<div class='daysum'><div class='daysum-top'><span>已付 RM"+(st.paid[focusM.id]||0).toFixed(2)+" · 应摊 RM"+(st.share[focusM.id]||0).toFixed(2)+"</span><span class='dstotal'>"+(fb>0.005?"应收 +":fb<-0.005?"应付 ":"已平 ")+"RM"+Math.abs(fb).toFixed(2)+"</span></div></div>";
+     +"<div class='daysum'><div class='daysum-top'><span>已付 RM"+(st.paid[focusM.id]||0).toFixed(2)+"</span><span class='dstotal'>"+(fb>0.005?"应收 +":fb<-0.005?"应付 ":"已平 ")+"RM"+Math.abs(fb).toFixed(2)+"</span></div></div>";
   }
   const preList=S.expenses.filter(e=>(Number(e.day)===0||e.category==="行前准备")&&rel(e)).sort((a,b)=>(a.time||"").localeCompare(b.time||""));
   if(preList.length){
@@ -1230,7 +1230,8 @@ function expenseHTML(){
      +preList.map(e=>expCard(e,focusM?focusM.id:null)).join("");
   }
   for(const d of DAYS){
-    const list=d.d===0?[]:S.expenses.filter(e=>Number(e.day)===d.d&&e.category!=="行前准备"&&rel(e)).sort((a,b)=>(a.time||"").localeCompare(b.time||""));
+    if(d.d===0)continue; // day=0 是行前准备，上面已分组，永不显示 Day 0
+    const list=S.expenses.filter(e=>Number(e.day)===d.d&&e.category!=="行前准备"&&rel(e)).sort((a,b)=>(a.time||"").localeCompare(b.time||""));
     if(!list.length)continue;
     const sub=list.reduce((s,e)=>s+expMYR(e),0);const subCNY=list.reduce((s,e)=>s+expCNY(e),0);
     const dst=settlement(list);
