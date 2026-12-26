@@ -238,7 +238,12 @@ label{font-size:13px;color:var(--muted);font-weight:700}
 .settle-rm{font-size:13px;color:rgba(255,255,255,.78);margin-left:8px;font-weight:600}
 .settle-count{margin-left:auto;background:rgba(255,255,255,.16);border-radius:99px;padding:4px 12px;font-size:12.5px;font-weight:700;white-space:nowrap}
 .settle-people{margin-top:14px;border-top:1px solid rgba(255,255,255,.18)}
-.prow{display:flex;align-items:center;gap:11px;padding:11px 0}
+.prow{display:flex;align-items:center;gap:11px;padding:11px 8px;margin:0 -8px;border-radius:14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.prow.sel{background:rgba(255,255,255,.16);outline:2px solid rgba(255,255,255,.55)}
+.expfilterbar{display:flex;align-items:center;gap:10px;margin:14px 0 4px}
+.expfilterbar b{font-size:16px}
+.expfilterbar button{margin-left:auto;border:0;border-radius:99px;padding:8px 16px;font-weight:700;background:#e8efff;color:#2456c8}
+.focusline{margin-top:6px;font-weight:700;color:#2456c8}
 .prow+.prow{border-top:1px solid rgba(255,255,255,.13)}
 .prow .who{min-width:0}
 .prow .who b{font-size:15.5px}
@@ -353,7 +358,7 @@ label{font-size:13px;color:var(--muted);font-weight:700}
 "use strict";
 /* App 版本：每次部署推送前必须改这个字符串（改成当时日期时间即可），
    自动更新检测靠它判断线上有没有新版；不改的话手机不会自动刷新。 */
-window.__APP_VERSION__="20261226-2120";
+window.__APP_VERSION__="20261226-2130";
 /* ============ 种子数据（来自 Muse 空间 sha-men-xing-cheng，2026-12-22） ============ */
 const SEED = {
  members:[{id:1,name:"ajie"},{id:2,name:"leemin"},{id:3,name:"weeking"}],
@@ -1186,16 +1191,19 @@ function settlement(list){
   return {bal,paid,share,lines,transfers};
 }
 const EXPENSE_CATS=["行前准备","餐饮","交通","门票","购物","住宿","其他"];
-function expCard(e){
+function expCard(e,focusId){
   const split=(e.split&&e.split.length?e.split:S.members.map(m=>m.id));
   const per=expMYR(e)/split.length;
   const splitTxt=split.length>1?split.length+"人平分，每人 RM"+per.toFixed(2):"";
   const noteTxt=e.note?esc(e.note):esc(splitTxt);
   return "<div class='card tapcard' onclick='editExpense(\""+e.id+"\")' title='点开编辑'><div class='exphead'>"+(e.time?"<span class='extime'>"+esc(e.time)+"</span>":"")+"<span class='extitle'>"+esc(e.title)+"</span><span class='examt'>RM"+expMYR(e).toFixed(2)+"<small>约 ¥"+expCNY(e).toFixed(2)+"</small></span></div>"
+   +(focusId!=null?"<div class='focusline'>"+esc(mName(focusId))+"："+(String(e.payerId)===String(focusId)?"付了 RM"+expMYR(e).toFixed(2)+" · ":"")+(split.some(id=>String(id)===String(focusId))?"他那份 RM"+per.toFixed(2):"不分摊")+"</div>":"")
    +"<div class='expmeta'><span class='payerchip' style='background:"+AVATAR_COLORS[Math.max(0,S.members.findIndex(m=>String(m.id)===String(e.payerId)))%AVATAR_COLORS.length]+"'>"+esc(mName(e.payerId))+" 付</span> 分给 "+split.map(mName).map(esc).join("、")+(e.category?" · "+esc(e.category):"")+(noteTxt?"<br>"+noteTxt:"")+byline(e)+"</div>"
    +(e.image?"<img class='ph' src='"+esc(e.image)+"'>":"")
    +"</div>";
 }
+let expFilterId=null;
+function toggleExpFilter(id){expFilterId=(expFilterId!=null&&String(expFilterId)===String(id))?null:id;const y=window.scrollY;render();window.scrollTo(0,y)}
 function expenseHTML(){
   const total=S.expenses.reduce((s,e)=>s+expMYR(e),0);const totalCNY=S.expenses.reduce((s,e)=>s+expCNY(e),0);
   const st=settlement();
@@ -1204,19 +1212,25 @@ function expenseHTML(){
    +"<div class='settle-top'><div><div class='settle-label'>总开销</div><span class='settle-total'>RM"+total.toFixed(2)+"</span><span class='settle-rm'>约 ¥"+totalCNY.toFixed(2)+"</span></div><span class='settle-count'>共 "+S.expenses.length+" 笔</span></div>"
    +"<div class='settle-people'>"+S.members.map(m=>{
       const b=st.bal[m.id]||0,recv=b>0.005,pay=b<-0.005;
-      return "<div class='prow'>"+avatarHTML(m,34)
-       +"<div class='who'><b>"+esc(m.name)+"</b><small>已付 RM"+(st.paid[m.id]||0).toFixed(2)+" · 应摊 RM"+(st.share[m.id]||0).toFixed(2)+"</small></div>"
+      return "<div class='prow"+(expFilterId!=null&&String(expFilterId)===String(m.id)?" sel":"")+"' onclick='toggleExpFilter(\""+m.id+"\")'>"+avatarHTML(m,34)
+       +"<div class='who'><b>"+esc(m.name)+" ›</b><small>已付 RM"+(st.paid[m.id]||0).toFixed(2)+" · 应摊 RM"+(st.share[m.id]||0).toFixed(2)+"</small></div>"
        +"<div class='net"+(recv?" recv":"")+"'><small>"+(recv?"应收":pay?"应付":"已平")+"</small><span class='amt'>"+(recv?"+":"")+"RM"+Math.abs(b).toFixed(2)+"</span><div class='settle-rm2'>约 ¥"+(S.rate?Math.abs(b)/S.rate:Math.abs(b)).toFixed(2)+"</div></div></div>";
     }).join("")+"</div></div>";
-  const preList=S.expenses.filter(e=>e.category==="行前准备").sort((a,b)=>(a.time||"").localeCompare(b.time||""));
+  const focusM=expFilterId!=null?S.members.find(m=>String(m.id)===String(expFilterId)):null;
+  const rel=e=>!focusM||String(e.payerId)===String(focusM.id)||(e.split||[]).some(id=>String(id)===String(focusM.id));
+  if(focusM){const fb=st.bal[focusM.id]||0;
+    h+="<div class='expfilterbar'><b>"+esc(focusM.name)+" 的明细</b><button onclick='toggleExpFilter(\""+focusM.id+"\")'>看全部</button></div>"
+     +"<div class='daysum'><div class='daysum-top'><span>已付 RM"+(st.paid[focusM.id]||0).toFixed(2)+" · 应摊 RM"+(st.share[focusM.id]||0).toFixed(2)+"</span><span class='dstotal'>"+(fb>0.005?"应收 +":fb<-0.005?"应付 ":"已平 ")+"RM"+Math.abs(fb).toFixed(2)+"</span></div></div>";
+  }
+  const preList=S.expenses.filter(e=>e.category==="行前准备"&&rel(e)).sort((a,b)=>(a.time||"").localeCompare(b.time||""));
   if(preList.length){
     const sub=preList.reduce((s,e)=>s+expMYR(e),0);const subCNY=preList.reduce((s,e)=>s+expCNY(e),0);
     h+="<h3>🧳 行前准备</h3>"
      +"<div class='daysum'><div class='daysum-top'><span>📊 行前准备小结 · "+preList.length+" 笔</span><span class='dstotal'>RM"+sub.toFixed(2)+"</span><span class='dsrm'>约 ¥"+subCNY.toFixed(2)+"</span></div></div>"
-     +preList.map(expCard).join("");
+     +preList.map(e=>expCard(e,focusM?focusM.id:null)).join("");
   }
   for(const d of DAYS){
-    const list=S.expenses.filter(e=>Number(e.day)===d.d&&e.category!=="行前准备").sort((a,b)=>(a.time||"").localeCompare(b.time||""));
+    const list=S.expenses.filter(e=>Number(e.day)===d.d&&e.category!=="行前准备"&&rel(e)).sort((a,b)=>(a.time||"").localeCompare(b.time||""));
     if(!list.length)continue;
     const sub=list.reduce((s,e)=>s+expMYR(e),0);const subCNY=list.reduce((s,e)=>s+expCNY(e),0);
     const dst=settlement(list);
@@ -1228,7 +1242,7 @@ function expenseHTML(){
          +"<span class='dsdetail'>已付 RM"+(dst.paid[m.id]||0).toFixed(2)+" · 应摊 RM"+(dst.share[m.id]||0).toFixed(2)+"</span>"
          +"<span class='dsnet"+(recv?" recv":"")+"'><small>"+(recv?"应收":pay?"应付":"已平")+"</small>"+(recv?"+":pay?"−":"")+"RM"+Math.abs(b).toFixed(2)+"</span></div>";
       }).join("")+"</div></div>"
-     +list.map(expCard).join("");
+     +list.map(e=>expCard(e,focusM?focusM.id:null)).join("");
   }
 
   return h;
