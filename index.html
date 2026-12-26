@@ -379,7 +379,7 @@ label{font-size:13px;color:var(--muted);font-weight:700}
 "use strict";
 /* App 版本：每次部署推送前必须改这个字符串（改成当时日期时间即可），
    自动更新检测靠它判断线上有没有新版；不改的话手机不会自动刷新。 */
-window.__APP_VERSION__="20261226-2134";
+window.__APP_VERSION__="20261226-2136";
 /* loading 动画：数据好了淡出；离线/卡住最多 6 秒也消失，不挡人 */
 let loadingHidden=false;
 function hideLoading(){if(loadingHidden)return;loadingHidden=true;const el=document.getElementById("loading");if(!el)return;el.classList.add("hide");setTimeout(()=>el.remove(),400)}
@@ -838,7 +838,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const mName=id=>(S.members.find(m=>String(m.id)===String(id))||{}).name||"?";
 const dayInfo=d=>DAYS.find(x=>x.d===Number(d))||DAYS[1];
 let syncState={kind:"",short:"",full:""};
-function paintSync(){const el=$("#syncTop");if(el){el.textContent=syncState.short;el.title=syncState.full||syncState.short;el.className="syncstat"+(syncState.kind==="err"?" err":"")}const d=$("#syncDay");if(d){d.textContent=syncState.short;d.title=syncState.full||syncState.short;d.className="syncstat"+(syncState.kind==="err"?" err":"")}}
+function paintSync(){const show=syncState.kind!=="ok";const el=$("#syncTop");if(el){el.textContent=show?syncState.short:"";el.style.display=show?"":"none";el.title=syncState.full||syncState.short;el.className="syncstat"+(syncState.kind==="err"?" err":"")}const d=$("#syncDay");if(d){d.textContent=show?syncState.short:"";d.style.display=show?"":"none";d.title=syncState.full||syncState.short;d.className="syncstat"+(syncState.kind==="err"?" err":"")}}
 function setSync(kind,short,full){syncState={kind:kind||"",short:short||"",full:full||short||""};paintSync()}
 const hm=()=>{const n=new Date();return String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0")}
 let toastTimer=null;
