@@ -243,7 +243,10 @@ label{font-size:13px;color:var(--muted);font-weight:700}
 .expfilterbar{display:flex;align-items:center;gap:10px;margin:14px 0 4px}
 .expfilterbar b{font-size:16px}
 .expfilterbar button{margin-left:auto;border:0;border-radius:99px;padding:8px 16px;font-weight:700;background:#e8efff;color:#2456c8}
-.focusline{margin-top:6px;font-weight:700;color:#2456c8}
+.focusline{margin-top:6px;font-weight:700;color:#2456c8;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.statustag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:800;color:#fff}
+.statustag.paid{background:#1a9e54}
+.statustag.due{background:#e8641b}
 .prow+.prow{border-top:1px solid rgba(255,255,255,.13)}
 .prow .who{min-width:0}
 .prow .who b{font-size:15.5px}
@@ -358,7 +361,7 @@ label{font-size:13px;color:var(--muted);font-weight:700}
 "use strict";
 /* App 版本：每次部署推送前必须改这个字符串（改成当时日期时间即可），
    自动更新检测靠它判断线上有没有新版；不改的话手机不会自动刷新。 */
-window.__APP_VERSION__="20261226-2150";
+window.__APP_VERSION__="20261226-2155";
 /* ============ 种子数据（来自 Muse 空间 sha-men-xing-cheng，2026-12-22） ============ */
 const SEED = {
  members:[{id:1,name:"ajie"},{id:2,name:"leemin"},{id:3,name:"weeking"}],
@@ -1197,7 +1200,7 @@ function expCard(e,focusId){
   const splitTxt=split.length>1?split.length+"人平分，每人 RM"+per.toFixed(2):"";
   const noteTxt=e.note?esc(e.note):esc(splitTxt);
   return "<div class='card tapcard' onclick='editExpense(\""+e.id+"\")' title='点开编辑'><div class='exphead'>"+(e.time?"<span class='extime'>"+esc(e.time)+"</span>":"")+"<span class='extitle'>"+esc(e.title)+"</span><span class='examt'>RM"+expMYR(e).toFixed(2)+"<small>约 ¥"+expCNY(e).toFixed(2)+"</small></span></div>"
-   +(focusId!=null?"<div class='focusline'>"+esc(mName(focusId))+"："+(String(e.payerId)===String(focusId)?"付了 RM"+expMYR(e).toFixed(2)+" · ":"")+(split.some(id=>String(id)===String(focusId))?"RM"+per.toFixed(2):"不分摊")+"</div>":"")
+   +(focusId!=null&&(String(e.payerId)===String(focusId)||split.some(id=>String(id)===String(focusId)))?"<div class='focusline'>"+esc(mName(focusId))+"："+(String(e.payerId)===String(focusId)?"<span class='statustag paid'>已付</span> RM"+expMYR(e).toFixed(2):"<span class='statustag due'>应付</span> RM"+per.toFixed(2))+"</div>":"")
    +"<div class='expmeta'><span class='payerchip' style='background:"+AVATAR_COLORS[Math.max(0,S.members.findIndex(m=>String(m.id)===String(e.payerId)))%AVATAR_COLORS.length]+"'>"+esc(mName(e.payerId))+" 付</span> 分给 "+split.map(mName).map(esc).join("、")+(noteTxt?"<br>"+noteTxt:"")+"</div>"
    +(e.image?"<img class='ph' src='"+esc(e.image)+"'>":"")
    +"</div>";
