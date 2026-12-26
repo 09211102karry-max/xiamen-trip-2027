@@ -379,7 +379,7 @@ label{font-size:13px;color:var(--muted);font-weight:700}
 "use strict";
 /* App 版本：每次部署推送前必须改这个字符串（改成当时日期时间即可），
    自动更新检测靠它判断线上有没有新版；不改的话手机不会自动刷新。 */
-window.__APP_VERSION__="20261226-2136";
+window.__APP_VERSION__="20261226-2137";
 /* loading 动画：数据好了淡出；离线/卡住最多 6 秒也消失，不挡人 */
 let loadingHidden=false;
 function hideLoading(){if(loadingHidden)return;loadingHidden=true;const el=document.getElementById("loading");if(!el)return;el.classList.add("hide");setTimeout(()=>el.remove(),400)}
@@ -1353,7 +1353,7 @@ function taskHTML(){
   const cd=t=>{
     const doneBy=taskDoneBy(t);
     if(mineDone(t))return "已完成";
-    const due=new Date(t.dueAt);if(isNaN(due))return doneBy.length+"/"+S.members.length+" 已完成";
+    const due=new Date(t.dueAt);if(isNaN(due))return "";
     const days=Math.ceil((due-now)/86400000);
     if(days<0)return "⚠️ 已过期 "+(-days)+" 天";
     if(days===0)return "🔥 就是今天";
@@ -1370,12 +1370,12 @@ function taskHTML(){
      +noteHTML(t.note,"task:"+t.id)
      +"<div class='taskfoot'>"
      +(doneMembers.length?"<span class='taskstack'>"+doneMembers.map(m=>"<span class='stk' title='"+esc(m.name)+" 已完成'>"+avatarHTML(m)+"<i>✓</i></span>").join("")+"</span>":"")
-     +"<span class='taskprogress'>"+doneBy.length+"/"+S.members.length+" 已完成</span></div>"
+     +"</div>"
      +"</div></div>";
   };
   return "<p class='pagesub'>抢票和提前要办的事 · 点左边勾选框打勾，不影响其他人</p>"
    +(openTasks.length?openTasks.map(card).join(""):"<p class='muted'>你的任务都完成了 🎉</p>")
-   +(doneTasks.length?"<button class='ghost' style='width:100%;margin:14px 0 10px' onclick='showDoneTasks=!showDoneTasks;render()'>"+(showDoneTasks?"▾":"▸")+" 已完成（"+doneTasks.length+"）</button>"
+   +(doneTasks.length?"<button class='ghost' style='width:100%;margin:14px 0 10px' onclick='showDoneTasks=!showDoneTasks;render()'>"+(showDoneTasks?"▾":"▸")+" 已完成</button>"
      +(showDoneTasks?doneTasks.map(card).join(""):""):"")
 ;
 }
@@ -1387,7 +1387,7 @@ function toggleTaskPerson(id,memberId){
   if(i>=0)doneBy.splice(i,1);else doneBy.push(me().id);
   t.doneBy=doneBy;t.done=S.members.length>0&&doneBy.length>=S.members.length;
   stamp(t);mutate();
-  toast(i>=0?"已取消你的完成":"你完成了 ✓（"+doneBy.length+"/"+S.members.length+"）");
+  toast(i>=0?"已取消你的完成":"你完成了 ✓");
 }
 function toggleTask(id){toggleTaskPerson(id,meId)}
 function delTask(id){const t=S.tasks.find(x=>x.id===id);if(!t)return;confirmDel(t.title,()=>{S.tasks=S.tasks.filter(x=>x.id!==id);closeModal();mutate();toast("任务已删除")})}
