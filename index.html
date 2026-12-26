@@ -342,9 +342,22 @@ label{font-size:13px;color:var(--muted);font-weight:700}
 #toast{position:fixed;left:50%;bottom:calc(148px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(16px);background:#16283f;color:#fff;border-radius:99px;padding:11px 18px;font-size:14px;font-weight:700;z-index:200;opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center;box-shadow:0 10px 28px rgba(0,0,0,.3)}
 #toast.show{opacity:1;transform:translateX(-50%)}
 @keyframes flashrow{0%,55%{box-shadow:0 0 0 3px var(--coral)}100%{box-shadow:none}}
+/* 启动/更新 loading：小飞机+圆点，蓝白主题 */
+#loading{position:fixed;inset:0;z-index:300;background:linear-gradient(180deg,#eaf3fe,var(--bg));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .35s ease}
+#loading.hide{opacity:0;pointer-events:none}
+#loading .plane{font-size:44px;line-height:1;animation:planefly 1.6s ease-in-out infinite}
+@keyframes planefly{0%,100%{transform:translate(-14px,4px) rotate(-6deg)}50%{transform:translate(14px,-8px) rotate(6deg)}}
+#loading .dots{display:flex;gap:7px}
+#loading .dots i{width:9px;height:9px;border-radius:50%;background:var(--teal2);animation:dotbounce 1s ease-in-out infinite}
+#loading .dots i:nth-child(2){animation-delay:.15s;background:var(--teal)}
+#loading .dots i:nth-child(3){animation-delay:.3s;background:#f6c945}
+@keyframes dotbounce{0%,100%{transform:translateY(0);opacity:.55}50%{transform:translateY(-7px);opacity:1}}
+#loading .ltxt{color:var(--muted);font-size:14px;font-weight:700;letter-spacing:1px}
+@media (prefers-color-scheme:dark){#loading{background:linear-gradient(180deg,#0d2138,var(--bg))}}
 </style>
 </head>
 <body>
+<div id="loading" aria-hidden="true"><div class="plane">✈️</div><div class="dots"><i></i><i></i><i></i></div><div class="ltxt" id="loadingTxt">正在加载…</div></div>
 <div id="gate"><div class="box"><div class="gatehero"></div><h2 style="margin:0 0 4px">厦门行程</h2><p class="muted">输入三个人约定的口令</p>
 <input id="pass" type="password" placeholder="口令" autocomplete="off" oninput="checkPass()" onkeydown="if(event.key==='Enter')tryPass()">
 <button id="passBtn" class="primary" style="width:100%" onclick="tryPass()" disabled>进入</button><p id="passerr" style="color:var(--red);font-size:13px"></p></div></div>
@@ -366,7 +379,12 @@ label{font-size:13px;color:var(--muted);font-weight:700}
 "use strict";
 /* App 版本：每次部署推送前必须改这个字符串（改成当时日期时间即可），
    自动更新检测靠它判断线上有没有新版；不改的话手机不会自动刷新。 */
-window.__APP_VERSION__="20261226-2220";
+window.__APP_VERSION__="20261226-2134";
+/* loading 动画：数据好了淡出；离线/卡住最多 6 秒也消失，不挡人 */
+let loadingHidden=false;
+function hideLoading(){if(loadingHidden)return;loadingHidden=true;const el=document.getElementById("loading");if(!el)return;el.classList.add("hide");setTimeout(()=>el.remove(),400)}
+function showLoading(txt){loadingHidden=false;let el=document.getElementById("loading");if(!el){el=document.createElement("div");el.id="loading";el.innerHTML='<div class="plane">✈️</div><div class="dots"><i></i><i></i><i></i></div><div class="ltxt" id="loadingTxt"></div>';document.body.appendChild(el)}el.classList.remove("hide");const t=document.getElementById("loadingTxt");if(t)t.textContent=txt||"正在加载…";setTimeout(hideLoading,6000)}
+setTimeout(hideLoading,6000);
 /* ============ 种子数据（来自 Muse 空间 sha-men-xing-cheng，2026-12-22） ============ */
 const SEED = {
  members:[{id:1,name:"ajie"},{id:2,name:"leemin"},{id:3,name:"weeking"}],
@@ -1621,11 +1639,11 @@ async function boot(){
   await initData();
   if(meId&&!me()){meId=null;storeDel("xiamen-me-id")}else if(meId){storeSet("xiamen-me-id",meId);keepStorage()} // 身份有效就续存，刷新重开不重选
   const restoreY=restoreUIState();
-  render();loadWeather();
+  render();loadWeather();hideLoading();
   if(restoreY>0){requestAnimationFrame(()=>window.scrollTo(0,restoreY));setTimeout(()=>window.scrollTo(0,restoreY),120)}
   if(!me())showWho(false); // 输完口令/记住口令后，没选过身份就先选
 }
-if(gateCheck())boot();
+if(gateCheck())boot();else hideLoading();
 document.getElementById("modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal()});
 
 /* ============ 自动更新：部署新版后自动 load，不用手动刷新 ============ */
@@ -1649,8 +1667,8 @@ function applyUpdate(ver){
   }
   pendingUpdateVer=null;
   sessionStorage.setItem("xiamen-updated-to",ver);
-  toast("有新版本，正在更新…");
-  setTimeout(()=>location.reload(),900); // 身份/口令在 localStorage，刷新后保留不重登
+  showLoading("有新版本，正在更新…");
+  setTimeout(()=>location.reload(),800); // 身份/口令在 localStorage，刷新后保留不重登
 }
 async function checkForUpdate(){
   if(location.protocol==="file:")return; // 本地文件预览不检测
