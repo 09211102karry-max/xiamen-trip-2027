@@ -358,7 +358,7 @@ label{font-size:13px;color:var(--muted);font-weight:700}
 "use strict";
 /* App 版本：每次部署推送前必须改这个字符串（改成当时日期时间即可），
    自动更新检测靠它判断线上有没有新版；不改的话手机不会自动刷新。 */
-window.__APP_VERSION__="20261226-2145";
+window.__APP_VERSION__="20261226-2150";
 /* ============ 种子数据（来自 Muse 空间 sha-men-xing-cheng，2026-12-22） ============ */
 const SEED = {
  members:[{id:1,name:"ajie"},{id:2,name:"leemin"},{id:3,name:"weeking"}],
@@ -1220,7 +1220,7 @@ function expenseHTML(){
   const rel=e=>!focusM||String(e.payerId)===String(focusM.id)||(e.split||[]).some(id=>String(id)===String(focusM.id));
   if(focusM){const fb=st.bal[focusM.id]||0;
     h+="<div class='expfilterbar'><b>"+esc(focusM.name)+" 的明细</b><button onclick='toggleExpFilter(\""+focusM.id+"\")'>看全部</button></div>"
-     +"<div class='daysum'><div class='daysum-top'><span>已付 RM"+(st.paid[focusM.id]||0).toFixed(2)+"</span><span class='dstotal'>"+(fb>0.005?"应收 +":fb<-0.005?"应付 ":"已平 ")+"RM"+Math.abs(fb).toFixed(2)+"</span></div></div>";
+     +"<div class='daysum'><div class='daysum-top'><span>应摊 RM"+(st.share[focusM.id]||0).toFixed(2)+"</span><span class='dstotal'>"+(fb>0.005?"应收 +":fb<-0.005?"应付 ":"已平 ")+"RM"+Math.abs(fb).toFixed(2)+"</span></div></div>";
   }
   const preList=S.expenses.filter(e=>(Number(e.day)===0||e.category==="行前准备")&&rel(e)).sort((a,b)=>(a.time||"").localeCompare(b.time||""));
   if(preList.length){
