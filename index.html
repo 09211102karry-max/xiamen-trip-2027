@@ -351,7 +351,7 @@ label{font-size:13px;color:var(--muted);font-weight:700}
 "use strict";
 /* App 版本：每次部署推送前必须改这个字符串（改成当时日期时间即可），
    自动更新检测靠它判断线上有没有新版；不改的话手机不会自动刷新。 */
-window.__APP_VERSION__="20261226-2045";
+window.__APP_VERSION__="20261226-2106";
 /* ============ 种子数据（来自 Muse 空间 sha-men-xing-cheng，2026-12-22） ============ */
 const SEED = {
  members:[{id:1,name:"ajie"},{id:2,name:"leemin"},{id:3,name:"weeking"}],
@@ -1179,6 +1179,13 @@ function settlement(list){
   }
   return {bal,paid,share,lines,transfers};
 }
+const EXPENSE_CATS=["行前准备","餐饮","交通","门票","购物","住宿","其他"];
+function expCard(e){
+  return "<div class='card tapcard' onclick='editExpense(\""+e.id+"\")' title='点开编辑'><div class='exphead'>"+(e.time?"<span class='extime'>"+esc(e.time)+"</span>":"")+"<span class='extitle'>"+esc(e.title)+"</span><span class='examt'>¥"+Number(e.amount).toFixed(2)+"</span></div>"
+   +"<div class='expmeta'><span class='payerchip' style='background:"+AVATAR_COLORS[Math.max(0,S.members.findIndex(m=>String(m.id)===String(e.payerId)))%AVATAR_COLORS.length]+"'>"+esc(mName(e.payerId))+" 付</span> 分给 "+(e.split&&e.split.length?e.split:S.members.map(m=>m.id)).map(mName).map(esc).join("、")+(e.category?" · "+esc(e.category):"")+(e.note?"<br>"+esc(e.note):"")+byline(e)+"</div>"
+   +(e.image?"<img class='ph' src='"+esc(e.image)+"'>":"")
+   +"</div>";
+}
 function expenseHTML(){
   const total=S.expenses.reduce((s,e)=>s+Number(e.amount||0),0);
   const st=settlement();
@@ -1191,8 +1198,15 @@ function expenseHTML(){
        +"<div class='who'><b>"+esc(m.name)+"</b><small>已付 ¥"+(st.paid[m.id]||0).toFixed(2)+" · 应摊 ¥"+(st.share[m.id]||0).toFixed(2)+"</small></div>"
        +"<div class='net"+(recv?" recv":"")+"'><small>"+(recv?"应收":pay?"应付":"已平")+"</small><span class='amt'>"+(recv?"+":"")+"¥"+Math.abs(b).toFixed(2)+"</span></div></div>";
     }).join("")+"</div></div>";
+  const preList=S.expenses.filter(e=>e.category==="行前准备").sort((a,b)=>(a.time||"").localeCompare(b.time||""));
+  if(preList.length){
+    const sub=preList.reduce((s,e)=>s+Number(e.amount||0),0);
+    h+="<h3>🧳 行前准备</h3>"
+     +"<div class='daysum'><div class='daysum-top'><span>📊 行前准备小结 · "+preList.length+" 笔</span><span class='dstotal'>¥"+sub.toFixed(2)+"</span><span class='dsrm'>约 RM"+(sub*S.rate).toFixed(2)+"</span></div></div>"
+     +preList.map(expCard).join("");
+  }
   for(const d of DAYS){
-    const list=S.expenses.filter(e=>Number(e.day)===d.d).sort((a,b)=>(a.time||"").localeCompare(b.time||""));
+    const list=S.expenses.filter(e=>Number(e.day)===d.d&&e.category!=="行前准备").sort((a,b)=>(a.time||"").localeCompare(b.time||""));
     if(!list.length)continue;
     const sub=list.reduce((s,e)=>s+Number(e.amount||0),0);
     const dst=settlement(list);
@@ -1204,29 +1218,27 @@ function expenseHTML(){
          +"<span class='dsdetail'>已付 ¥"+(dst.paid[m.id]||0).toFixed(2)+" · 应摊 ¥"+(dst.share[m.id]||0).toFixed(2)+"</span>"
          +"<span class='dsnet"+(recv?" recv":"")+"'><small>"+(recv?"应收":pay?"应付":"已平")+"</small>"+(recv?"+":pay?"−":"")+"¥"+Math.abs(b).toFixed(2)+"</span></div>";
       }).join("")+"</div></div>"
-     +list.map(e=>"<div class='card tapcard' onclick='editExpense(\""+e.id+"\")' title='点开编辑'><div class='exphead'>"+(e.time?"<span class='extime'>"+esc(e.time)+"</span>":"")+"<span class='extitle'>"+esc(e.title)+"</span><span class='examt'>¥"+Number(e.amount).toFixed(2)+"</span></div>"
-       +"<div class='expmeta'><span class='payerchip' style='background:"+AVATAR_COLORS[Math.max(0,S.members.findIndex(m=>String(m.id)===String(e.payerId)))%AVATAR_COLORS.length]+"'>"+esc(mName(e.payerId))+" 付</span> 分给 "+(e.split&&e.split.length?e.split:S.members.map(m=>m.id)).map(mName).map(esc).join("、")+(e.note?"<br>"+esc(e.note):"")+byline(e)+"</div>"
-       +(e.image?"<img class='ph' src='"+esc(e.image)+"'>":"")
-       +"</div>").join("");
+     +list.map(expCard).join("");
   }
 
   return h;
 }
 function editExpense(id){
   const now=new Date();
-  const e=id?S.expenses.find(x=>x.id===id):{day:curDay,time:String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0"),title:"",amount:"",payerId:meId||S.members[0].id,split:S.members.map(m=>m.id),note:"",image:""};
+  const e=id?S.expenses.find(x=>x.id===id):{day:curDay,time:String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0"),title:"",amount:"",payerId:meId||S.members[0].id,split:S.members.map(m=>m.id),category:"其他",note:"",image:""};
   openForm(id?"编辑开销":"记一笔开销",[
-    {key:"day",label:"哪一天",type:"select",value:e.day,options:DAYS.map(d=>({v:d.d,t:"Day "+d.d+" · "+d.label+" "+d.lunar}))},
+    {key:"day",label:"哪一天",type:"select",value:e.day,options:[{v:0,t:"行前准备（出发前）"},...DAYS.filter(d=>d.d>0).map(d=>({v:d.d,t:"Day "+d.d+" · "+d.label+" "+d.lunar}))]},
     {key:"time",label:"时间",type:"time",value:e.time},
     {key:"title",label:"项目（如：滴滴去码头）",value:e.title},
     {key:"amount",label:"金额（人民币 ¥）",type:"number",step:"0.01",value:e.amount},
+    {key:"category",label:"分类",type:"select",value:e.category||"其他",options:[...new Set([...EXPENSE_CATS,e.category].filter(Boolean))].map(c=>({v:c,t:c}))},
     {key:"payerId",label:"谁付的",type:"select",value:e.payerId,options:S.members.map(m=>({v:m.id,t:m.name}))},
     {key:"split",label:"分摊给谁（付款人也算一份）",type:"checks",value:(e.split||[]).filter(id=>String(id)!==String(e.payerId)),options:S.members.filter(m=>String(m.id)!==String(e.payerId)).map(m=>({v:m.id,t:m.name}))},
     {key:"note",label:"备注",value:e.note},
     {key:"image",label:"收据照片",type:"image",value:e.image||""}
   ],v=>{
     if(!v.title.trim()||!(Number(v.amount)>0)){toast("项目和金额都要填，金额要大于 0");return false}
-    const obj={day:Number(v.day),time:v.time,title:v.title.trim(),amount:Number(v.amount),payerId:v.payerId,split:[v.payerId,...(v.split||[]).filter(id=>String(id)!==String(v.payerId))],note:v.note,image:v.image||""};
+    const obj={day:Number(v.day),time:v.time,title:v.title.trim(),amount:Number(v.amount),category:v.category||"其他",payerId:v.payerId,split:[v.payerId,...(v.split||[]).filter(id=>String(id)!==String(v.payerId))],note:v.note,image:v.image||""};
     if(id)Object.assign(e,stamp(obj));else S.expenses.push(stamp(Object.assign({id:uid()},obj)));
     mutate();
   },id?{actions:[{label:"删除",cls:"danger",onclick:"delExpense(\""+id+"\")"}]}:null);
