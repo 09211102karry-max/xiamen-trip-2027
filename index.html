@@ -271,6 +271,7 @@ label{font-size:13px;color:var(--muted);font-weight:700}
 .settle-done{font-size:15px;font-weight:700;padding:2px 0}
 /* 每日小结：浅蓝条，三人已付/应摊/净额 */
 .daysum{background:var(--mist);border:1px solid var(--line);border-radius:18px;padding:11px 14px;margin:8px 0 4px}
+.daysum.plain{background:transparent;border:none;border-radius:0;padding:2px 2px;margin:4px 0}
 .daysum-top{display:flex;align-items:baseline;gap:8px;font-size:13px;font-weight:800;color:var(--teal)}
 .daysum-top .dstotal{margin-left:auto;font-size:16px;color:var(--ink)}
 .daysum-top .dsrm{font-size:12px;font-weight:600;color:var(--muted)}
@@ -366,7 +367,7 @@ label{font-size:13px;color:var(--muted);font-weight:700}
 "use strict";
 /* App 版本：每次部署推送前必须改这个字符串（改成当时日期时间即可），
    自动更新检测靠它判断线上有没有新版；不改的话手机不会自动刷新。 */
-window.__APP_VERSION__="20261226-2200";
+window.__APP_VERSION__="20261226-2205";
 /* ============ 种子数据（来自 Muse 空间 sha-men-xing-cheng，2026-12-22） ============ */
 const SEED = {
  members:[{id:1,name:"ajie"},{id:2,name:"leemin"},{id:3,name:"weeking"}],
@@ -1242,13 +1243,13 @@ function expenseHTML(){
   const rel=e=>!focusM||String(e.payerId)===String(focusM.id)||(e.split||[]).some(id=>String(id)===String(focusM.id));
   if(focusM){const fb=st.bal[focusM.id]||0;
     h+="<div class='expfilterbar'><b>"+esc(focusM.name)+" 的明细</b><button onclick='toggleExpFilter(\""+focusM.id+"\")'>看全部</button></div>"
-     +"<div class='daysum'><div class='daysum-top'><span>应摊 RM"+(st.share[focusM.id]||0).toFixed(2)+"</span><span class='dstotal'>"+(fb>0.005?"应收 +":fb<-0.005?"应付 ":"已平 ")+"RM"+Math.abs(fb).toFixed(2)+"</span></div></div>";
+     +"<div class='daysum plain'><div class='daysum-top'><span>应摊 RM"+(st.share[focusM.id]||0).toFixed(2)+"</span><span class='dstotal'>"+(fb>0.005?"应收 +":fb<-0.005?"应付 ":"已平 ")+"RM"+Math.abs(fb).toFixed(2)+"</span></div></div>";
   }
   const preList=S.expenses.filter(e=>(Number(e.day)===0||e.category==="行前准备")&&rel(e)).sort((a,b)=>(a.time||"").localeCompare(b.time||""));
   if(preList.length){
     const sub=preList.reduce((s,e)=>s+expMYR(e),0);const subCNY=preList.reduce((s,e)=>s+expCNY(e),0);
     h+="<h3>🧳 行前准备</h3>"
-     +"<div class='daysum'><div class='daysum-top'><span>📊 行前准备小结 · "+preList.length+" 笔</span><span class='dstotal'>RM"+sub.toFixed(2)+"</span><span class='dsrm'>约 ¥"+subCNY.toFixed(2)+"</span></div></div>"
+     +"<div class='daysum plain'><div class='daysum-top'><span>📊 行前准备小结 · "+preList.length+" 笔</span><span class='dstotal'>RM"+sub.toFixed(2)+"</span><span class='dsrm'>约 ¥"+subCNY.toFixed(2)+"</span></div></div>"
      +preList.map(e=>expCard(e,focusM?focusM.id:null)).join("");
   }
   for(const d of DAYS){
