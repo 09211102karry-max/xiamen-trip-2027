@@ -358,7 +358,7 @@ label{font-size:13px;color:var(--muted);font-weight:700}
 "use strict";
 /* App 版本：每次部署推送前必须改这个字符串（改成当时日期时间即可），
    自动更新检测靠它判断线上有没有新版；不改的话手机不会自动刷新。 */
-window.__APP_VERSION__="20261226-2130";
+window.__APP_VERSION__="20261226-2140";
 /* ============ 种子数据（来自 Muse 空间 sha-men-xing-cheng，2026-12-22） ============ */
 const SEED = {
  members:[{id:1,name:"ajie"},{id:2,name:"leemin"},{id:3,name:"weeking"}],
@@ -1089,7 +1089,7 @@ function editItem(id){
     {key:"image",label:"图片",type:"image",value:it.image||""}
   ],v=>{
     if(!v.title.trim()){toast("先填标题再保存");return false}
-    const obj={day:Number(v.day),startTime:v.startTime,endTime:v.endTime,title:v.title.trim(),note:v.note,image:v.image||""};
+    const obj={day:(Number(v.day)===0||v.category==="行前准备")?0:Number(v.day),startTime:v.startTime,endTime:v.endTime,title:v.title.trim(),note:v.note,image:v.image||""};
     if(id)Object.assign(it,stamp(obj));else S.items.push(stamp(Object.assign({id:uid(),done:false},obj)));
     curDay=obj.day;centerDayPill=true;mutate();
   },id?{actions:[{label:"删除",cls:"danger",onclick:"delItem(\""+id+"\")"}]}:null);
@@ -1222,7 +1222,7 @@ function expenseHTML(){
     h+="<div class='expfilterbar'><b>"+esc(focusM.name)+" 的明细</b><button onclick='toggleExpFilter(\""+focusM.id+"\")'>看全部</button></div>"
      +"<div class='daysum'><div class='daysum-top'><span>已付 RM"+(st.paid[focusM.id]||0).toFixed(2)+" · 应摊 RM"+(st.share[focusM.id]||0).toFixed(2)+"</span><span class='dstotal'>"+(fb>0.005?"应收 +":fb<-0.005?"应付 ":"已平 ")+"RM"+Math.abs(fb).toFixed(2)+"</span></div></div>";
   }
-  const preList=S.expenses.filter(e=>e.category==="行前准备"&&rel(e)).sort((a,b)=>(a.time||"").localeCompare(b.time||""));
+  const preList=S.expenses.filter(e=>(Number(e.day)===0||e.category==="行前准备")&&rel(e)).sort((a,b)=>(a.time||"").localeCompare(b.time||""));
   if(preList.length){
     const sub=preList.reduce((s,e)=>s+expMYR(e),0);const subCNY=preList.reduce((s,e)=>s+expCNY(e),0);
     h+="<h3>🧳 行前准备</h3>"
@@ -1230,7 +1230,7 @@ function expenseHTML(){
      +preList.map(e=>expCard(e,focusM?focusM.id:null)).join("");
   }
   for(const d of DAYS){
-    const list=S.expenses.filter(e=>Number(e.day)===d.d&&e.category!=="行前准备"&&rel(e)).sort((a,b)=>(a.time||"").localeCompare(b.time||""));
+    const list=d.d===0?[]:S.expenses.filter(e=>Number(e.day)===d.d&&e.category!=="行前准备"&&rel(e)).sort((a,b)=>(a.time||"").localeCompare(b.time||""));
     if(!list.length)continue;
     const sub=list.reduce((s,e)=>s+expMYR(e),0);const subCNY=list.reduce((s,e)=>s+expCNY(e),0);
     const dst=settlement(list);
@@ -1251,7 +1251,7 @@ function editExpense(id){
   const now=new Date();
   const e=id?S.expenses.find(x=>x.id===id):{day:curDay,time:String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0"),title:"",amount:"",payerId:meId||S.members[0].id,split:S.members.map(m=>m.id),category:"其他",currency:curDay===0?"MYR":"CNY",note:"",image:""};
   openForm(id?"编辑开销":"记一笔开销",[
-    {key:"day",label:"哪一天",type:"select",value:e.day,options:[{v:0,t:"行前准备（出发前）"},...DAYS.filter(d=>d.d>0).map(d=>({v:d.d,t:"Day "+d.d+" · "+d.label+" "+d.lunar}))]},
+    {key:"day",label:"哪一天",type:"select",value:(Number(e.day)===0||e.category==="行前准备")?0:e.day,options:[{v:0,t:"行前准备（出发前）"},...DAYS.filter(d=>d.d>0).map(d=>({v:d.d,t:"Day "+d.d+" · "+d.label+" "+d.lunar}))]},
     {key:"time",label:"时间",type:"time",value:e.time},
     {key:"title",label:"项目（如：滴滴去码头）",value:e.title},
     {key:"currency",label:"币种",type:"select",value:expCurrency(e),options:[{v:"MYR",t:"马币 RM"},{v:"CNY",t:"人民币 ¥"}]},
@@ -1266,7 +1266,7 @@ function editExpense(id){
     const splitIds=(v.split||[]).map(id=>{const m=S.members.find(m=>String(m.id)===String(id));return m?m.id:id});
     if(!splitIds.length){toast("至少勾一个人分摊");return false}
     const payerM=S.members.find(m=>String(m.id)===String(v.payerId));
-    const obj={day:Number(v.day),time:v.time,title:v.title.trim(),amount:Number(v.amount),currency:v.currency==="MYR"?"MYR":"CNY",category:v.category||"其他",payerId:payerM?payerM.id:v.payerId,split:splitIds,note:v.note,image:v.image||""};
+    const obj={day:(Number(v.day)===0||v.category==="行前准备")?0:Number(v.day),time:v.time,title:v.title.trim(),amount:Number(v.amount),currency:v.currency==="MYR"?"MYR":"CNY",category:(Number(v.day)===0||v.category==="行前准备")?"行前准备":(v.category||"其他"),payerId:payerM?payerM.id:v.payerId,split:splitIds,note:v.note,image:v.image||""};
     if(id)Object.assign(e,stamp(obj));else S.expenses.push(stamp(Object.assign({id:uid()},obj)));
     mutate();
   },id?{actions:[{label:"删除",cls:"danger",onclick:"delExpense(\""+id+"\")"}]}:null);
