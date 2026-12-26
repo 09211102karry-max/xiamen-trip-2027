@@ -247,6 +247,11 @@ label{font-size:13px;color:var(--muted);font-weight:700}
 .statustag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:800;color:#fff}
 .statustag.paid{background:#1a9e54}
 .statustag.due{background:#e8641b}
+.pairlist{margin-top:12px;border-top:1px solid rgba(255,255,255,.18);padding-top:10px}
+.pairlist .ptitle{font-size:13px;font-weight:800;color:rgba(255,255,255,.75);margin-bottom:6px}
+.pairrow{display:flex;justify-content:space-between;gap:10px;padding:5px 8px;margin:0 -8px;border-radius:10px;font-size:14.5px}
+.pairrow.mine{background:rgba(255,255,255,.16);font-weight:800}
+.pairrow .pamt{font-weight:800;white-space:nowrap}
 .prow+.prow{border-top:1px solid rgba(255,255,255,.13)}
 .prow .who{min-width:0}
 .prow .who b{font-size:15.5px}
@@ -361,7 +366,7 @@ label{font-size:13px;color:var(--muted);font-weight:700}
 "use strict";
 /* App 版本：每次部署推送前必须改这个字符串（改成当时日期时间即可），
    自动更新检测靠它判断线上有没有新版；不改的话手机不会自动刷新。 */
-window.__APP_VERSION__="20261226-2155";
+window.__APP_VERSION__="20261226-2200";
 /* ============ 种子数据（来自 Muse 空间 sha-men-xing-cheng，2026-12-22） ============ */
 const SEED = {
  members:[{id:1,name:"ajie"},{id:2,name:"leemin"},{id:3,name:"weeking"}],
@@ -1173,13 +1178,21 @@ function expCurrency(e){return e&&e.currency==="MYR"?"MYR":"CNY"}
 function expMYR(e){const a=Number(e.amount||0);return expCurrency(e)==="MYR"?a:a*S.rate}
 function expCNY(e){const a=Number(e.amount||0);return expCurrency(e)==="MYR"?(S.rate?a/S.rate:a):a}
 function settlement(list){
-  const bal={},paid={},share={};S.members.forEach(m=>{bal[m.id]=0;paid[m.id]=0;share[m.id]=0});
+  const bal={},paid={},share={},owe={};S.members.forEach(m=>{bal[m.id]=0;paid[m.id]=0;share[m.id]=0});
   for(const e of (list||S.expenses)){
     const split=(e.split&&e.split.length?e.split:S.members.map(m=>m.id));
     const amt=expMYR(e);
     bal[e.payerId]=(bal[e.payerId]||0)+amt;
     paid[e.payerId]=(paid[e.payerId]||0)+amt;
-    split.forEach(id=>{bal[id]=(bal[id]||0)-amt/split.length;share[id]=(share[id]||0)+amt/split.length});
+    split.forEach(id=>{bal[id]=(bal[id]||0)-amt/split.length;share[id]=(share[id]||0)+amt/split.length;
+      if(String(id)!==String(e.payerId)){const k=id+">"+e.payerId;owe[k]=(owe[k]||0)+amt/split.length}});
+  }
+  const pairs=[];
+  for(let a=0;a<S.members.length;a++)for(let b=a+1;b<S.members.length;b++){
+    const A=S.members[a],B=S.members[b];
+    const net=(owe[A.id+">"+B.id]||0)-(owe[B.id+">"+A.id]||0);
+    if(net>0.005)pairs.push({from:A.id,to:B.id,amt:net});
+    else if(net<-0.005)pairs.push({from:B.id,to:A.id,amt:-net});
   }
   const debtors=S.members.filter(m=>bal[m.id]<-0.005).map(m=>({id:m.id,amt:-bal[m.id]}));
   const creditors=S.members.filter(m=>bal[m.id]>0.005).map(m=>({id:m.id,amt:bal[m.id]}));
@@ -1191,7 +1204,7 @@ function settlement(list){
     debtors[i].amt-=pay;creditors[j].amt-=pay;
     if(debtors[i].amt<0.005)i++;if(creditors[j].amt<0.005)j++;
   }
-  return {bal,paid,share,lines,transfers};
+  return {bal,paid,share,lines,transfers,pairs};
 }
 const EXPENSE_CATS=["行前准备","餐饮","交通","门票","购物","住宿","其他"];
 function expCard(e,focusId){
@@ -1218,7 +1231,13 @@ function expenseHTML(){
       return "<div class='prow"+(expFilterId!=null&&String(expFilterId)===String(m.id)?" sel":"")+"' onclick='toggleExpFilter(\""+m.id+"\")'>"+avatarHTML(m,34)
        +"<div class='who'><b>"+esc(m.name)+" ›</b><small>已付 RM"+(st.paid[m.id]||0).toFixed(2)+" · 应摊 RM"+(st.share[m.id]||0).toFixed(2)+"</small></div>"
        +"<div class='net"+(recv?" recv":"")+"'><small>"+(recv?"应收":pay?"应付":"已平")+"</small><span class='amt'>"+(recv?"+":"")+"RM"+Math.abs(b).toFixed(2)+"</span><div class='settle-rm2'>约 ¥"+(S.rate?Math.abs(b)/S.rate:Math.abs(b)).toFixed(2)+"</div></div></div>";
-    }).join("")+"</div></div>";
+    }).join("")+"</div>"
+   +(st.pairs&&st.pairs.length?"<div class='pairlist'><div class='ptitle'>谁给谁</div>"+st.pairs.map(p=>{
+      const mine=meId!=null&&(String(p.from)===String(meId)||String(p.to)===String(meId));
+      const nm=id=>esc(mName(id))+(meId!=null&&String(id)===String(meId)?"（我）":"");
+      return "<div class='pairrow"+(mine?" mine":"")+"'><span>"+nm(p.from)+" 给 "+nm(p.to)+"</span><span class='pamt'>RM"+p.amt.toFixed(2)+"</span></div>";
+    }).join("")+"</div>":"")
+   +"</div>";
   const focusM=expFilterId!=null?S.members.find(m=>String(m.id)===String(expFilterId)):null;
   const rel=e=>!focusM||String(e.payerId)===String(focusM.id)||(e.split||[]).some(id=>String(id)===String(focusM.id));
   if(focusM){const fb=st.bal[focusM.id]||0;
